@@ -4,6 +4,8 @@
 
 網站：https://jgejoseph.github.io/tw-quake3d/
 
+版本 v0.5.15。詳見[更新紀錄](./CHANGELOG.md)。
+
 > 本站為個人獨立製作的教育用視覺化，**非官方服務**，不提供即時地震資訊或預警。即時資訊請見[中央氣象署地震測報中心](https://scweb.cwa.gov.tw/)。
 
 ## 功能
