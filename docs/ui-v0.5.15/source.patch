@@ -49,9 +49,17 @@
    #rank{top:12px;right:12px;width:290px;max-height:calc(100% - 110px);overflow:auto;padding:10px 12px;display:none}
    #rank.open{display:block}
    #rank header{display:flex;justify-content:space-between;align-items:center}
-@@ -77,11 +85,15 @@
+@@ -73,15 +81,21 @@
+   #rank .d i,#rank .d b{font-style:normal;font-weight:400}
+   #status{color:var(--mute);font-size:12px;margin-top:6px}
+   .cityTag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:#e8eef8;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:9px;background:radial-gradient(circle,#fff 0 2.5px,#0b0f17 3px 4px,transparent 4.5px) no-repeat bottom center/9px 9px}
+-  #timebar .trow{display:flex;align-items:baseline;gap:6px}
++  #timebar .trow{display:flex;align-items:center;gap:6px}
    #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-   #soloL{flex:none;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
+-  #soloL{flex:none;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
++  #timeOptions{display:flex;align-items:center;gap:4px;flex:none}
++  #timeOptions label{display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-width:44px;min-height:44px;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
++  #timeOptions input{margin:0}
    #yearBars{display:flex;align-items:flex-end;height:36px;margin:3px 0 4px;padding:0 7px;box-sizing:border-box;cursor:pointer}
 -  #yearBars i{flex:1;min-width:0;margin:0 .5px;background:#5b6f94;border-radius:1px 1px 0 0;min-height:1px}
 -  #yearBars i.fut{opacity:.35}
@@ -70,7 +78,15 @@
    #qcard .x{position:absolute;top:4px;right:4px;padding:0 6px;font-size:12px;line-height:20px}
    #qcard .qn{font-weight:700;color:#ff8a80}
    #qcard .qm{font-size:18px;font-weight:700;color:var(--acc)}
-@@ -181,10 +193,10 @@
+@@ -114,7 +128,6 @@
+   #eduPop .ef{border-top:1px solid #2a3446;margin-top:8px;padding-top:8px;font-size:12px;color:var(--mute)}
+   #eduPop .ef a{display:inline-block;color:#1a1206;background:var(--acc);font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 12px;border-radius:7px;margin:0 0 5px}
+   #eduPop .ef span{display:block}
+-  #timebar .trow .ei{margin-left:0}
+   .peakTag .ei{pointer-events:auto;margin-left:4px;width:16px;height:16px;font-size:10px;background:rgba(14,19,29,.75)}
+   #platesLegend .ei{margin-left:5px}
+   #platesLegend .ei.wide{margin:0 0 0 5px;vertical-align:1px}
+@@ -181,10 +194,10 @@
    #sources .about{border-left:2px solid rgba(255,255,255,.18);padding-left:8px;margin-bottom:8px}
    #sources .about p{color:#c6d0de}
    #status:empty{display:none}
@@ -83,7 +99,7 @@
      /* v0.5.11 手機：下拉設定面板改用較亮的藍灰底＋邊框與陰影，跟地圖背景區隔 */
      #panel{background:#202b40;border:1px solid rgba(156,195,255,.32);box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.35)}
      #phead{background:#283650;border-bottom-color:rgba(156,195,255,.22)}
-@@ -193,7 +205,7 @@
+@@ -193,7 +206,7 @@
      #body{padding:0 10px 10px}
      #phead .sub{font-size:10.5px}
      #panel header{touch-action:none}
@@ -92,7 +108,7 @@
      #rank h2{font-size:13px}
      #rank header button{padding:0 9px;line-height:24px;font-size:12px}
      #rank .note{display:none}
-@@ -203,23 +215,37 @@
+@@ -203,44 +216,46 @@
      #rank .d{font-size:11px;line-height:1.3;min-width:0}
      #rank .d .sp,#rank .d .xb,#rank .d span{display:none}
      #rank .d .pl{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -116,8 +132,8 @@
 +    #panel :is(button,select), #timebar button, #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-width:44px;box-sizing:border-box}
 +    #yearBars button{min-width:0}
 +    #panel .tg{min-height:44px}
-+    #panel .ei, #timebar .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
-+    :is(#panel,#timebar,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
++    #panel .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
++    :is(#panel,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
 +    #qcard .ei{min-height:44px}
 +    .cityTag{font-size:10px}
 +    #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
@@ -133,15 +149,17 @@
 +    #countText{font-size:11px}
      #yearText{font-size:13px}
      #timebar .trow{gap:4px}
-     #soloL{font-size:11.5px}
-     #soloL .long,#countText .long{display:none}
+-    #soloL{font-size:11.5px}
+-    #soloL .long,#countText .long{display:none}
 -    #timebar .trow .ei{position:absolute;left:20px;top:6px;margin:0} /* 手機：放在播放鍵上方空白處，不擠掉年份與筆數 */
-+    #timebar .trow .ei{position:static}
-+    #soloL{display:flex;align-items:center}
++    #timeOptions label{font-size:11.5px}
++    #countText .long{display:none}
    }
-   /* ---- v0.5.10 電腦版：地圖上方工具列（視角／顯示全部資料／聲音與震動）；手機維持在設定面板 ---- */
+-  /* ---- v0.5.10 電腦版：地圖上方工具列（視角／顯示全部資料／聲音與震動）；手機維持在設定面板 ---- */
++  /* 電腦版將視角鈕放在地圖上方，手機版維持在設定面板。 */
    #mapbar{display:none}
-@@ -228,7 +254,7 @@
+-  .sndI{display:none}
+   @media (min-width:641px){
      #mapbar{position:fixed;top:12px;left:300px;right:220px;z-index:6;display:flex;justify-content:center;pointer-events:none}
      body:has(#rank.open) #mapbar{right:532px}
      #mapbar .in{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;padding:6px 8px;background:rgba(10,14,22,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.4);backdrop-filter:blur(4px)}
@@ -150,7 +168,19 @@
      #mapbar .vb{flex-direction:row;gap:6px;padding:5px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
      #mapbar .vb svg{margin:0;width:16px;height:16px}
      #mapbar .vb small{display:none}
-@@ -248,49 +274,101 @@
+-    #mapbar .sep{width:1px;align-self:stretch;margin:2px 2px;background:rgba(255,255,255,.12)}
+-    #mapbar .opt{margin:0;min-height:0}
+-    #mapbar .tg{gap:8px;padding:4px 9px 4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12.5px;white-space:nowrap}
+-    #mapbar .tg:hover{border-color:#5b6f94}
+-    #mapbar .tg:has(input:checked){border-color:rgba(255,179,71,.7);background:rgba(255,179,71,.1)}
+-    #mapbar .tg small{font-size:10.5px}
+-    #mapbar .sndI{display:block;flex:none;color:#9cc3ff}
+-    #mapbar .tg:has(#sound:checked) .sndI.off,#mapbar .tg:not(:has(#sound:checked)) .sndI.on{display:none}
+-    #mapbar .tg:has(#sound:checked) .sndI.on{color:var(--acc)}
+     #body>.acc[hidden]+.acc{border-top:0}
+     /* 大年份：畫面水平置中、工具列下方，放大；M7／前 10 名紅色提示放在年份下方，兩者都看得到 */
+     #bigYear{left:50%;transform:translateX(-50%);top:calc(var(--barB,66px) + 4px);font-size:60px;line-height:1.1;letter-spacing:2px}
+@@ -248,49 +263,177 @@
      /* 右側前 10 名打開時，指北針與回預設視角往左讓開（原本與面板重疊約 10px） */
      body:has(#rank.open) #compass{right:332px} body:has(#rank.open) #homeBtn{right:414px}
    }
@@ -158,35 +188,41 @@
 -  @media (min-width:641px) and (max-width:1199px){ #mapbar .tg small,#mapbar .vb span{display:none} }
 -  @media (min-width:641px) and (max-width:1599px){ body:has(#rank.open) #mapbar .tg small,body:has(#rank.open) #mapbar .vb span{display:none} }
 -  /* 收窄時讓提示能換行，排行榜開啟時縮到兩個面板之間。 */
-+  /* 空間有限時僅收起工具列的補充說明，視角按鈕保留文字。 */
-+  @media (min-width:641px) and (max-width:1199px){ #mapbar .tg small{display:none} }
-+  @media (min-width:641px) and (max-width:1599px){ body:has(#rank.open) #mapbar .tg small{display:none} }
 +  /* 收窄時讓提示能在完整地名之間換行。 */
    @media (min-width:641px) and (max-width:940px){
      #m7toast{max-width:220px;white-space:normal;text-align:center}
 -    body:has(#rank.open) #m7toast{max-width:max(110px,calc(100% - 630px))}
    }
 -  #intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0b0f17;transition:opacity 1.2s ease;pointer-events:none}
--  #intro.hide{opacity:0}
--  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards}
--  #intro p{position:relative}
--  #intro p{margin:0;color:#e8eef7;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
--  #intro .d{opacity:0;animation:introDot 1.5s ease-in-out infinite}
--  #intro .d:nth-child(2){animation-delay:.25s}#intro .d:nth-child(3){animation-delay:.5s}
--  @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
--  @keyframes introDot{0%,100%{opacity:.15}50%{opacity:1}}
 +  @media (min-width:641px) and (max-width:1000px){
 +    #rank{top:auto;bottom:calc(var(--timebar-height,75px) + 32px);width:min(280px,40vw);max-height:32%}
 +    body:has(#rank.open) #mapbar{right:220px}
 +    body:has(#rank.open) #compass{right:14px}
 +    body:has(#rank.open) #homeBtn{right:96px}
 +  }
-+  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;padding:16px}
-+  #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-+  #intro .intro-content{position:relative;display:grid;justify-items:center;gap:16px;text-align:center}
-+  #introTxt{margin:0;color:#e8eef7;font-size:clamp(20px,4.2vw,36px);font-variant-numeric:tabular-nums}
++  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;transition:opacity 1.2s ease;padding:16px}
+   #intro.hide{opacity:0}
+-  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards}
+-  #intro p{position:relative}
+-  #intro p{margin:0;color:#e8eef7;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
+-  #intro .d{opacity:0;animation:introDot 1.5s ease-in-out infinite}
+-  #intro .d:nth-child(2){animation-delay:.25s}#intro .d:nth-child(3){animation-delay:.5s}
++  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
++  #intro .intro-content{position:relative;text-align:center}
++  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
++  #introTitle{font-size:clamp(26px,5.2vw,48px);letter-spacing:.08em}
++  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300}
++  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px}
++  #intro .intro-actions{display:flex;justify-content:center;gap:8px}
 +  #intro button,#mapGuide button{min-width:44px;min-height:44px}
-+  #mapGuide[hidden],#rulerHud[hidden]{display:none}
++  #intro button:disabled{opacity:.5;cursor:default}
+   @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+-  @keyframes introDot{0%,100%{opacity:.15}50%{opacity:1}}
++  #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
++  #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
++  #quakeHint button{min-height:44px;border:0;background:none}
++  #quakeHint .hint-open{color:var(--fg)}
++  #quakeHint .hint-close{min-width:44px;padding:0;color:var(--mute)}
 +  #mapGuide{left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--timebar-height,75px) + 24px + env(safe-area-inset-bottom));max-width:calc(100% - 46px);padding:6px 10px 10px;border:1px solid #33405a}
 +  #mapGuide header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
 +  #mapGuide ul{margin:0;padding-left:19px;color:var(--mute)}
@@ -197,11 +233,14 @@
 +  @media (min-width:641px){#mapGuide{left:auto;right:12px}}
 +  @media (max-width:640px){
 +    #mapGuide{bottom:calc(var(--timebar-height,125px) + 18px + env(safe-area-inset-bottom))}
-+    body:has(#rank.open) #mapGuide{display:none}
++    body:has(#rank.open) #mapGuide,#mapGuide .guide-desktop{display:none}
++    #mapGuide .guide-mobile{display:list-item}
 +    #rulerHud{right:calc(10px + env(safe-area-inset-right))}
 +  }
 +  @media (prefers-reduced-motion:reduce){
++    #intro{transition:none}
 +    #intro canvas{display:none}
++    #introTitle,#introTxt{animation:none;opacity:1}
 +    #m7toast,#m7toastText{transition:none}
 +  }
  </style>
@@ -225,54 +264,118 @@
 -var done=false,fb=0;function kill(){run=false;if(raf){cancelAnimationFrame(raf);raf=0}removeEventListener('resize',fit);var e=document.getElementById('intro');if(e){e.style.display='none';e.remove()}window.__introState='removed'}
 -window.__introDone=function(fail){if(done)return;done=true;clearTimeout(fb);window.__introState='hiding';var w=fail?0:Math.max(0,3200-(performance.now()-t0));setTimeout(function(){var e=document.getElementById('intro');if(!e){kill();return}e.style.pointerEvents='none';e.classList.add('hide');if(!fail){window.__introFaded=true;dispatchEvent(new Event('introfade'))}setTimeout(kill,fail?400:1300)},w)};
 -window.__introState='showing';fb=setTimeout(function(){window.__introDone()},15000)})();</script>
--
-+<div id="intro">
++<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
 +  <canvas id="ecg" aria-hidden="true"></canvas>
 +  <div class="intro-content">
-+    <p id="introTxt" role="status">載入中… 0%</p>
-+    <button id="enterMap" type="button">進入圖譜</button>
++    <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
++    <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
++    <p id="introStatus" role="status">載入中… 0%</p>
++    <div class="intro-actions">
++      <button id="enterMap" type="button" disabled>開始</button>
++      <button id="skipIntro" type="button">略過</button>
++    </div>
 +  </div>
 +</div>
 +<script>
 +{
 +  const intro = document.getElementById('intro');
 +  const canvas = document.getElementById('ecg');
-+  const text = document.getElementById('introTxt');
-+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
 +  const context = canvas.getContext('2d');
-+  let frame = 0;
-+  const start = performance.now();
++  const pulse = document.getElementById('introPulse');
++  const status = document.getElementById('introStatus');
++  const start = document.getElementById('enterMap');
++  const skip = document.getElementById('skipIntro');
++  const motion = matchMedia('(prefers-reduced-motion: reduce)');
++  const openedAt = performance.now();
++  const interval = 2400, lifetime = 7200, minimum = 3200;
++  let frame = 0, dataReady = false, failed = false, requested = false, closing = false;
++
 +  function fit() {
-+    canvas.width = innerWidth;
-+    canvas.height = innerHeight;
++    if (!context || motion.matches) return;
++    const ratio = Math.min(2, devicePixelRatio || 1);
++    canvas.width = innerWidth * ratio;
++    canvas.height = innerHeight * ratio;
++    context.setTransform(ratio, 0, 0, ratio, 0, 0);
 +  }
 +  function draw(now) {
-+    const phase = ((now - start) % 2800) / 2800;
-+    const radius = 8 + phase * Math.hypot(innerWidth, innerHeight) / 2;
-+    context.clearRect(0, 0, canvas.width, canvas.height);
-+    context.beginPath();
-+    context.ellipse(canvas.width / 2, canvas.height / 2, radius, radius * .62, 0, 0, Math.PI * 2);
-+    context.strokeStyle = `rgba(130,180,255,${.3 * (1 - phase)})`;
-+    context.stroke();
++    const bounds = pulse.getBoundingClientRect();
++    const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
++    const extent = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
++    const elapsed = now - openedAt;
++    context.clearRect(0, 0, innerWidth, innerHeight);
++    for (let tick = Math.max(0, Math.floor((elapsed - lifetime) / interval) + 1); tick * interval <= elapsed; tick++) {
++      const age = (elapsed - tick * interval) / lifetime;
++      const radius = 8 + (1 - (1 - age) ** 2.2) * extent * .9;
++      const opacity = (1 - age) ** 1.6 * .32;
++      for (let ring = 0; ring < 3; ring++) {
++        const r = radius - ring * 14;
++        if (r <= 2) continue;
++        context.beginPath();
++        context.ellipse(x, y, r, r * .62, 0, 0, 7);
++        context.lineWidth = ring ? 1 : 1.6;
++        context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
++        context.stroke();
++      }
++    }
++    const glow = context.createRadialGradient(x, y, 0, x, y, 60);
++    glow.addColorStop(0, 'rgba(120,170,255,' + (.1 * (1 - (elapsed % interval) / interval)).toFixed(3) + ')');
++    glow.addColorStop(1, 'rgba(120,170,255,0)');
++    context.fillStyle = glow;
++    context.fillRect(x - 60, y - 60, 120, 120);
 +    frame = requestAnimationFrame(draw);
++  }
++  function finish() {
++    if (!intro.isConnected) return;
++    const restoreFocus = intro.contains(document.activeElement);
++    cancelAnimationFrame(frame);
++    removeEventListener('resize', fit);
++    motion.removeEventListener('change', syncMotion);
++    intro.remove();
++    if (restoreFocus) document.getElementById('collapse').focus({ preventScroll: true });
++    dispatchEvent(new Event('atlasenter'));
++  }
++  function update() {
++    const animationDone = motion.matches || performance.now() - openedAt >= minimum;
++    start.disabled = closing || !dataReady || failed || !animationDone;
++    if (closing || !animationDone || !requested || (!dataReady && !failed)) return;
++    closing = true;
++    if (motion.matches) { finish(); return; }
++    intro.classList.add('hide');
++    intro.addEventListener('transitionend', finish, { once: true });
++    setTimeout(finish, 1300);
 +  }
 +  function syncMotion() {
 +    cancelAnimationFrame(frame);
 +    if (!motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
++    update();
 +  }
-+  syncMotion();
++  function enter() {
++    requested = true;
++    update();
++  }
+
++  start.addEventListener('click', enter);
++  skip.addEventListener('click', enter);
++  // Keep keyboard navigation inside the welcome screen until the map is revealed.
++  intro.addEventListener('keydown', event => {
++    if (event.key !== 'Tab') return;
++    if (start.disabled || (event.shiftKey ? event.target === start : event.target === skip)) {
++      event.preventDefault();
++      (start.disabled || event.shiftKey ? skip : start).focus();
++    }
++  });
++  window.__introProgress = value => { status.textContent = value; };
++  window.__introDone = error => {
++    failed = Boolean(error);
++    dataReady = !failed;
++    status.textContent = failed ? '載入失敗，請重新整理' : '載入完成';
++    update();
++  };
++  skip.focus({ preventScroll: true, focusVisible: false });
 +  motion.addEventListener('change', syncMotion);
 +  addEventListener('resize', fit);
-+  window.__introProgress = value => { text.textContent = value; };
-+  window.__introDone = () => {
-+    if (!intro.isConnected) return;
-+    cancelAnimationFrame(frame);
-+    removeEventListener('resize', fit);
-+    motion.removeEventListener('change', syncMotion);
-+    if (intro.contains(document.activeElement)) document.getElementById('collapse').focus({ preventScroll: true });
-+    intro.remove();
-+  };
-+  document.getElementById('enterMap').addEventListener('click', window.__introDone);
++  syncMotion();
++  setTimeout(update, minimum);
 +}
 +</script>
 
@@ -284,16 +387,18 @@
    </header>
    <div id="body">
      <details class="acc" open>
-@@ -309,7 +387,7 @@
+@@ -307,9 +450,7 @@
+       <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
+       <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
        <div class="note" id="magNote">目前顯示 75,147 筆</div>
-       <div class="opt"><label class="tg"><input id="allData" type="checkbox" /><span>顯示全部資料<small>1935 起，含規模 3 以下</small></span></label></div>
-       <div class="opt"><label class="tg" title="聲音與震動（規模 6 以上）"><input id="sound" type="checkbox" /><svg class="sndI off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><svg class="sndI on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>聲音與震動<small>播放時，規模 6 以上</small></span></label></div>
+-      <div class="opt"><label class="tg"><input id="allData" type="checkbox" /><span>顯示全部資料<small>1935 起，含規模 3 以下</small></span></label></div>
+-      <div class="opt"><label class="tg" title="聲音與震動（規模 6 以上）"><input id="sound" type="checkbox" /><svg class="sndI off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><svg class="sndI on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>聲音與震動<small>播放時，規模 6 以上</small></span></label></div>
 -      <button id="rankBtn" class="wide">規模最大前 10 名</button>
 +      <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
      </details>
      <details class="acc" open>
        <summary>地圖圖層</summary>
-@@ -323,7 +401,7 @@
+@@ -323,7 +464,7 @@
      <details class="acc" open>
        <summary>圖例</summary>
        <div class="lbl">點的顏色<button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
@@ -302,7 +407,7 @@
          <option value="depth">依深度</option>
          <option value="depthCB">依深度（色弱友善）</option>
          <option value="year">依年份</option>
-@@ -336,15 +414,16 @@
+@@ -336,15 +477,16 @@
        <summary>地形</summary>
        <div class="note" style="margin-top:0">為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大</div>
        <div class="lbl sl">地形透明度</div>
@@ -321,7 +426,7 @@
        <div id="eduList"></div>
      </details>
      <details class="acc" id="sources">
-@@ -373,7 +452,7 @@
+@@ -373,7 +515,7 @@
  </div>
 
  <div id="rank" class="card">
@@ -330,7 +435,7 @@
    <div class="note">依「規模」排序（資料沒有震度）。範圍：<span id="rankScope"></span>。點一下可飛過去看。</div>
    <ol id="rankList"></ol>
  </div>
-@@ -381,19 +460,25 @@
+@@ -381,19 +523,42 @@
  <div id="mapbar" role="toolbar" aria-label="地圖工具列"><div class="in"></div></div>
  <div id="bigYear"></div>
  <div id="m7toast"><span id="m7toastText"></span></div>
@@ -338,8 +443,18 @@
 +<dialog id="qcard" class="card" aria-modal="true" aria-label="地震資料"><button type="button" class="x" aria-label="關閉" autofocus>✕</button><div id="qbody"></div></dialog>
 +<aside id="mapGuide" class="card" aria-label="3D 操作提示" hidden>
 +  <header>3D 操作提示<button type="button" aria-label="關閉 3D 操作提示">✕</button></header>
-+  <ul><li>拖曳旋轉</li><li>滾輪或雙指開合縮放</li><li>右鍵拖曳或雙指拖曳平移</li></ul>
++  <ul>
++    <li>拖曳旋轉</li>
++    <li>滾輪或雙指開合縮放</li>
++    <li class="guide-mobile">點一下地震點，看時間、地點、規模和深度</li>
++    <li class="guide-desktop">點一下地震點，看詳細資料</li>
++    <li>右鍵拖曳或雙指拖曳平移</li>
++  </ul>
 +</aside>
++<div id="quakeHint" class="card" hidden>
++  <button type="button" class="hint-open">點我看看</button>
++  <button type="button" class="hint-close" aria-label="關閉地震點提示">✕</button>
++</div>
 +<div id="rulerHud" role="img" aria-label="深度尺，0 至 350 公里" hidden>
 +  <ol aria-hidden="true"><li style="--depth:0%">0 km</li><li style="--depth:8.57%">30</li><li style="--depth:20%">70</li><li style="--depth:42.86%">150</li><li style="--depth:57.14%">200</li><li style="--depth:71.43%">250</li><li style="--depth:85.71%">300</li><li style="--depth:100%">350 km</li></ol>
 +</div>
@@ -347,9 +462,17 @@
  <div id="timebar" class="card">
    <button id="play" aria-label="播放">▶</button>
    <div class="mid">
-     <div class="trow"><span><span id="yearText">載入中…</span><span id="countText"></span></span><button type="button" class="ei" data-edu="5" aria-label="小知識：主震和餘震是什麼？" title="主震和餘震是什麼？（為什麼有些年份特別多）"><b>i</b></button><label id="soloL" title="只顯示單一年份"><input id="solo" type="checkbox" /> <span class="long">只顯示</span>單一年份</label></div>
+-    <div class="trow"><span><span id="yearText">載入中…</span><span id="countText"></span></span><button type="button" class="ei" data-edu="5" aria-label="小知識：主震和餘震是什麼？" title="主震和餘震是什麼？（為什麼有些年份特別多）"><b>i</b></button><label id="soloL" title="只顯示單一年份"><input id="solo" type="checkbox" /> <span class="long">只顯示</span>單一年份</label></div>
 -    <div id="yearBars" aria-label="每年地震數"></div>
 -    <input id="year" type="range" min="1990" max="2026" step="1" value="2026" />
++    <div class="trow">
++      <span><span id="yearText">載入中…</span><span id="countText"></span></span>
++      <div id="timeOptions" role="group" aria-label="時間軸選項">
++        <label title="1935 起，含規模 3 以下"><input id="allData" type="checkbox" aria-label="全部年份">全部年份</label>
++        <label title="播放時規模 6 以上有聲音與震動"><input id="sound" type="checkbox" aria-label="聲音">聲音</label>
++        <label title="只顯示單一年份"><input id="solo" type="checkbox" aria-label="單一年份">單一年份</label>
++      </div>
++    </div>
 +    <div id="yearBars" role="group" aria-label="每年地震數，使用方向鍵切換年份"></div>
 +    <input id="year" aria-label="年份" type="range" min="1990" max="2026" step="1" value="2026" />
    </div>
@@ -421,7 +544,7 @@
  let fly = null; window.__flying = () => !!fly;
  window.__setView = (x, y, z, tx = 0, ty = -100, tz = 0) => { fly = null; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); };
  controls.update();
-@@ -65,6 +89,7 @@
+@@ -65,18 +89,17 @@
 
  window.addEventListener('resize', () => {
    camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
@@ -429,7 +552,23 @@
    renderer.setSize(window.innerWidth, window.innerHeight);
  });
 
-@@ -88,12 +113,15 @@
+-// ---- v0.5.10 電腦版：視角、顯示全部資料、聲音與震動移到地圖上方工具列（同一組元素，行為不變）；手機留在設定面板 ----
++// 電腦版將同一組視角按鈕放在地圖上方，手機版維持在設定面板。
+ {
+-  const bar = document.querySelector('#mapbar .in'), views = document.querySelector('.views'), viewsAcc = views.closest('details'),
+-    allOpt = $('allData').closest('.opt'), sndOpt = $('sound').closest('.opt'), rankBtn = $('rankBtn');
+-  const sep = () => Object.assign(document.createElement('i'), { className: 'sep' });
++  const bar = document.querySelector('#mapbar .in'), views = document.querySelector('.views'), viewsAcc = views.closest('details');
+   const place = () => {
+     const desk = !narrow();
+-    if (desk && views.parentNode !== bar) bar.append(views, sep(), allOpt, sndOpt);
+-    else if (!desk && views.parentNode === bar) { viewsAcc.append(views); rankBtn.before(allOpt, sndOpt); bar.textContent = ''; }
++    const container = desk ? bar : viewsAcc;
++    if (views.parentNode !== container) container.append(views);
+     viewsAcc.hidden = desk;
+   };
+   place(); window.addEventListener('resize', place);
+@@ -88,12 +111,15 @@
  let setPanelCollapsed = () => {};
  {
    const p = $('panel'), b = $('collapse');
@@ -448,7 +587,7 @@
    }).observe(p, { box: 'border-box' });
    b.addEventListener('click', () => set(!p.classList.contains('collapsed')));
    $('grip').addEventListener('click', () => { set(true); p.scrollTop = 0; });
-@@ -202,13 +230,16 @@
+@@ -202,13 +228,16 @@
  }
 
  // ---- 地震點：一次載入全部，篩選在 shader 裡做（不改原始 CSV）----
@@ -467,7 +606,7 @@
    };
    let Q;
    try {
-@@ -282,31 +313,33 @@
+@@ -282,31 +311,33 @@
  }
 
  // ---- 深度尺：東側一把垂直尺（0–350 公里，和深度框底部對齊）＋ 30／70／150 公里東西向虛線 ----
@@ -509,7 +648,7 @@
  })();
  // ---- 深度框：地形範圍往下的淡色立方框＋每 50 公里一圈深度線，增加空間感（不擋震波：震波 depthTest 關閉、renderOrder 較高）----
  const depthFrame = (() => {
-@@ -340,12 +373,9 @@
+@@ -340,12 +371,9 @@
    window.__frame = () => ({ visible: grp.visible, lines: grp.children.filter(o => o.isLineSegments).map(o => ({ n: o.geometry.attributes.position.count / 2, opacity: o.material.opacity })), bounds: { x0, x1, z0, z1, yb } });
    return grp;
  })();
@@ -525,7 +664,7 @@
  // 玉山標示（真實高度 3,952 m；地形網格約 1.85 公里一格，山頂會被平均掉）
  const YUSHAN = { lon: 120.957, lat: 23.470, h: 3952 };
  const yushanEl = document.createElement('div'); yushanEl.className = 'peakTag'; document.body.appendChild(yushanEl);
-@@ -376,7 +406,7 @@
+@@ -376,7 +404,7 @@
    yushanLine.style.display = lv ? 'block' : 'none';
  }
  // 指北針：投影「目標點→北方」到螢幕算角度；點一下轉回正北朝上（保留俯仰角與距離）
@@ -534,7 +673,7 @@
  compassEl.innerHTML = '<svg viewBox="-24 -24 48 48" width="48" height="48"><circle r="21" fill="rgba(15,20,30,.72)" stroke="rgba(255,255,255,.35)"/><g id="cneedle"><path d="M0,-17 L6,0 L0,-3 L-6,0Z" fill="#ff3b30"/><path d="M0,17 L6,0 L0,3 L-6,0Z" fill="#cfd8e6"/><text y="-8" text-anchor="middle" font-size="0" fill="#fff"></text></g></svg><span id="cN">N</span>';
  document.body.appendChild(compassEl);
  const _c0 = new THREE.Vector3(), _c1 = new THREE.Vector3(); let compassDeg = 0;
-@@ -390,6 +420,11 @@
+@@ -390,6 +418,11 @@
  }
  compassEl.addEventListener('click', () => {
    const t = controls.target, off = camera.position.clone().sub(t), rh = Math.hypot(off.x, off.z);
@@ -546,7 +685,7 @@
    const a0 = Math.atan2(off.x, off.z), t0 = performance.now(), D = 600;
    let da = -a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
    const tick = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3), a = a0 + da * e;
-@@ -398,29 +433,37 @@
+@@ -398,29 +431,37 @@
  });
  window.__compass = () => compassDeg;
  // 回到預設視角（平滑飛回 HOME）＋限制旋轉中心不被拖離台灣太遠
@@ -599,7 +738,7 @@
  window.__goView = goView; window.__view = () => curView;
  const TGT_MIN = new THREE.Vector3(toX(118.5), -320, toZ(26.5)), TGT_MAX = new THREE.Vector3(toX(123.5), 20, toZ(20.5));
  controls.addEventListener('change', () => {
-@@ -428,21 +471,30 @@
+@@ -428,21 +469,30 @@
    if (!c.equals(t)) { const d = c.sub(t); t.add(d); camera.position.add(d); }
  });
  function updateRulerTags() {
@@ -645,7 +784,7 @@
  }
 
  // ---- 縣市名稱：貼在地形表面（跟著原始高度／放大、掀開地形）----
-@@ -456,14 +508,18 @@
+@@ -456,14 +506,18 @@
  const _cv = new THREE.Vector3();
  function updateCities() {
    const on = $('cities').checked, k = terrainCtl.real ? 1 : LAND_EXAG, boxes = [];
@@ -666,7 +805,15 @@
          vis = !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
          if (vis) { boxes.push(b); c.el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`; }
        }
-@@ -507,7 +563,7 @@
+@@ -472,6 +526,7 @@
+   }
+ }
+ window.__cities = () => CITIES.map(c => ({ name: c.name, shown: c.el.style.display !== 'none' }));
++let updateQuakeHint = () => {};
+ let updateCard = () => {}; // 點選卡片跟著震源移動（資料載入後才設定）
+
+ // ---- 震波：規模 5 以上響起時，從震源一圈圈往外擴散，地表震央也跟著擴散 ----
+@@ -507,7 +562,7 @@
  const m7ToastObstacles = [
    $('bigYear'), $('panel'), $('rank'), $('compass'), $('homeBtn'), $('timebar'),
    $('qcard'), $('fcard'), document.querySelector('#mapbar .in'),
@@ -675,7 +822,7 @@
  ];
  const alertRingTex = (() => {
    const c = document.createElement('canvas'); c.width = c.height = 128;
-@@ -536,7 +592,9 @@
+@@ -536,7 +591,9 @@
    const name = quakeName(q, place);
    label.innerHTML = `<b>${name}</b><br>${q.yr} 年　M${q.mag.toFixed(1)}`;
    document.body.appendChild(label);
@@ -686,7 +833,7 @@
    clearTimeout(m7Toast._t);
    m7Toast._t = setTimeout(() => {
      m7Toast.classList.remove('show');
-@@ -562,8 +620,8 @@
+@@ -562,8 +619,8 @@
    };
    // These ruler labels are canvas textures on sprites with constant screen size.
    const scale = camera.projectionMatrix.elements[5] * height / 2;
@@ -697,7 +844,7 @@
      for (const sprite of group.children.filter(o => o.isSprite)) {
        add('ruler', sprite.position, sprite.scale.x * scale, sprite.scale.y * scale, sprite.center.x, sprite.center.y);
      }
-@@ -763,10 +821,24 @@
+@@ -763,10 +820,24 @@
      const bars = $('yearBars');
      const renderBars = () => {
        let mx = 1; for (let y = scope.y0; y <= Y_END; y++) mx = Math.max(mx, yearN(y));
@@ -725,16 +872,19 @@
      const refreshTime = () => {
        const so = solo();
        U.uY0.value = so ? year : scope.y0; U.uM.value = mEff(); U.uY1.value = year;
-@@ -774,7 +846,7 @@
+@@ -774,9 +845,9 @@
        ys.min = scope.y0; ys.max = Y_END; ys.value = year;
        $('bigYear').textContent = year; $('bigYear').classList.toggle('on', !!(hl || so));
        $('yearText').textContent = so || year === scope.y0 ? `${year} 年` : `${scope.y0}–${year} 年`;
 -      $('countText').innerHTML = `<span class="long">　</span>${count().toLocaleString()} 筆${hl ? `<span class="long">，亮點＝${year} 年</span>` : ''}`;
 +      $('countText').innerHTML = ` ${count().toLocaleString()} 筆${hl ? `<span class="long">，亮點＝${year} 年</span>` : ''}`;
        $('magNote').textContent = `目前顯示 ${count().toLocaleString()} 筆`;
-       markBars(); closeCardIfHidden();
+-      markBars(); closeCardIfHidden();
++      markBars(); closeCardIfHidden(); invalidateHint();
      };
-@@ -821,14 +893,39 @@
+     const step = () => {
+       if (audio.on) {
+@@ -821,14 +892,39 @@
      window.__speed = () => ({ speed, stepMs: stepMs() });
      $('loop').addEventListener('click', e => { loop = !loop; endWait = 0; e.currentTarget.setAttribute('aria-pressed', loop); });
      window.__loop = () => loop;
@@ -780,7 +930,7 @@
 
      // 排行榜（依規模，範圍跟著資料範圍）
      const fmtLoc = q => `${q.lat.toFixed(2)}°N ${q.lon.toFixed(2)}°E`;
-@@ -836,14 +933,30 @@
+@@ -836,14 +932,30 @@
        rankItems = Q.big.filter(q => q.yr >= scope.y0 && q.mag >= magV).sort((a, b) => b.mag - a.mag || a.dt.localeCompare(b.dt)).slice(0, 10)
          .map(q => ({ ...q, place: locate(q.lon, q.lat) }));
        $('rankScope').textContent = `${scope.y0}–${Y_END} 年`;
@@ -813,7 +963,7 @@
      $('rankList').addEventListener('click', e => {
        const li = e.target.closest('li'); if (!li) return;
        if (selected === +li.dataset.i && marker.grp.visible) { clearRankSel(); return; } // 再點一次同一筆就取消
-@@ -852,12 +965,13 @@
+@@ -852,12 +964,13 @@
        if (playing) stop();
        if (solo() ? year !== q.yr : year < q.yr) { year = solo() ? q.yr : Y_END; refreshTime(); }
        marker.set(q); flyTo(q);
@@ -829,7 +979,7 @@
        // 手機上排行榜蓋住下半部，把畫面中心往上移，讓選到的地震不被擋住
        if (open && narrow()) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.1, innerWidth, innerHeight); else camera.clearViewOffset();
        if (!open) { marker.grp.visible = false; selected = null; for (const el of $('rankList').children) el.classList.remove('sel'); }
-@@ -867,6 +981,10 @@
+@@ -867,6 +980,10 @@
 
      // 顯示全部資料
      $('allData').addEventListener('change', e => {
@@ -840,7 +990,7 @@
        if (playing) stop();
        scope = e.target.checked ? SCOPE_ALL : SCOPE_DEFAULT; year = Y_END;
        const ms = $('magMin'); ms.min = scope.mMin < 0 ? 0 : 3; if (magV < +ms.min) magV = +ms.min; ms.value = magV; magTicks();
-@@ -888,7 +1006,7 @@
+@@ -888,7 +1005,7 @@
 
      // ---- 點一下地震：找畫面上最近的「目前看得到的」點（12 px 內），跳出資料卡 ----
      const card = $('qcard'), _m = new THREE.Matrix4(), _p = new THREE.Vector3();
@@ -849,12 +999,81 @@
      const visibleIdx = i => Q.yearA[i] >= U.uY0.value && Q.yearA[i] < U.uY1.value + 1 && Q.magA[i] >= U.uM.value;
      const pick = (cx, cy) => {
        camera.updateMatrixWorld(); _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-@@ -926,26 +1044,62 @@
+@@ -909,6 +1026,67 @@
+       }
+       return inBest >= 0 ? inBest : best;
+     };
++    const quakeHint = $('quakeHint');
++    const hintKey = 'tq3d.quakeHintSeen';
++    let hintSeen = false, hintDirty = true, hintIndex = -1, dragging = false;
++    try { hintSeen = localStorage.getItem(hintKey) === '1'; } catch {}
++    const invalidateHint = () => { hintDirty = true; };
++    const dismissQuakeHint = () => {
++      if (hintSeen) return;
++      hintSeen = true;
++      quakeHint.hidden = true;
++      try { localStorage.setItem(hintKey, '1'); } catch {}
++    };
++    quakeHint.querySelector('.hint-open').addEventListener('click', () => {
++      if (hintIndex >= 0) openCard(hintIndex);
++    });
++    quakeHint.querySelector('.hint-close').addEventListener('click', () => {
++      dismissQuakeHint();
++      renderer.domElement.focus({ preventScroll: true });
++    });
++    if (!hintSeen) {
++      controls.addEventListener('start', () => { dragging = true; });
++      controls.addEventListener('end', () => { dragging = false; invalidateHint(); });
++      controls.addEventListener('change', invalidateHint);
++      addEventListener('resize', invalidateHint);
++      const hintObstacles = [$('panel'), $('timebar'), $('rank'), $('compass'), $('homeBtn'), $('bigYear'), rulerHud, guide, document.querySelector('#mapbar .in')];
++      const observer = new ResizeObserver(invalidateHint);
++      for (const el of hintObstacles) observer.observe(el);
++      const point = new THREE.Vector3(), positions = Q.g.attributes.position.array;
++      updateQuakeHint = () => {
++        if (hintSeen || playing || dragging || fly || $('intro') || picked >= 0 || !$('eduPop').hidden) {
++          if (!quakeHint.hidden) quakeHint.hidden = true;
++          hintDirty = true;
++          return;
++        }
++        if (!hintDirty) return;
++        hintDirty = false;
++        quakeHint.hidden = false;
++        const w = quakeHint.offsetWidth, h = quakeHint.offsetHeight;
++        const obstacles = hintObstacles.map(el => el.getBoundingClientRect()).filter(rect => rect.width && rect.height);
++        const fits = (x, y) => x >= 8 && y >= 8 && x + w <= innerWidth - 8 && y + h <= innerHeight - 8
++          && !obstacles.some(rect => x < rect.right + 4 && x + w > rect.left - 4 && y < rect.bottom + 4 && y + h > rect.top - 4);
++        let mag = -Infinity, slot = null;
++        hintIndex = -1;
++        for (let i = 0; i < Q.n; i++) {
++          if (Q.magA[i] <= mag || !visibleIdx(i)) continue;
++          point.fromArray(positions, i * 3).project(camera);
++          if (point.z < -1 || point.z > 1) continue;
++          const x = (1 + point.x) * innerWidth / 2, y = (1 - point.y) * innerHeight / 2;
++          if (x < 8 || x > innerWidth - 8 || y < 8 || y > innerHeight - 8) continue;
++          if (obstacles.some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) continue;
++          const options = [[x + 18, y - h / 2], [x - w - 18, y - h / 2], [x - w / 2, y - h - 18], [x - w / 2, y + 18]];
++          const candidate = options.find(([left, top]) => fits(left, top));
++          if (!candidate) continue;
++          hintIndex = i;
++          mag = Q.magA[i];
++          slot = candidate;
++        }
++        quakeHint.hidden = !slot;
++        if (slot) quakeHint.style.transform = 'translate(' + slot[0] + 'px,' + slot[1] + 'px)';
++      };
++    }
++
+     const pad = (n, l) => String(n).padStart(l, '0');
+     const fmtDT = i => { const d = Q.ymdA[i], t = Q.hmsA[i]; return `${(d / 1e4) | 0}-${pad(((d / 100) | 0) % 100, 2)}-${pad(d % 100, 2)} ${pad((t / 1e4) | 0, 2)}:${pad(((t / 100) | 0) % 100, 2)}:${pad(t % 100, 2)}`; };
+     const findIdx = (dt, mag) => { for (let i = 0; i < Q.n; i++) if (Math.abs(Q.magA[i] - mag) < 0.01 && fmtDT(i) === dt) return i; return -1; };
+@@ -926,26 +1104,63 @@
      // 只對 2012-12-08 22:26:54、深度 ≥311 km 這一筆。比對年月日時分秒與深度，不用陣列索引。
      const depthCompareLink = i => (Q.ymdA[i] === 20121208 && Q.hmsA[i] === 222654 && Q.depA[i] >= 311)
        ? `<a href="./depth-compare.html" target="_blank" rel="noopener">深度示意</a>` : '';
 -    const openCard = i => {
 +    const openCard = (i, trigger = renderer.domElement) => {
++      dismissQuakeHint();
        const q = quakeInfo(i); picked = i;
        $('qbody').innerHTML = `${q.name ? `<div class="qn">${q.name}</div>` : ''}<div class="qm">M ${q.mag.toFixed(1)}</div><div>${q.dt}</div><div>${q.place}</div>`
          + `<div class="qs">${q.lat.toFixed(2)}°N ${q.lon.toFixed(2)}°E · 深 ${+q.dep.toFixed(1)} 公里</div>` + depthCompareLink(i) + eduHook(q);
@@ -919,7 +1138,7 @@
      { // 只有「點一下」（移動 < 5 px、單指）才選取，拖曳旋轉不算
        const cv = renderer.domElement, down = new Map(); let tap = null;
        cv.addEventListener('pointerdown', e => { down.set(e.pointerId, 1); tap = down.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; });
-@@ -968,7 +1122,7 @@
+@@ -968,7 +1183,7 @@
        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
      }
      window.__pick = (x, y) => { const i = pick(x, y); return i < 0 ? null : quakeInfo(i); };
@@ -928,23 +1147,37 @@
      window.__project = i => { camera.updateMatrixWorld(); const q = P3(i); _p.set(q.x, q.y, q.z).project(camera); return [(_p.x + 1) / 2 * innerWidth, (1 - _p.y) / 2 * innerHeight]; };
      window.__find = (dt) => { for (let i = 0; i < Q.n; i++) if (fmtDT(i) === dt) return i; return -1; };
 
-@@ -976,15 +1130,9 @@
+@@ -976,19 +1191,13 @@
      window.__state = () => ({ scope, magMin: mEff(), year, playing: !!playing, colorMode, visible: count(), uniforms: { y0: U.uY0.value, y1: U.uY1.value, m: U.uM.value, now: U.uNow.value },
        rankOpen: $('rank').classList.contains('open'), rank: rankItems.map(q => ({ dt: q.dt, mag: q.mag, dep: q.dep, place: q.place })), selected,
        marker: marker.grp.visible ? marker.ring.position.toArray() : null, target: controls.target.toArray(), camera: camera.position.toArray(), sound: audio.on, tones: audio.tones });
 -    // v0.5.10：電腦版（寬 1200 以上）右側直接展開「規模最大前 10 名」；按 ✕ 收起，左側按鈕可再打開；較窄視窗與手機維持收起
 -    if (!narrow() && innerWidth >= 1200) setRank(true);
      window.__QUAKE_READY__ = { quakes: Q.n, years: [Math.min(...Q.hist.keys()), Y_END], visible: count() };
++    addEventListener('atlasenter', showMapGuide, { once: true });
      window.__introDone?.();
 -    // v0.5.10：開場淡出時自動從資料範圍起點（預設 1990）靜音播放；使用者已先操作時間軸就不自動播放
 -    let autoTouched = false;
 -    for (const [id, ev] of [['play', 'click'], ['year', 'input'], ['yearBars', 'pointerup'], ['allData', 'change']]) $(id).addEventListener(ev, () => { autoTouched = true; }, { capture: true });
 -    const autoStart = () => { if (autoTouched || playing) return; year = scope.y0; play(); window.__autoplay = { started: performance.now(), year0: year, sound: audio.on }; };
 -    if (!document.getElementById('intro') || window.__introFaded) autoStart(); else window.addEventListener('introfade', autoStart, { once: true });
-+    showMapGuide();
    } catch (e) {
      console.error(e); setStatus('載入失敗：' + e.message);
      $('yearText').textContent = '資料載入失敗，請重新整理';
+-    window.__introDone?.(true); // 失敗：立刻收掉開場，讓失敗文字看得到
++    window.__introDone?.(true); // 在同一個開場顯示載入失敗
+     window.__QUAKE_READY__ = { error: String(e) };
+   }
+ })();
+@@ -1084,7 +1293,7 @@
+     if (t >= 1) fly = null;
+   }
+   controls.update(); camera.updateMatrixWorld();
+-  const now = performance.now(); updateWaves(now); updateAlerts(now); updateRulerTags(); updateYushan(); updateCompass(); updateCities(); updateCard(); faultTick?.(now);
++  const now = performance.now(); updateWaves(now); updateAlerts(now); updateRulerTags(); updateYushan(); updateCompass(); updateCities(); updateCard(); updateQuakeHint(); faultTick?.(now);
+   if (m7ToastAlert) {
+     if (m7Toast.classList.contains('show') || now < m7ToastFadeUntil) placeM7Toast();
+     else m7ToastAlert = undefined;
 --- a/src/edu.js
 +++ b/src/edu.js
 @@ -76,8 +76,11 @@
@@ -984,14 +1217,16 @@
    return { open, close };
 --- a/reg56.mjs
 +++ b/reg56.mjs
-@@ -2,14 +2,24 @@
+@@ -1,15 +1,26 @@
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './scripts/atlas-test-helpers.mjs';
  const BASE=process.argv[2]; const R=[]; const ok=(n,c,v)=>{R.push([n,c?"PASS":"FAIL",JSON.stringify(v)]); console.error("STEP",n,c?"PASS":"FAIL");};
  const b = await chromium.launch({ executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome', args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
  const errs=[]; const hook=p=>{p.on('pageerror',e=>errs.push('pageerror:'+e.message)); p.on('console',m=>{if(m.type()==='error')errs.push('console:'+m.text())}); p.on('requestfailed',r=>errs.push('reqfail:'+r.url()));};
 -const load=async p=>{await p.goto(BASE,{timeout:120000}); await p.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000}); await p.waitForFunction(()=>window.__autoplay,null,{timeout:20000}); await p.waitForTimeout(800); /* v0.5.10 autoplay + top-10 open by default: pause, close top-10 and return to the latest year so the old v0.5.9 checks see the same initial state */ await p.evaluate(()=>{ if(__state().playing) document.getElementById('play').click(); const y=document.getElementById('year'); y.value=y.max; y.dispatchEvent(new Event('input')); if(document.getElementById('rank').classList.contains('open')) document.getElementById('rankClose').click(); }); await p.waitForTimeout(400);};
 +const load = async page => {
 +  await page.goto(BASE, { timeout: 120000 });
-+  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 180000 });
++  await enterAtlas(page);
 +};
  const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); hook(d); await load(d);
  const rd=await d.evaluate(()=>window.__QUAKE_READY__); ok('QUAKE_READY',rd.quakes===933305&&rd.visible===75147,rd);
@@ -1011,7 +1246,7 @@
  const all=await st(); ok('顯示全部資料 count',all===933305,{all,text:await d.evaluate(()=>countText.textContent.trim())});
  await d.click('#allData'); await d.waitForTimeout(300); await d.evaluate(()=>__setMag(3,true)); await d.waitForTimeout(200); ok('back to default',await st()===75147,await st());
  const c=await d.evaluate(()=>__cities()); ok('cities',c.length>0&&c.some(x=>x.shown),{n:c.length,shown:c.filter(x=>x.shown).length});
-@@ -28,6 +38,7 @@
+@@ -28,11 +39,24 @@
  ok('fault select/grey + clear',fs.sel==='車籠埔斷層'&&fs.card==='車籠埔斷層'&&fs2===null,{...fs,after:fs2});
  const src=await d.evaluate(()=>({b:document.querySelector('#sources').textContent.includes('2025-03-01 06:36'),f:document.querySelector('#sources').textContent.includes('礦業管理中心 2021')}));
  ok('sources text (06:36, 2021)',src.b&&src.f,src);
@@ -1019,15 +1254,36 @@
  const m=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(m); await load(m);
  const col=()=>m.evaluate(()=>panel.classList.contains('collapsed'));
  const c0=await col(); await m.tap('#collapse'); await m.waitForTimeout(300); const c1=await col(); await m.tap('#collapse'); await m.waitForTimeout(300); const c2=await col();
+ ok('mobile panel open/close',c0&&!c1&&c2,{c0,c1,c2});
+-await m.tap('#collapse'); await m.waitForTimeout(300); await m.touchscreen.tap(250,620); await m.waitForTimeout(300); const t1=await col();
++await m.tap('#collapse');
++const mapTap = await m.evaluate(() => {
++  const canvas = document.querySelector('#app canvas');
++  const y = Math.round((document.getElementById('panel').getBoundingClientRect().bottom
++    + document.getElementById('timebar').getBoundingClientRect().top) / 2);
++  for (let x = innerWidth - 12; x > 12; x -= 16) {
++    if (document.elementFromPoint(x, y) === canvas) return [x, y];
++  }
++  throw new Error('No unobstructed map point for the settings dismissal test');
++});
++await m.touchscreen.tap(...mapTap);
++await m.waitForFunction(() => document.getElementById('panel').classList.contains('collapsed'), null, { timeout: 10000 });
++const t1=await col();
+ ok('mobile tap-close',t1===true,{collapsedAfterTap:t1});
+ await m.tap('#collapse'); await m.waitForTimeout(300); await m.tap('#rankBtn'); await m.waitForTimeout(400); const mr=await m.evaluate(()=>{const r=document.getElementById('rank').getBoundingClientRect();return {h:Math.round(r.height),n:__state().rank.length}}); ok('mobile top-10',mr.n===10&&mr.h<=0.31*844,mr);
+ ok('no console/page errors',errs.length===0,errs);
 --- a/v0510_check.mjs
 +++ b/v0510_check.mjs
-@@ -3,16 +3,29 @@
+@@ -1,68 +1,88 @@
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './scripts/atlas-test-helpers.mjs';
+ const BASE=process.argv[2]; const R=[]; const ok=(n,c,v)=>{ const r=[c?'PASS':'FAIL',n,JSON.stringify(v)]; R.push(r); console.log(r.join(' | ')); };
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--autoplay-policy=user-gesture-required']});
  try {
  const errs=[]; const hook=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});};
 +const load = async page => {
 +  await page.goto(BASE, { timeout: 120000, waitUntil: 'domcontentloaded' });
-+  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 180000 });
++  await enterAtlas(page);
 +};
 +const startAt = async (page, year) => {
 +  await page.locator('#year').evaluate((slider, value) => {
@@ -1057,11 +1313,19 @@
 +ok('manual playback advances', true, { year: await d.evaluate(() => __state().year) });
 +await d.locator('#play').click();
  const lay=await d.evaluate(()=>{const r=e=>{const b=document.querySelector(e).getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};
-  const panel=document.getElementById('panel');return {soundInPanel:panel.contains(document.getElementById('sound')),allInPanel:panel.contains(document.getElementById('allData')),viewsInPanel:panel.contains(document.querySelector('.views')),
-  bar:r('#mapbar .in'),compass:r('#compass'),home:r('#homeBtn'),panel:r('#panel'),bigYear:r('#bigYear'),title:document.getElementById('sound').closest('label').title,
-@@ -23,14 +36,19 @@
+- const panel=document.getElementById('panel');return {soundInPanel:panel.contains(document.getElementById('sound')),allInPanel:panel.contains(document.getElementById('allData')),viewsInPanel:panel.contains(document.querySelector('.views')),
+- bar:r('#mapbar .in'),compass:r('#compass'),home:r('#homeBtn'),panel:r('#panel'),bigYear:r('#bigYear'),title:document.getElementById('sound').closest('label').title,
+- icon:[...document.querySelectorAll('.sndI')].map(e=>getComputedStyle(e).display)}});
+-ok('desktop: toggles in map toolbar, not left panel',!lay.soundInPanel&&!lay.allInPanel&&!lay.viewsInPanel&&lay.bar[2]<lay.home[0]&&lay.bar[0]>lay.panel[2],lay);
++ const panel=document.getElementById('panel');return {options:[...document.querySelectorAll('#timeOptions input')].map(input=>input.id),viewsInPanel:panel.contains(document.querySelector('.views')),
++ bar:r('#mapbar .in'),compass:r('#compass'),home:r('#homeBtn'),panel:r('#panel'),bigYear:r('#bigYear'),title:document.getElementById('sound').closest('label').title}});
++ok('desktop: timeline options and map view controls',lay.options.join(',')==='allData,sound,solo'&&!lay.viewsInPanel&&lay.bar[2]<lay.home[0]&&lay.bar[0]>lay.panel[2],lay);
+ await d.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_desktop.png'});
+-await d.click('#sound'); await d.waitForTimeout(600); const s1=await d.evaluate(()=>({on:__state().sound,tones:__state().tones,icon:[...document.querySelectorAll('.sndI')].map(e=>getComputedStyle(e).display)}));
++await d.click('#sound'); await d.waitForTimeout(600); const s1=await d.evaluate(()=>({on:__state().sound,tones:__state().tones}));
  await d.click('#sound'); await d.waitForTimeout(300); const s2=await d.evaluate(()=>__state().sound);
- ok('toolbar sound toggle drives audio.on',s1.on===true&&s1.tones>=1&&s2===false,{s1,off:s2});
+-ok('toolbar sound toggle drives audio.on',s1.on===true&&s1.tones>=1&&s2===false,{s1,off:s2});
++ok('timeline sound toggle drives audio.on',s1.on===true&&s1.tones>=1&&s2===false,{s1,off:s2});
  await d.click('#sound'); await d.waitForTimeout(300); await d.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_desktop_soundon.png'}); await d.click('#sound');
 +await d.locator('#rankBtn').click();
 +await startAt(d, initial.scope.y0);
@@ -1078,9 +1342,19 @@
  ok('rank open: toolbar clear of home/compass',lr.bar[2]<lr.home[0],lr); await d.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_desktop_rank.png'}); await d.click('#rankClose');
 +d.once('dialog', dialog => dialog.accept());
  await d.click('#allData'); await d.waitForTimeout(500); const all=await d.evaluate(()=>({scope:__state().scope,playing:__state().playing,text:yearText.textContent}));
- ok('顯示全部資料 in toolbar restores 1935 range',all.scope.y0===1935,all); await d.click('#allData');
+-ok('顯示全部資料 in toolbar restores 1935 range',all.scope.y0===1935,all); await d.click('#allData');
++ok('全部年份 on timeline restores 1935 range',all.scope.y0===1935,all); await d.click('#allData');
  // resize to narrow and back
-@@ -44,10 +62,11 @@
+ // innerWidth can update before the resize handlers finish relocating controls.
+ // Wait for the existing DOM criterion, retaining the original 20s bound.
+-await d.setViewportSize({width:390,height:800}); await d.waitForFunction(()=>innerWidth===390&&document.getElementById('panel').contains(document.getElementById('sound'))&&document.getElementById('panel').contains(document.querySelector('.views')),null,{timeout:20000}); const nb=await d.evaluate(()=>({sp:document.getElementById('panel').contains(document.getElementById('sound')),vp:document.getElementById('panel').contains(document.querySelector('.views'))}));
+-await d.setViewportSize({width:1280,height:800}); await d.waitForFunction(()=>innerWidth===1280&&!document.getElementById('panel').contains(document.getElementById('sound'))&&!document.getElementById('panel').contains(document.querySelector('.views')),null,{timeout:20000}); const nb2=await d.evaluate(()=>document.getElementById('panel').contains(document.getElementById('sound')));
+-ok('resize across breakpoint moves controls back/forth',nb.sp&&nb.vp&&!nb2,{narrow:nb,desktopAgain:nb2});
++await d.setViewportSize({width:390,height:800}); await d.waitForFunction(()=>innerWidth===390&&document.getElementById('panel').contains(document.querySelector('.views')),null,{timeout:20000}); const nb=await d.evaluate(()=>({optionsStay:document.getElementById('timeOptions').contains(document.getElementById('sound')),vp:document.getElementById('panel').contains(document.querySelector('.views'))}));
++await d.setViewportSize({width:1280,height:800}); await d.waitForFunction(()=>innerWidth===1280&&document.querySelector('#mapbar .in').contains(document.querySelector('.views')),null,{timeout:20000}); const nb2=await d.evaluate(()=>document.getElementById('timeOptions').contains(document.getElementById('sound')));
++ok('resize relocates view buttons while keeping timeline options',nb.optionsStay&&nb.vp&&nb2,{narrow:nb,desktopAgain:nb2});
+ // mobile
+ // Desktop assertions are complete. Release its still-rendering scene before
  // mobile input checks: two SwiftShader scenes can starve tap delivery in CI.
  await d.context().close();
  const m=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(m);
@@ -1090,13 +1364,17 @@
 -ok('mobile: loads, autoplays from 1990 muted, advances; controls stay in panel',m0.ap.year0===1990&&!m0.s.sound&&m1.playing&&m1.year>m0.s.year&&m0.bar==='none'&&m0.soundInPanel,{year0:m0.ap.year0,y1:m1.year,bar:m0.bar,soundInPanel:m0.soundInPanel,icons:m0.icons});
 +await load(m);
 +const m0 = await m.evaluate(() => ({ s: __state(), latest: __QUAKE_READY__.years[1], bar: getComputedStyle(document.getElementById('mapbar')).display,
-+  soundInPanel: document.getElementById('panel').contains(document.getElementById('sound')) }));
-+ok('mobile: paused at newest year, controls stay in panel',
-+  m0.s.year === m0.latest && !m0.s.playing && !m0.s.sound && m0.bar === 'none' && m0.soundInPanel, m0);
++  options: [...document.querySelectorAll('#timeOptions input')].map(input=>input.id) }));
++ok('mobile: paused at newest year, controls on timeline',
++  m0.s.year === m0.latest && !m0.s.playing && !m0.s.sound && m0.bar === 'none' && m0.options.join(',') === 'allData,sound,solo', m0);
  await m.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_mobile.png'});
  await m.tap('#collapse'); await m.waitForTimeout(300); await m.tap('#sound'); await m.waitForTimeout(400); const ms=await m.evaluate(()=>__state().sound);
  ok('mobile: top-10 closed by default',m0.s.rankOpen===false,{rankOpen:m0.s.rankOpen});
-@@ -58,11 +77,12 @@
+-ok('mobile panel sound switch still works',ms===true,{on:ms}); await m.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_mobile_panel.png'});
++ok('mobile timeline sound switch still works',ms===true,{on:ms}); await m.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_mobile_panel.png'});
+ await m.context().close();
+ // 大年份 vs 紅色提示（M7／前 10 名）：1990 年後第一個 M7 為 1996-09-06 臺東外海 M7.07，量測框是否重疊
+ const banner=async(pg,label,shot)=>{ const g=await (await pg.waitForFunction(()=>{const t=document.getElementById('m7toast'); if(!t.classList.contains('show')||getComputedStyle(t).visibility!=='visible'||+getComputedStyle(t).opacity<0.9) return false;const R=e=>{if(!e||getComputedStyle(e).display==='none'||getComputedStyle(e).visibility==='hidden')return null;const b=e.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};
    return {year:R(document.getElementById('bigYear')),yearText:bigYear.textContent,toast:R(document.getElementById('m7toast')),toastText:m7toast.textContent,bar:R(document.querySelector('#mapbar .in')),rank:R(document.getElementById('rank').classList.contains('open')?document.getElementById('rank'):null),compass:R(document.getElementById('compass')),home:R(document.getElementById('homeBtn')),labels:[...document.querySelectorAll('.m7label')].map(R).filter(Boolean),live:document.querySelectorAll('#rankList li.live').length}},null,{timeout:90000,polling:100})).jsonValue();
   const X=(a,b)=>!!(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]);
   const hits={yearToast:X(g.year,g.toast),yearBar:X(g.year,g.bar),yearRank:X(g.year,g.rank),toastBar:X(g.toast,g.bar),toastRank:X(g.toast,g.rank),yearLabel:g.labels.some(l=>X(g.year,l)),toastLabel:g.labels.some(l=>X(g.toast,l)),toastCompass:X(g.toast,g.compass),toastHome:X(g.toast,g.home),yearCompass:X(g.year,g.compass)};
@@ -1115,25 +1393,32 @@
  process.exitCode = R.some(r => r[0] === 'FAIL') ? 1 : 0;
 --- a/v0510_lay.mjs
 +++ b/v0510_lay.mjs
-@@ -1,8 +1,8 @@
+@@ -1,8 +1,9 @@
  import { chromium } from 'playwright-core';
++import { enterAtlas } from './scripts/atlas-test-helpers.mjs';
  const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
 -const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto(process.argv[2]); await p.waitForFunction(()=>window.__autoplay,null,{timeout:180000});
-+const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto(process.argv[2]); await p.waitForFunction(()=>window.__QUAKE_READY__?.quakes && !document.getElementById('intro'),null,{timeout:180000});
++const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto(process.argv[2]); await enterAtlas(p);
  const r=e=>p.evaluate(e=>{const x=document.querySelector(e);if(!x||getComputedStyle(x).display==='none')return null;const b=x.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]},e);
 -for(const w of [1920,1536,1440,1366,1280,1199,1024]){ { const q=await (await b.newContext({viewport:{width:w,height:800}})).newPage(); await q.goto(process.argv[2]); await q.waitForFunction(()=>window.__autoplay,null,{timeout:180000}); console.log(w,'defaultOpen',await q.evaluate(()=>__state().rankOpen)); if(w===1440) {await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop.png'});} if(w===1280){await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop_1280.png'});} await q.close(); } for(const rank of [false,true]){ await p.setViewportSize({width:w,height:800}); if(rank!==await p.evaluate(()=>document.getElementById('rank').classList.contains('open'))) await p.evaluate(()=>document.getElementById(document.getElementById('rank').classList.contains('open')?'rankClose':'rankBtn').click()); await p.waitForTimeout(300);
-+for(const w of [1920,1536,1440,1366,1280,1199,1024]){ { const q=await (await b.newContext({viewport:{width:w,height:800}})).newPage(); await q.goto(process.argv[2]); await q.waitForFunction(()=>window.__QUAKE_READY__?.quakes && !document.getElementById('intro'),null,{timeout:180000}); console.log(w,'defaultOpen',await q.evaluate(()=>__state().rankOpen)); if(w===1440) {await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop.png'});} if(w===1280){await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop_1280.png'});} await q.close(); } for(const rank of [false,true]){ await p.setViewportSize({width:w,height:800}); if(rank!==await p.evaluate(()=>document.getElementById('rank').classList.contains('open'))) await p.evaluate(()=>document.getElementById(document.getElementById('rank').classList.contains('open')?'rankClose':'rankBtn').click()); await p.waitForTimeout(300);
++for(const w of [1920,1536,1440,1366,1280,1199,1024]){ { const q=await (await b.newContext({viewport:{width:w,height:800}})).newPage(); await q.goto(process.argv[2]); await enterAtlas(q); console.log(w,'defaultOpen',await q.evaluate(()=>__state().rankOpen)); if(w===1440) {await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop.png'});} if(w===1280){await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop_1280.png'});} await q.close(); } for(const rank of [false,true]){ await p.setViewportSize({width:w,height:800}); if(rank!==await p.evaluate(()=>document.getElementById('rank').classList.contains('open'))) await p.evaluate(()=>document.getElementById(document.getElementById('rank').classList.contains('open')?'rankClose':'rankBtn').click()); await p.waitForTimeout(300);
   const bar=await r('#mapbar .in'),home=await r('#homeBtn'),by=await r('#bigYear'),pan=await r('#panel');
   console.log(w,rank?'rank':'    ','bar',bar,'home',home,'clearHome',bar[2]<home[0],'clearPanel',bar[0]>pan[2],'oneRow',bar[3]-bar[1]<60,'bigYearBelow',!by||by[1]>bar[3]);
   const rk=await r('#rank'),cp=await r('#compass'); const yr=await r('#bigYear'); const X=(a,b)=>!!(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]); console.log('   rankPanel',rk,'compassClearRank',!rk||cp[2]<rk[0],'homeClearRank',!rk||(await r('#homeBtn'))[2]<rk[0],'barClearCompass',bar[2]<cp[0],'year',yr,'yearHitsBar',X(yr,bar),'yearHitsRank',X(yr,rk)); }}
 --- a/mobile_panel_check.mjs
 +++ b/mobile_panel_check.mjs
-@@ -6,17 +6,18 @@
+@@ -1,22 +1,24 @@
+ // v0.5.11：手機版下拉設定面板需與地圖背景有明顯區隔；電腦版面板外觀不變
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './scripts/atlas-test-helpers.mjs';
+ const BASE=process.argv[2]; const SHOT=process.argv[3]||''; const R=[]; const ok=(n,c,v)=>R.push([c?'PASS':'FAIL',n,JSON.stringify(v)]);
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+ const errs=[]; const hook=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});};
  const OLD='rgba(10, 14, 22, 0.88)';
  const sty=p=>p.evaluate(()=>{const c=getComputedStyle(panel),h=getComputedStyle(phead);return {bg:c.backgroundColor,border:c.borderTopWidth+' '+c.borderTopColor,shadow:c.boxShadow,head:h.backgroundColor,fg:getComputedStyle(document.querySelector('#phead h1')).color,mapBg:getComputedStyle(document.body).backgroundColor}});
  const m=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(m);
 -await m.goto(BASE,{timeout:120000}); await m.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000}); await m.waitForFunction(()=>window.__autoplay,null,{timeout:20000});
-+await m.goto(BASE,{timeout:120000}); await m.waitForFunction(()=>window.__QUAKE_READY__?.quakes && !document.getElementById('intro'),null,{timeout:180000});
++await m.goto(BASE,{timeout:120000}); await enterAtlas(m);
  const ms=await sty(m); const rd=await m.evaluate(()=>window.__QUAKE_READY__);
  ok('mobile panel background differs from v0.5.10 and from map',ms.bg!==OLD&&ms.bg==='rgb(32, 43, 64)'&&ms.bg!==ms.mapBg&&ms.border.startsWith('1px'),ms);
  ok('mobile data unchanged (933305 / 75147)',rd.quakes===933305&&rd.visible===75147,rd);
@@ -1144,19 +1429,28 @@
  const op=await m.evaluate(()=>!panel.classList.contains('collapsed')); ok('mobile panel opens',op,{wasCollapsed:collapsed});
  if(SHOT) await m.screenshot({path:SHOT+'_mobile_panel.png'});
  const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); hook(d);
- await d.goto(BASE,{timeout:120000}); await d.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000});
+-await d.goto(BASE,{timeout:120000}); await d.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000});
++await d.goto(BASE,{timeout:120000}); await enterAtlas(d);
 +await m.context().close();
  const ds=await sty(d); ok('desktop panel unchanged (v0.5.10 values)',ds.bg===OLD&&ds.head==='rgba(12, 16, 25, 0.98)'&&ds.border.startsWith('0px'),ds);
  ok('no console/page errors',errs.length===0,errs);
  for(const r of R) console.log(r.join(' | ')); await b.close();
 --- a/scripts/diag_year_sync.mjs
 +++ b/scripts/diag_year_sync.mjs
-@@ -12,10 +12,11 @@
+@@ -2,6 +2,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
+ const base = process.argv[2];
+ const directory = process.env.SHOT_DIR || 'test-results';
+ fs.mkdirSync(directory, { recursive: true });
+@@ -12,10 +13,11 @@
    browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
    const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
    await page.goto(base, { timeout: 120000 });
 -  await page.waitForFunction(() => window.__autoplay, null, { timeout: 180000 });
-+  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 180000 });
++  await enterAtlas(page);
    await page.evaluate(() => {
 -    // Show the top-10 panel during autoplay so red-frame years are observable.
 +    // Show the top-10 panel during playback so red-frame years are observable.
@@ -1167,15 +1461,16 @@
      window.__yearDiag.timer = setInterval(() => {
 --- a/scripts/run-tests.mjs
 +++ b/scripts/run-tests.mjs
-@@ -19,6 +19,7 @@
+@@ -19,6 +19,8 @@
    results.push(await run('scripts/test_fault_world.mjs', [], false));
    results.push(await run('scripts/test_mobile_year_gap.mjs'));
    results.push(await run('scripts/test_m7_overlap.mjs'));
 +  results.push(await run('scripts/test_quake_card_touch.mjs'));
++  results.push(await run('scripts/test_welcome_timebar_hint.mjs'));
  }
  results.push(await run('reg56.mjs'));
  results.push(await run('v0510_check.mjs'));
-@@ -27,7 +28,14 @@
+@@ -27,7 +29,14 @@
  // Diagnostic observations are reported separately and never counted as assertions.
  const diagnostic = await run('scripts/diag_year_sync.mjs');
  if (server) server.kill();
@@ -1195,7 +1490,13 @@
 +process.exit(failedSuites ? 1 : 0);
 --- a/scripts/test_m7_overlap.mjs
 +++ b/scripts/test_m7_overlap.mjs
-@@ -6,12 +6,12 @@
+@@ -1,17 +1,18 @@
+ import assert from 'node:assert/strict';
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
+
+ const browser = await chromium.launch({
+   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
    args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
  });
  const base = process.argv[2];
@@ -1210,7 +1511,7 @@
    ] },
    { width: 768, height: 800, events: [yilan2004, { ...yilan2004, rank: true }] },
    { width: 1920, height: 1080, plates: true, events: [yilan2004] },
-@@ -42,7 +42,8 @@
+@@ -42,7 +43,8 @@
      const lifecycle = new MutationObserver(() => {
        if (toast.classList.contains('show')) {
          report.start = performance.now();
@@ -1220,7 +1521,7 @@
        } else {
          report.end = performance.now();
          lifecycle.disconnect();
-@@ -60,7 +61,7 @@
+@@ -60,7 +62,7 @@
          if (toast.hasAttribute('data-blocked')) report.failures.push('no visible toast position');
          if (shown || visible(toast)) {
            report.largestDrop = Math.max(report.largestDrop, slot.top - toast.offsetTop);
@@ -1229,14 +1530,57 @@
            const canvas = window.__m7MapBounds();
            report.epicenter ||= canvas.some(box => box.kind === 'epicenter');
            report.plate ||= canvas.some(box => box.kind === 'plate');
+@@ -82,6 +84,16 @@
+   await page.clock.fastForward(event.before);
+   const toAlert = event.year === 2025 ? 22 : 45;
+   await page.clock.fastForward(toAlert);
++  // The paused JS clock can otherwise expire the alert before the compositor
++  // finishes the slide. Let the real CSS transition finish while it is shown.
++  if (viewport.width === 1280 && event.year === 2004) {
++    await page.locator('#m7toastText').evaluate(async text => {
++      const toast = text.parentElement;
++      await Promise.allSettled(text.getAnimations().map(animation => animation.finished));
++      window.__m7TestReport.settles = toast.classList.contains('show') &&
++        Math.abs(text.getBoundingClientRect().top - toast.getBoundingClientRect().top) < 1;
++    });
++  }
+   for (let elapsed = 0; elapsed < 2200; elapsed += 100) {
+     await page.clock.fastForward(100);
+   }
+@@ -90,7 +102,7 @@
+   const report = await page.evaluate(() => window.__m7TestReport);
+   assert.ok(report.done && report.shown >= 18 && report.end - report.start >= 1750, `incomplete frame coverage: ${JSON.stringify(report)}`);
+   if (viewport.width === 1280 && event.year === 2004) {
+-    assert.ok(report.startsAbove && report.transitionsTransform && report.settles, 'toast must slide into its clear slot');
++    assert.ok(report.startsAbove && report.transitionsTransform && report.settles, 'toast must slide into its clear slot: ' + JSON.stringify(report));
+   }
+   assert.ok(report.epicenter && report.label, 'expected map label and epicenter during the toast');
+   assert.deepEqual([...new Set(report.failures)], [], 'toast must avoid map labels and quake markers on all frames');
+@@ -108,7 +120,7 @@
+     try {
+       await page.clock.install();
+       await page.goto(base, { timeout: 120000 });
+-      await page.waitForFunction(() => window.__QUAKE_READY__?.quakes, null, { timeout: 180000 });
++      await enterAtlas(page);
+       await page.evaluate(() => {
+         const play = document.getElementById('play');
+         if (window.__state().playing) play.click();
 --- a/scripts/test_mobile_year_gap.mjs
 +++ b/scripts/test_mobile_year_gap.mjs
-@@ -37,7 +37,9 @@
+@@ -1,6 +1,7 @@
+ import assert from 'node:assert/strict';
+ import path from 'node:path';
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
+
+ const browser = await chromium.launch({
+   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
+@@ -37,7 +38,9 @@
      const size = `${viewport.width}×${viewport.height}`;
      try {
        await page.goto(base, { timeout: 120000 });
 -      await page.waitForFunction(() => window.__autoplay && window.__state().playing && !document.getElementById('intro'), null, { timeout: 60000 });
-+      await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 60000 });
++      await enterAtlas(page);
 +      await page.locator('#play').click();
 +      await page.waitForFunction(() => window.__state().playing && document.getElementById('bigYear').classList.contains('on'));
        const initial = await readLayout(page);
@@ -1244,9 +1588,10 @@
        assert.ok(initial.playing && initial.year.height > 0);
 --- /dev/null
 +++ b/scripts/test_quake_card_touch.mjs
-@@ -0,0 +1,62 @@
+@@ -0,0 +1,63 @@
 +import assert from 'node:assert/strict';
 +import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
 +
 +const base = process.argv[2];
 +const eventTime = '2012-12-08 22:26:54';
@@ -1260,7 +1605,7 @@
 +  await context.addInitScript(() => localStorage.setItem('tq3d.mapGuideSeen', '1'));
 +  const page = await context.newPage();
 +  await page.goto(base, { timeout: 120000 });
-+  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 60000 });
++  await enterAtlas(page);
 +  const { x, y, pickedTime } = await page.evaluate(() => {
 +    const quake = window.__deep();
 +    const slider = document.getElementById('year');
@@ -1304,6 +1649,161 @@
 +  await card.waitFor({ state: 'hidden' });
 +  assert.equal(await page.locator('#app canvas').evaluate(el => el === document.activeElement), true);
 +  console.log('PASS | a fresh backdrop tap dismisses the dialog and restores map focus');
++} finally {
++  await browser.close();
++}
+--- a/scripts/test_stability.mjs
++++ b/scripts/test_stability.mjs
+@@ -2,6 +2,7 @@
+ import fs from 'node:fs';
+ import path from 'node:path';
+ import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
+
+ const BASE = process.argv[2];
+ assert.ok(BASE, 'Usage: node scripts/test_stability.mjs <local preview URL>');
+@@ -33,7 +34,7 @@
+       await page.route('**/data/faults.json', async route => { requests++; requested(); await gate; await route.continue(); });
+       try {
+         await page.goto(BASE, { timeout: 120000 });
+-        await page.waitForFunction(() => window.__QUAKE_READY__, null, { timeout: 180000 });
++        await enterAtlas(page);
+         assert.equal(await page.evaluate(() => window.__QUAKE_READY__.quakes), 933305);
+         await page.evaluate(() => { const year = document.getElementById('year'); year.value = year.max; year.dispatchEvent(new Event('input')); document.getElementById('faults').click(); });
+         let timer;
+@@ -79,7 +80,9 @@
+     assert.equal(state.canvases, 0);
+     assert.equal(errors.length, 1, 'startup aborts without downstream missing-renderer errors');
+     assert.match(errors[0], /WebGL context/);
+-    await page.waitForFunction(() => !document.getElementById('intro'), null, { timeout: 10000 });
++    assert.match(await page.locator('#introStatus').innerText(), /載入失敗/);
++    await page.locator('#skipIntro').click();
++    await page.locator('#intro').waitFor({ state: 'detached', timeout: 10000 });
+     await page.screenshot({ path: path.join(output, 'phase2a-webgl-error.png') });
+     return { ...state, errors };
+   });
+--- /dev/null
++++ b/scripts/atlas-test-helpers.mjs
+@@ -0,0 +1,4 @@
++export async function enterAtlas(page) {
++  await page.locator('#enterMap').click({ timeout: 180000 });
++  await page.locator('#intro').waitFor({ state: 'detached', timeout: 60000 });
++}
+--- /dev/null
++++ b/scripts/test_welcome_timebar_hint.mjs
+@@ -0,0 +1,115 @@
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
++
++const base = process.argv[2], evidence = process.env.EVIDENCE_DIR;
++const browser = await chromium.launch({
++  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
++});
++const capture = (page, file) => evidence && page.screenshot({ path: path.join(evidence, file + '.png'), scale: 'css' });
++const checkPaused = page => page.evaluate(() => !window.__state().playing && window.__state().year === window.__QUAKE_READY__.years[1]);
++
++try {
++  for (const [width, height, device] of [[390, 844, 'iphone'], [1280, 800, 'desktop']]) {
++    const mobile = device === 'iphone';
++    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
++    try {
++      const page = await context.newPage();
++      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
++      const welcome = page.getByRole('dialog', { name: '3D 台灣地震時空圖譜' });
++      await welcome.waitFor();
++      assert.equal(await welcome.locator('#introTxt').innerText(), '感受台灣大地的脈動');
++      await page.waitForFunction(() => !document.getElementById('enterMap').disabled, null, { timeout: 60000 });
++      assert.equal(await checkPaused(page), true);
++      assert.equal(await welcome.locator('[role=status]').innerText(), '載入完成');
++      assert.equal(await welcome.isVisible(), true);
++      await capture(page, 'intro-' + device);
++      await enterAtlas(page);
++      assert.equal(await checkPaused(page), true);
++      console.log('PASS |', device, 'one welcome screen holds after loading and enters paused');
++
++      const options = await page.locator('#timeOptions label').evaluateAll(labels => labels.map(label => {
++        const r = label.getBoundingClientRect(), input = label.querySelector('input'), style = getComputedStyle(label);
++        return [r.left, r.top, r.right, r.width, r.height, label.textContent.trim(), input.getAttribute('aria-label'), style.fontSize, style.color];
++      }));
++      assert.equal(options.length,3);
++      assert.deepEqual(options.map(option => option[5]), ['全部年份','聲音','單一年份']);
++      assert.ok(options.every(([left, top, right, w, h, text, aria], i) => left >= 0 && right <= width && w >= 44 && h >= 44
++        && text === aria && top === options[0][1] && (!i || left >= options[i-1][2])));
++      assert.ok(options.every(option => option[7] === options[0][7] && option[8] === options[0][8]));
++      assert.equal(await page.locator('#panel :is(#allData,#sound,#solo),#timebar [data-edu="5"]').count(),0);
++      assert.equal(await page.locator('#eduList [data-edu="5"]').textContent(),'i主震和餘震是什麼？');
++      console.log('PASS |', device, 'three matching 44px timeline options fit in one row and the knowledge entry remains');
++
++      const guide = page.locator('#mapGuide');
++      const copy = mobile ? '點一下地震點，看時間、地點、規模和深度' : '點一下地震點，看詳細資料';
++      const hint = page.locator('#quakeHint');
++      await guide.getByText(copy, { exact: true }).waitFor();
++      await hint.waitFor();
++      if (mobile) await capture(page, 'guide-iphone');
++      await guide.getByRole('button', { name: '關閉 3D 操作提示' }).click();
++      if (!mobile) {
++        await hint.getByRole('button', { name: '關閉地震點提示' }).click();
++        assert.equal(await hint.isHidden(), true);
++        assert.equal(await page.evaluate(() => localStorage.getItem('tq3d.quakeHintSeen')), '1');
++        await capture(page, 'timeline-' + device);
++        console.log('PASS | desktop hint close persists');
++        continue;
++      }
++
++      await page.locator('#play').tap();
++      await hint.waitFor({ state: 'hidden' });
++      await page.locator('#play').tap();
++      await page.locator('#year').evaluate(slider => { slider.value = slider.max; slider.dispatchEvent(new Event('input')); });
++      await hint.waitFor();
++      const [x, y] = await page.evaluate(() => window.__project(window.__find('1999-09-21 01:47:15')));
++      const rect = await hint.boundingBox();
++      const distance = Math.hypot(Math.max(rect.x - x, x - rect.x - rect.width, 0), Math.max(rect.y - y, y - rect.y - rect.height, 0));
++      assert.ok(distance <= 20, 'hint must be next to the largest quake');
++      await capture(page, 'quake-hint-iphone');
++      await page.touchscreen.tap(Math.round(x), Math.round(y));
++      const event = page.locator('#qcard');
++      await event.waitFor();
++      assert.match(await event.innerText(), /921 大地震/u);
++      assert.equal(await event.evaluate(el => el.open), true);
++      assert.equal(await page.evaluate(() => localStorage.getItem('tq3d.quakeHintSeen')), '1');
++      await event.getByRole('button', { name: '關閉', exact: true }).tap();
++      await event.waitFor({ state: 'hidden' });
++      assert.equal(await hint.isHidden(), true);
++      await capture(page, 'timeline-' + device);
++      await page.reload({ waitUntil: 'domcontentloaded' });
++      await enterAtlas(page);
++      assert.equal(await hint.isHidden(), true);
++      console.log('PASS | mobile hint follows pause, points at the largest quake, and stays dismissed after tapping a quake and reloading');
++    } finally {
++      await context.close();
++    }
++  }
++
++  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
++  const page = await context.newPage();
++  let release;
++  const pending = new Promise(resolve => { release = resolve; });
++  await page.route('**/earthquakes.bin', async route => { await pending; await route.continue(); });
++  try {
++    await page.goto(base, { timeout: 120000, waitUntil: 'domcontentloaded' });
++    const welcome = page.locator('#intro');
++    const before = await welcome.locator('#introTitle').evaluate(el => getComputedStyle(el).animationName);
++    assert.equal(before, 'none');
++    assert.equal(await welcome.locator('canvas').isHidden(), true);
++    await welcome.getByRole('button', { name: '略過' }).click();
++    assert.equal(await welcome.isVisible(), true);
++    assert.equal(await welcome.locator('#enterMap').isDisabled(), true);
++    release();
++    await welcome.waitFor({ state: 'detached', timeout: 60000 });
++    assert.equal(await checkPaused(page), true);
++    console.log('PASS | reduced-motion welcome is static and skip waits for the data');
++  } finally {
++    release();
++    await context.close();
++  }
 +} finally {
 +  await browser.close();
 +}

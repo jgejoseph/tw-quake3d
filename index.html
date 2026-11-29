@@ -81,9 +81,11 @@
   #rank .d i,#rank .d b{font-style:normal;font-weight:400}
   #status{color:var(--mute);font-size:12px;margin-top:6px}
   .cityTag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:#e8eef8;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:9px;background:radial-gradient(circle,#fff 0 2.5px,#0b0f17 3px 4px,transparent 4.5px) no-repeat bottom center/9px 9px}
-  #timebar .trow{display:flex;align-items:baseline;gap:6px}
+  #timebar .trow{display:flex;align-items:center;gap:6px}
   #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #soloL{flex:none;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
+  #timeOptions{display:flex;align-items:center;gap:4px;flex:none}
+  #timeOptions label{display:flex;align-items:center;justify-content:center;gap:4px;box-sizing:border-box;min-width:44px;min-height:44px;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
+  #timeOptions input{margin:0}
   #yearBars{display:flex;align-items:flex-end;height:36px;margin:3px 0 4px;padding:0 7px;box-sizing:border-box;cursor:pointer}
   #yearBars button{position:relative;flex:1;min-width:0;height:100%;border:0;border-radius:0;padding:0;background:none}
   #yearBars button::before{content:"";position:absolute;inset:auto .5px 0;height:var(--bar-height);min-height:1px;background:#5b6f94;border-radius:1px 1px 0 0;pointer-events:none}
@@ -131,7 +133,6 @@
   #eduPop .ef{border-top:1px solid #2a3446;margin-top:8px;padding-top:8px;font-size:12px;color:var(--mute)}
   #eduPop .ef a{display:inline-block;color:#1a1206;background:var(--acc);font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 12px;border-radius:7px;margin:0 0 5px}
   #eduPop .ef span{display:block}
-  #timebar .trow .ei{margin-left:0}
   .peakTag .ei{pointer-events:auto;margin-left:4px;width:16px;height:16px;font-size:10px;background:rgba(14,19,29,.75)}
   #platesLegend .ei{margin-left:5px}
   #platesLegend .ei.wide{margin:0 0 0 5px;vertical-align:1px}
@@ -233,8 +234,8 @@
     #panel :is(button,select), #timebar button, #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-width:44px;box-sizing:border-box}
     #yearBars button{min-width:0}
     #panel .tg{min-height:44px}
-    #panel .ei, #timebar .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
-    :is(#panel,#timebar,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
+    #panel .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
+    :is(#panel,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
     #qcard .ei{min-height:44px}
     .cityTag{font-size:10px}
     #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
@@ -247,14 +248,11 @@
     #countText{font-size:11px}
     #yearText{font-size:13px}
     #timebar .trow{gap:4px}
-    #soloL{font-size:11.5px}
-    #soloL .long,#countText .long{display:none}
-    #timebar .trow .ei{position:static}
-    #soloL{display:flex;align-items:center}
+    #timeOptions label{font-size:11.5px}
+    #countText .long{display:none}
   }
-  /* ---- v0.5.10 電腦版：地圖上方工具列（視角／顯示全部資料／聲音與震動）；手機維持在設定面板 ---- */
+  /* 電腦版將視角鈕放在地圖上方，手機版維持在設定面板。 */
   #mapbar{display:none}
-  .sndI{display:none}
   @media (min-width:641px){
     #mapbar{position:fixed;top:12px;left:300px;right:220px;z-index:6;display:flex;justify-content:center;pointer-events:none}
     body:has(#rank.open) #mapbar{right:532px}
@@ -263,15 +261,6 @@
     #mapbar .vb{flex-direction:row;gap:6px;padding:5px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
     #mapbar .vb svg{margin:0;width:16px;height:16px}
     #mapbar .vb small{display:none}
-    #mapbar .sep{width:1px;align-self:stretch;margin:2px 2px;background:rgba(255,255,255,.12)}
-    #mapbar .opt{margin:0;min-height:0}
-    #mapbar .tg{gap:8px;padding:4px 9px 4px 7px;border-radius:8px;border:1px solid rgba(255,255,255,.12);background:rgba(255,255,255,.04);font-size:12.5px;white-space:nowrap}
-    #mapbar .tg:hover{border-color:#5b6f94}
-    #mapbar .tg:has(input:checked){border-color:rgba(255,179,71,.7);background:rgba(255,179,71,.1)}
-    #mapbar .tg small{font-size:10.5px}
-    #mapbar .sndI{display:block;flex:none;color:#9cc3ff}
-    #mapbar .tg:has(#sound:checked) .sndI.off,#mapbar .tg:not(:has(#sound:checked)) .sndI.on{display:none}
-    #mapbar .tg:has(#sound:checked) .sndI.on{color:var(--acc)}
     #body>.acc[hidden]+.acc{border-top:0}
     /* 大年份：畫面水平置中、工具列下方，放大；M7／前 10 名紅色提示放在年份下方，兩者都看得到 */
     #bigYear{left:50%;transform:translateX(-50%);top:calc(var(--barB,66px) + 4px);font-size:60px;line-height:1.1;letter-spacing:2px}
@@ -279,9 +268,6 @@
     /* 右側前 10 名打開時，指北針與回預設視角往左讓開（原本與面板重疊約 10px） */
     body:has(#rank.open) #compass{right:332px} body:has(#rank.open) #homeBtn{right:414px}
   }
-  /* 空間有限時僅收起工具列的補充說明，視角按鈕保留文字。 */
-  @media (min-width:641px) and (max-width:1199px){ #mapbar .tg small{display:none} }
-  @media (min-width:641px) and (max-width:1599px){ body:has(#rank.open) #mapbar .tg small{display:none} }
   /* 收窄時讓提示能在完整地名之間換行。 */
   @media (min-width:641px) and (max-width:940px){
     #m7toast{max-width:220px;white-space:normal;text-align:center}
@@ -292,12 +278,23 @@
     body:has(#rank.open) #compass{right:14px}
     body:has(#rank.open) #homeBtn{right:96px}
   }
-  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;padding:16px}
-  #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-  #intro .intro-content{position:relative;display:grid;justify-items:center;gap:16px;text-align:center}
-  #introTxt{margin:0;color:#e8eef7;font-size:clamp(20px,4.2vw,36px);font-variant-numeric:tabular-nums}
+  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;transition:opacity 1.2s ease;padding:16px}
+  #intro.hide{opacity:0}
+  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
+  #intro .intro-content{position:relative;text-align:center}
+  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
+  #introTitle{font-size:clamp(26px,5.2vw,48px);letter-spacing:.08em}
+  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300}
+  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px}
+  #intro .intro-actions{display:flex;justify-content:center;gap:8px}
   #intro button,#mapGuide button{min-width:44px;min-height:44px}
-  #mapGuide[hidden],#rulerHud[hidden]{display:none}
+  #intro button:disabled{opacity:.5;cursor:default}
+  @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
+  #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
+  #quakeHint button{min-height:44px;border:0;background:none}
+  #quakeHint .hint-open{color:var(--fg)}
+  #quakeHint .hint-close{min-width:44px;padding:0;color:var(--mute)}
   #mapGuide{left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--timebar-height,75px) + 24px + env(safe-area-inset-bottom));max-width:calc(100% - 46px);padding:6px 10px 10px;border:1px solid #33405a}
   #mapGuide header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
   #mapGuide ul{margin:0;padding-left:19px;color:var(--mute)}
@@ -308,65 +305,133 @@
   @media (min-width:641px){#mapGuide{left:auto;right:12px}}
   @media (max-width:640px){
     #mapGuide{bottom:calc(var(--timebar-height,125px) + 18px + env(safe-area-inset-bottom))}
-    body:has(#rank.open) #mapGuide{display:none}
+    body:has(#rank.open) #mapGuide,#mapGuide .guide-desktop{display:none}
+    #mapGuide .guide-mobile{display:list-item}
     #rulerHud{right:calc(10px + env(safe-area-inset-right))}
   }
   @media (prefers-reduced-motion:reduce){
+    #intro{transition:none}
     #intro canvas{display:none}
+    #introTitle,#introTxt{animation:none;opacity:1}
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-B3quio-W.js"></script>
+  <script type="module" crossorigin src="./assets/index-DAr1W95o.js"></script>
 </head>
 <body>
 <div id="app"></div>
-<div id="intro">
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <canvas id="ecg" aria-hidden="true"></canvas>
   <div class="intro-content">
-    <p id="introTxt" role="status">載入中… 0%</p>
-    <button id="enterMap" type="button">進入圖譜</button>
+    <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
+    <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+    <p id="introStatus" role="status">載入中… 0%</p>
+    <div class="intro-actions">
+      <button id="enterMap" type="button" disabled>開始</button>
+      <button id="skipIntro" type="button">略過</button>
+    </div>
   </div>
 </div>
 <script>
 {
   const intro = document.getElementById('intro');
   const canvas = document.getElementById('ecg');
-  const text = document.getElementById('introTxt');
-  const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const context = canvas.getContext('2d');
-  let frame = 0;
-  const start = performance.now();
+  const pulse = document.getElementById('introPulse');
+  const status = document.getElementById('introStatus');
+  const start = document.getElementById('enterMap');
+  const skip = document.getElementById('skipIntro');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const openedAt = performance.now();
+  const interval = 2400, lifetime = 7200, minimum = 3200;
+  let frame = 0, dataReady = false, failed = false, requested = false, closing = false;
+
   function fit() {
-    canvas.width = innerWidth;
-    canvas.height = innerHeight;
+    if (!context || motion.matches) return;
+    const ratio = Math.min(2, devicePixelRatio || 1);
+    canvas.width = innerWidth * ratio;
+    canvas.height = innerHeight * ratio;
+    context.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
   function draw(now) {
-    const phase = ((now - start) % 2800) / 2800;
-    const radius = 8 + phase * Math.hypot(innerWidth, innerHeight) / 2;
-    context.clearRect(0, 0, canvas.width, canvas.height);
-    context.beginPath();
-    context.ellipse(canvas.width / 2, canvas.height / 2, radius, radius * .62, 0, 0, Math.PI * 2);
-    context.strokeStyle = `rgba(130,180,255,${.3 * (1 - phase)})`;
-    context.stroke();
+    const bounds = pulse.getBoundingClientRect();
+    const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
+    const extent = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+    const elapsed = now - openedAt;
+    context.clearRect(0, 0, innerWidth, innerHeight);
+    for (let tick = Math.max(0, Math.floor((elapsed - lifetime) / interval) + 1); tick * interval <= elapsed; tick++) {
+      const age = (elapsed - tick * interval) / lifetime;
+      const radius = 8 + (1 - (1 - age) ** 2.2) * extent * .9;
+      const opacity = (1 - age) ** 1.6 * .32;
+      for (let ring = 0; ring < 3; ring++) {
+        const r = radius - ring * 14;
+        if (r <= 2) continue;
+        context.beginPath();
+        context.ellipse(x, y, r, r * .62, 0, 0, 7);
+        context.lineWidth = ring ? 1 : 1.6;
+        context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
+        context.stroke();
+      }
+    }
+    const glow = context.createRadialGradient(x, y, 0, x, y, 60);
+    glow.addColorStop(0, 'rgba(120,170,255,' + (.1 * (1 - (elapsed % interval) / interval)).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(120,170,255,0)');
+    context.fillStyle = glow;
+    context.fillRect(x - 60, y - 60, 120, 120);
     frame = requestAnimationFrame(draw);
+  }
+  function finish() {
+    if (!intro.isConnected) return;
+    const restoreFocus = intro.contains(document.activeElement);
+    cancelAnimationFrame(frame);
+    removeEventListener('resize', fit);
+    motion.removeEventListener('change', syncMotion);
+    intro.remove();
+    if (restoreFocus) document.getElementById('collapse').focus({ preventScroll: true });
+    dispatchEvent(new Event('atlasenter'));
+  }
+  function update() {
+    const animationDone = motion.matches || performance.now() - openedAt >= minimum;
+    start.disabled = closing || !dataReady || failed || !animationDone;
+    if (closing || !animationDone || !requested || (!dataReady && !failed)) return;
+    closing = true;
+    if (motion.matches) { finish(); return; }
+    intro.classList.add('hide');
+    intro.addEventListener('transitionend', finish, { once: true });
+    setTimeout(finish, 1300);
   }
   function syncMotion() {
     cancelAnimationFrame(frame);
     if (!motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
+    update();
   }
-  syncMotion();
+  function enter() {
+    requested = true;
+    update();
+  }
+
+  start.addEventListener('click', enter);
+  skip.addEventListener('click', enter);
+  // Keep keyboard navigation inside the welcome screen until the map is revealed.
+  intro.addEventListener('keydown', event => {
+    if (event.key !== 'Tab') return;
+    if (start.disabled || (event.shiftKey ? event.target === start : event.target === skip)) {
+      event.preventDefault();
+      (start.disabled || event.shiftKey ? skip : start).focus();
+    }
+  });
+  window.__introProgress = value => { status.textContent = value; };
+  window.__introDone = error => {
+    failed = Boolean(error);
+    dataReady = !failed;
+    status.textContent = failed ? '載入失敗，請重新整理' : '載入完成';
+    update();
+  };
+  skip.focus({ preventScroll: true, focusVisible: false });
   motion.addEventListener('change', syncMotion);
   addEventListener('resize', fit);
-  window.__introProgress = value => { text.textContent = value; };
-  window.__introDone = () => {
-    if (!intro.isConnected) return;
-    cancelAnimationFrame(frame);
-    removeEventListener('resize', fit);
-    motion.removeEventListener('change', syncMotion);
-    if (intro.contains(document.activeElement)) document.getElementById('collapse').focus({ preventScroll: true });
-    intro.remove();
-  };
-  document.getElementById('enterMap').addEventListener('click', window.__introDone);
+  syncMotion();
+  setTimeout(update, minimum);
 }
 </script>
 
@@ -390,8 +455,6 @@
       <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
       <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
       <div class="note" id="magNote">目前顯示 75,147 筆</div>
-      <div class="opt"><label class="tg"><input id="allData" type="checkbox" /><span>顯示全部資料<small>1935 起，含規模 3 以下</small></span></label></div>
-      <div class="opt"><label class="tg" title="聲音與震動（規模 6 以上）"><input id="sound" type="checkbox" /><svg class="sndI off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><svg class="sndI on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>聲音與震動<small>播放時，規模 6 以上</small></span></label></div>
       <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
     </details>
     <details class="acc" open>
@@ -479,8 +542,18 @@
 <dialog id="qcard" class="card" aria-modal="true" aria-label="地震資料"><button type="button" class="x" aria-label="關閉" autofocus>✕</button><div id="qbody"></div></dialog>
 <aside id="mapGuide" class="card" aria-label="3D 操作提示" hidden>
   <header>3D 操作提示<button type="button" aria-label="關閉 3D 操作提示">✕</button></header>
-  <ul><li>拖曳旋轉</li><li>滾輪或雙指開合縮放</li><li>右鍵拖曳或雙指拖曳平移</li></ul>
+  <ul>
+    <li>拖曳旋轉</li>
+    <li>滾輪或雙指開合縮放</li>
+    <li class="guide-mobile">點一下地震點，看時間、地點、規模和深度</li>
+    <li class="guide-desktop">點一下地震點，看詳細資料</li>
+    <li>右鍵拖曳或雙指拖曳平移</li>
+  </ul>
 </aside>
+<div id="quakeHint" class="card" hidden>
+  <button type="button" class="hint-open">點我看看</button>
+  <button type="button" class="hint-close" aria-label="關閉地震點提示">✕</button>
+</div>
 <div id="rulerHud" role="img" aria-label="深度尺，0 至 350 公里" hidden>
   <ol aria-hidden="true"><li style="--depth:0%">0 km</li><li style="--depth:8.57%">30</li><li style="--depth:20%">70</li><li style="--depth:42.86%">150</li><li style="--depth:57.14%">200</li><li style="--depth:71.43%">250</li><li style="--depth:85.71%">300</li><li style="--depth:100%">350 km</li></ol>
 </div>
@@ -488,7 +561,14 @@
 <div id="timebar" class="card">
   <button id="play" aria-label="播放">▶</button>
   <div class="mid">
-    <div class="trow"><span><span id="yearText">載入中…</span><span id="countText"></span></span><button type="button" class="ei" data-edu="5" aria-label="小知識：主震和餘震是什麼？" title="主震和餘震是什麼？（為什麼有些年份特別多）"><b>i</b></button><label id="soloL" title="只顯示單一年份"><input id="solo" type="checkbox" /> <span class="long">只顯示</span>單一年份</label></div>
+    <div class="trow">
+      <span><span id="yearText">載入中…</span><span id="countText"></span></span>
+      <div id="timeOptions" role="group" aria-label="時間軸選項">
+        <label title="1935 起，含規模 3 以下"><input id="allData" type="checkbox" aria-label="全部年份">全部年份</label>
+        <label title="播放時規模 6 以上有聲音與震動"><input id="sound" type="checkbox" aria-label="聲音">聲音</label>
+        <label title="只顯示單一年份"><input id="solo" type="checkbox" aria-label="單一年份">單一年份</label>
+      </div>
+    </div>
     <div id="yearBars" role="group" aria-label="每年地震數，使用方向鍵切換年份"></div>
     <input id="year" aria-label="年份" type="range" min="1990" max="2026" step="1" value="2026" />
   </div>

@@ -1,10 +1,10 @@
 # v0.5.15｜圖譜介面、手機操作與無障礙改善
 
-目標分支為 `main`。版本與更新內容已記在 [CHANGELOG.md](https://github.com/jgejoseph/tw-quake3d/blob/release/v0.5.15-ui-ux/CHANGELOG.md)。
+PR #19 已合併至 `main`，後續調整記錄在來源分支 `release/v0.5.15-ui-ux`。版本與更新內容已記在 [CHANGELOG.md](https://github.com/jgejoseph/tw-quake3d/blob/release/v0.5.15-ui-ux/CHANGELOG.md)。
 
 ## 1. 開場與播放
 
-開場顯示目錄的下載進度。「進入圖譜」可立即略過開場，下載會在背景繼續，進度也會留在時間軸。資料就緒後停在最新年份。啟用「減少動態效果」時，關閉開場動畫及視角飛行動畫。
+恢復舊版脈動開場，加上「3D 台灣地震時空圖譜」大標與原有標語。下載進度直接顯示在同一個開場。資料就緒且開場動畫播完後，按「開始」進入圖譜。提前按「略過」會在資料與動畫都就緒時進入。進入後停在最新年份，維持暫停。啟用「減少動態效果」時，開場照常顯示，脈動和視角飛行動畫停用。
 
 ## 2. 桌面排行榜
 
@@ -20,7 +20,7 @@
 
 ## 5. 3D 操作引導
 
-首次載入後顯示旋轉、縮放和平移提示。關閉後以 localStorage 記住。
+首次進入圖譜顯示旋轉、縮放、點地震點及平移提示。手機與桌機使用各自的點選說明。暫停時，「點我看看」會顯示在畫面中符合篩選且可見的最大規模地震旁邊。點過地震或關掉提示後，以 localStorage 記住。
 
 ## 6. 無障礙
 
@@ -36,19 +36,34 @@
 
 改用包含 PingFang TC 與 Microsoft JhengHei 的系統字體，恢復年份和筆數的間距，頁尾採用較亮的輔助文字色。補上站點描述、Open Graph、theme-color 和正式 favicon。
 
+## 時間軸控制
+
+時間軸標題列右側依序放置「全部年份」「聲音」「單一年份」。三個核取方塊共用字級、顏色和間距，標籤的可點範圍至少 44×44 px。全部年份與聲音沿用既有資料範圍和播放聲音狀態。主震、餘震的原文與出處保留在「地震小知識」。
+
 ## 驗證
 
-- 在本機 `/tw-quake3d/` 子路徑驗證。`npm ci` 和 `npm run build -- --base ./` 通過，從 `source.patch` 重建的 `index.html` 和 bundle 逐位元組相同。`npm test` 共 93 項通過、0 項失敗，年份同步診斷另行完成。
+- 在本機 `/tw-quake3d/` 子路徑驗證。`npm ci` 和 `npm run build -- --base ./` 通過，從 `source.patch` 重建的 `index.html` 和 bundle 逐位元組相同。執行 `npm test` 後，修正 M7 動畫取樣時序與設定面板的測試點擊座標，重新執行受影響的兩套測試。各套件最終結果合計 100 項通過，年份同步診斷另行完成。
 - Chromium 驗證 1280×800 與模擬 iPhone 390×844。涵蓋進場、視角、排行榜、時間軸、M7、操作提示、鍵盤、地震卡、圖層、色弱圖例、小知識與參考子頁。
 - 播放回歸測試等待資料就緒後，明確點擊播放。M7 回歸比對完整的新提示文字，並逐幀檢查 1280、768、1920 和 390 像素寬度，包括 768 像素排行榜展開與 1920 像素板塊圖層開啟的情境。
 - 觸控回歸點選 312 公里地震，檢查開卡後的補發點擊、在新分頁開啟「深度示意」，以及再次輕觸背景關卡與還原焦點。測試更新都收錄在 `source.patch`。iPhone Safari 實機、實際安全區和 VoiceOver 行為仍待真機驗證。
+- Chromium 以 DevTools Slow 4G 條件（延遲 150 ms、下載 1.6 Mbps、上傳 750 Kbps）驗證 390×844。整次驗證約 111 秒，按下「開始」前的 670 次取樣只觀察到同一個開場，開場未消失、淡出或換頁。另驗證「減少動態效果」的靜態開場和提前按「略過」的行為。
+- 390×844 與 1280×800 的時間軸三個選項均在同一列。模擬手機觸控地圖上的最大地震點，資料卡保持開啟。關卡並重載後，地震點提示維持已關閉狀態。
 
 建置產物 SHA-256
 
 ```text
-e7fba0c1bc9c73440344b1f04d1cf9363a435acf133492da86d5763b30eb6fd4  index.html
-f828a923136ab82ca7e4821e0a49e44b55c9ea5c944a5347dfe305d31e9a4113  assets/index-B3quio-W.js
+c1045c9d7473e000151ee99b7a650f3ea3efeec369c69ace87f8f3d8457a82e8  index.html
+814d2ceba4260f08eb13ae762b733197f859a58f99f10476cdb3d7008af45b53  assets/index-DAr1W95o.js
 ```
+
+## 本次驗收截圖
+
+| 尺寸 | 開場 | 時間軸 |
+| --- | --- | --- |
+| 桌面 1280×800 | [開場](./follow-up/intro-desktop.png) | [時間軸](./follow-up/timeline-desktop.png) |
+| iPhone 390×844（Chromium 模擬） | [開場](./follow-up/intro-iphone.png) | [時間軸](./follow-up/timeline-iphone.png) |
+
+手機 390×844 另附[操作說明](./follow-up/guide-iphone.png)與[點我看看](./follow-up/quake-hint-iphone.png)。
 
 ## 修改前後
 
