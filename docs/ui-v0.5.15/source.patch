@@ -1,6 +1,6 @@
 --- a/index.html
 +++ b/index.html
-@@ -3,11 +3,20 @@
+@@ -3,13 +3,22 @@
  <head>
  <meta charset="utf-8" />
  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -21,8 +21,11 @@
 -  html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:system-ui,"Noto Sans TC",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
 +  html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
    #app{position:fixed;inset:0}
-   button,select{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
+-  button,select{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
++  button,select,#eduLinks .et{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
    button:hover,select:hover{border-color:#5b6f94}
+   .card{position:fixed;background:var(--bg);border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 12px rgba(0,0,0,.4);z-index:9}
+   #grip{display:none;order:9;width:100%;margin-top:10px;padding:10px 0;text-align:center;font-size:14px;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;cursor:pointer}
 @@ -39,7 +48,7 @@
    #bigYear.on{display:block}
    .m7label{position:fixed;left:0;top:0;pointer-events:none;z-index:6;background:rgba(160,20,20,.85);color:#fff;border:1px solid #ff6b60;border-radius:6px;padding:3px 7px;font-size:12px;line-height:1.35;text-align:center;white-space:nowrap;box-shadow:0 0 12px rgba(255,59,48,.6)}
@@ -49,11 +52,14 @@
    #rank{top:12px;right:12px;width:290px;max-height:calc(100% - 110px);overflow:auto;padding:10px 12px;display:none}
    #rank.open{display:block}
    #rank header{display:flex;justify-content:space-between;align-items:center}
-@@ -73,15 +81,21 @@
+@@ -73,15 +81,24 @@
    #rank .d i,#rank .d b{font-style:normal;font-weight:400}
    #status{color:var(--mute);font-size:12px;margin-top:6px}
    .cityTag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:#e8eef8;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:9px;background:radial-gradient(circle,#fff 0 2.5px,#0b0f17 3px 4px,transparent 4.5px) no-repeat bottom center/9px 9px}
 -  #timebar .trow{display:flex;align-items:baseline;gap:6px}
++  .cityTag.displaced{background:none}
++  .cityLeader{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:1px;background:rgba(232,238,248,.85);box-shadow:0 0 2px #0b0f17;transform-origin:0 0}
++  .cityLeader::after{content:"";position:absolute;left:-2px;bottom:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0b0f17}
 +  #timebar .trow{display:flex;align-items:center;gap:6px}
    #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 -  #soloL{flex:none;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
@@ -78,7 +84,27 @@
    #qcard .x{position:absolute;top:4px;right:4px;padding:0 6px;font-size:12px;line-height:20px}
    #qcard .qn{font-weight:700;color:#ff8a80}
    #qcard .qm{font-size:18px;font-weight:700;color:var(--acc)}
-@@ -114,7 +128,6 @@
+@@ -91,10 +108,15 @@
+   .ei.wide{width:auto;padding:0 7px 0 5px;border-radius:9px;gap:3px;display:inline-flex;align-items:center;font:12px/16px system-ui,sans-serif;margin:4px 0 0}
+   .ei.wide b{font:700 11px/1 Georgia,serif}
+   .ei:hover{background:rgba(255,179,71,.28);border-color:var(--acc)}
+-  #eduList .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
+-  #eduList .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
+-  #eduList .et{position:relative;transition:border-color .18s,background-color .18s,box-shadow .18s,color .18s,transform .18s}
+-  #eduList .et:hover,#eduList .et:focus-visible{outline:none;border-color:#6fd3ff;background:linear-gradient(90deg,rgba(64,170,255,.2),rgba(28,36,51,.92) 70%);color:#fff;box-shadow:0 0 0 1px rgba(111,211,255,.35),0 0 12px rgba(64,170,255,.45),inset 0 0 10px rgba(64,170,255,.15);transform:translateX(2px)}
++  :is(#eduList,#eduLinks) .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
++  :is(#eduList,#eduLinks) .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
++  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s,box-shadow .18s,color .18s,transform .18s}
++  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{outline:none;border-color:#6fd3ff;background:linear-gradient(90deg,rgba(64,170,255,.2),rgba(28,36,51,.92) 70%);color:#fff;box-shadow:0 0 0 1px rgba(111,211,255,.35),0 0 12px rgba(64,170,255,.45),inset 0 0 10px rgba(64,170,255,.15);transform:translateX(2px)}
++  #eduLinks .et{box-sizing:border-box;min-height:44px;text-decoration:none}
++  #eduLinks .link-icon{flex:none;font-size:15px}
++  #eduLinks .link-copy{flex:1;min-width:0}
++  #eduLinks .link-copy small{display:block;color:var(--mute);font-size:11px}
++  #eduLinks .link-arrow{flex:none;color:var(--mute);font-size:17px;line-height:1}
+   #eduList .et:hover b,#eduList .et:focus-visible b{border-color:#6fd3ff;color:#bfeaff;box-shadow:0 0 6px rgba(111,211,255,.7)}
+   #eduList .et b{transition:border-color .18s,color .18s,box-shadow .18s;display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
+   #eduList .eh:first-child{display:flex;align-items:center;justify-content:space-between}
+@@ -114,7 +136,6 @@
    #eduPop .ef{border-top:1px solid #2a3446;margin-top:8px;padding-top:8px;font-size:12px;color:var(--mute)}
    #eduPop .ef a{display:inline-block;color:#1a1206;background:var(--acc);font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 12px;border-radius:7px;margin:0 0 5px}
    #eduPop .ef span{display:block}
@@ -86,7 +112,7 @@
    .peakTag .ei{pointer-events:auto;margin-left:4px;width:16px;height:16px;font-size:10px;background:rgba(14,19,29,.75)}
    #platesLegend .ei{margin-left:5px}
    #platesLegend .ei.wide{margin:0 0 0 5px;vertical-align:1px}
-@@ -181,10 +194,10 @@
+@@ -181,10 +202,10 @@
    #sources .about{border-left:2px solid rgba(255,255,255,.18);padding-left:8px;margin-bottom:8px}
    #sources .about p{color:#c6d0de}
    #status:empty{display:none}
@@ -99,7 +125,7 @@
      /* v0.5.11 手機：下拉設定面板改用較亮的藍灰底＋邊框與陰影，跟地圖背景區隔 */
      #panel{background:#202b40;border:1px solid rgba(156,195,255,.32);box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.35)}
      #phead{background:#283650;border-bottom-color:rgba(156,195,255,.22)}
-@@ -193,7 +206,7 @@
+@@ -193,7 +214,7 @@
      #body{padding:0 10px 10px}
      #phead .sub{font-size:10.5px}
      #panel header{touch-action:none}
@@ -108,7 +134,7 @@
      #rank h2{font-size:13px}
      #rank header button{padding:0 9px;line-height:24px;font-size:12px}
      #rank .note{display:none}
-@@ -203,44 +216,46 @@
+@@ -203,44 +224,46 @@
      #rank .d{font-size:11px;line-height:1.3;min-width:0}
      #rank .d .sp,#rank .d .xb,#rank .d span{display:none}
      #rank .d .pl{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -180,7 +206,7 @@
      #body>.acc[hidden]+.acc{border-top:0}
      /* 大年份：畫面水平置中、工具列下方，放大；M7／前 10 名紅色提示放在年份下方，兩者都看得到 */
      #bigYear{left:50%;transform:translateX(-50%);top:calc(var(--barB,66px) + 4px);font-size:60px;line-height:1.1;letter-spacing:2px}
-@@ -248,49 +263,177 @@
+@@ -248,49 +271,177 @@
      /* 右側前 10 名打開時，指北針與回預設視角往左讓開（原本與面板重疊約 10px） */
      body:has(#rank.open) #compass{right:332px} body:has(#rank.open) #homeBtn{right:414px}
    }
@@ -289,7 +315,7 @@
 +  const openedAt = performance.now();
 +  const interval = 2400, lifetime = 7200, minimum = 3200;
 +  let frame = 0, dataReady = false, failed = false, requested = false, closing = false;
-+
+
 +  function fit() {
 +    if (!context || motion.matches) return;
 +    const ratio = Math.min(2, devicePixelRatio || 1);
@@ -353,7 +379,7 @@
 +    requested = true;
 +    update();
 +  }
-
++
 +  start.addEventListener('click', enter);
 +  skip.addEventListener('click', enter);
 +  // Keep keyboard navigation inside the welcome screen until the map is revealed.
@@ -387,7 +413,7 @@
    </header>
    <div id="body">
      <details class="acc" open>
-@@ -307,9 +450,7 @@
+@@ -307,9 +458,7 @@
        <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
        <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
        <div class="note" id="magNote">目前顯示 75,147 筆</div>
@@ -398,7 +424,7 @@
      </details>
      <details class="acc" open>
        <summary>地圖圖層</summary>
-@@ -323,7 +464,7 @@
+@@ -323,7 +472,7 @@
      <details class="acc" open>
        <summary>圖例</summary>
        <div class="lbl">點的顏色<button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
@@ -407,7 +433,7 @@
          <option value="depth">依深度</option>
          <option value="depthCB">依深度（色弱友善）</option>
          <option value="year">依年份</option>
-@@ -336,15 +477,16 @@
+@@ -336,15 +485,27 @@
        <summary>地形</summary>
        <div class="note" style="margin-top:0">為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大</div>
        <div class="lbl sl">地形透明度</div>
@@ -421,12 +447,24 @@
      </details>
      <details class="acc" id="edu">
        <summary>地震小知識</summary>
-       <p><a href="./depth-compare.html" target="_blank" rel="noopener">312 公里有多深？</a></p>
-+      <p><a href="./tectonics.html" target="_blank" rel="noopener">臺灣板塊構造</a></p>
+-      <p><a href="./depth-compare.html" target="_blank" rel="noopener">312 公里有多深？</a></p>
++      <div id="eduLinks">
++        <p class="eh">延伸閱讀</p>
++        <a class="et" href="./depth-compare.html" target="_blank" rel="noopener">
++          <span class="link-icon" aria-hidden="true">📏</span>
++          <span class="link-copy">312 公里有多深？<small>用台北 101 比一比</small></span>
++          <span class="link-arrow" aria-hidden="true">›</span>
++        </a>
++        <a class="et" href="./tectonics.html" target="_blank" rel="noopener">
++          <span class="link-icon" aria-hidden="true">🌏</span>
++          <span class="link-copy">臺灣板塊構造<small>影片＋圖解，看懂臺灣為什麼多地震</small></span>
++          <span class="link-arrow" aria-hidden="true">›</span>
++        </a>
++      </div>
        <div id="eduList"></div>
      </details>
      <details class="acc" id="sources">
-@@ -373,7 +515,7 @@
+@@ -373,7 +534,7 @@
  </div>
 
  <div id="rank" class="card">
@@ -435,7 +473,7 @@
    <div class="note">依「規模」排序（資料沒有震度）。範圍：<span id="rankScope"></span>。點一下可飛過去看。</div>
    <ol id="rankList"></ol>
  </div>
-@@ -381,19 +523,42 @@
+@@ -381,19 +542,42 @@
  <div id="mapbar" role="toolbar" aria-label="地圖工具列"><div class="in"></div></div>
  <div id="bigYear"></div>
  <div id="m7toast"><span id="m7toastText"></span></div>
@@ -648,7 +686,7 @@
  })();
  // ---- 深度框：地形範圍往下的淡色立方框＋每 50 公里一圈深度線，增加空間感（不擋震波：震波 depthTest 關閉、renderOrder 較高）----
  const depthFrame = (() => {
-@@ -340,12 +371,9 @@
+@@ -340,43 +371,47 @@
    window.__frame = () => ({ visible: grp.visible, lines: grp.children.filter(o => o.isLineSegments).map(o => ({ n: o.geometry.attributes.position.count / 2, opacity: o.material.opacity })), bounds: { x0, x1, z0, z1, yb } });
    return grp;
  })();
@@ -664,8 +702,56 @@
  // 玉山標示（真實高度 3,952 m；地形網格約 1.85 公里一格，山頂會被平均掉）
  const YUSHAN = { lon: 120.957, lat: 23.470, h: 3952 };
  const yushanEl = document.createElement('div'); yushanEl.className = 'peakTag'; document.body.appendChild(yushanEl);
-@@ -376,7 +404,7 @@
-   yushanLine.style.display = lv ? 'block' : 'none';
+ const _yv = new THREE.Vector3();
+ const yushanLine = document.createElement('div'); yushanLine.className = 'peakLine'; document.body.appendChild(yushanLine);
+ const _yv2 = new THREE.Vector3(), YUSHAN_MIN = 26; // 指引線最短長度（px）
+-function updateYushan() {
++function updateYushan(occupied) {
+   const k = terrainCtl.real ? 1 : LAND_EXAG;
+   const yh = `<b>玉山</b> 3,952 m${eduBtn('yushan')}<br><span>${terrainCtl.real ? '原始高度' : `高度 ×${LAND_EXAG}`}</span>`;
+-  if (yushanEl._h !== yh) { yushanEl.innerHTML = yh; yushanEl._h = yh; }  // 內容變了才重寫，(i) 按鈕才點得到
++  if (yushanEl._h !== yh) { yushanEl.innerHTML = yh; yushanEl._h = yh; }
+   _yv.set(toX(YUSHAN.lon), YUSHAN.h / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(YUSHAN.lat)).project(camera);
+-  const vis = _yv.z < 1 && Math.abs(_yv.x) < 1.05 && Math.abs(_yv.y) < 1.05;
+-  yushanEl.style.display = vis ? 'block' : 'none';
+-  // 指引線：從標籤底部拉到地形上的玉山位置（網格把山頂平均掉，所以標籤會浮在地形上方）
+-  // 預設視角下兩點只差約 5 px，線會被淺色山體吃掉；所以標籤至少放在山頂上方 YUSHAN_MIN px，線一定看得到
+-  let lv = false;
+-  if (vis) {
+-    let x1 = (_yv.x + 1) / 2 * innerWidth, y1 = (1 - _yv.y) / 2 * innerHeight;
+-    _yv2.set(toX(YUSHAN.lon), Math.max(0, terrainCtl.heightAt(YUSHAN.lon, YUSHAN.lat)) / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(YUSHAN.lat)).project(camera);
+-    if (_yv2.z < 1) {
+-      const x2 = (_yv2.x + 1) / 2 * innerWidth, y2 = (1 - _yv2.y) / 2 * innerHeight;
+-      if (Math.hypot(x2 - x1, y2 - y1) < YUSHAN_MIN) { x1 = x2; y1 = y2 - YUSHAN_MIN; }
+-      const len = Math.hypot(x2 - x1, y2 - y1);
+-      lv = true; yushanLine.style.height = len + 'px'; yushanLine.style.transform = `translate(${x1}px, ${y1}px) rotate(${Math.atan2(x1 - x2, y2 - y1)}rad)`;
+-    }
+-    yushanEl.style.transform = `translate(-50%, -100%) translate(${x1}px, ${y1}px)`;
++  const visible = _yv.z < 1 && Math.abs(_yv.x) < 1.05 && Math.abs(_yv.y) < 1.05;
++  yushanEl.style.display = visible ? 'block' : 'none';
++  if (!visible) { yushanLine.style.display = 'none'; return; }
++
++  let x = (_yv.x + 1) / 2 * innerWidth, y = (1 - _yv.y) / 2 * innerHeight;
++  _yv2.set(toX(YUSHAN.lon), Math.max(0, terrainCtl.heightAt(YUSHAN.lon, YUSHAN.lat)) / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(YUSHAN.lat)).project(camera);
++  const groundX = (_yv2.x + 1) / 2 * innerWidth, groundY = (1 - _yv2.y) / 2 * innerHeight;
++  if (_yv2.z < 1 && Math.hypot(groundX - x, groundY - y) < YUSHAN_MIN) {
++    x = groundX;
++    y = groundY - YUSHAN_MIN;
++  }
++  const slot = nearestLabelSlot(x, y, yushanEl.offsetWidth, yushanEl.offsetHeight, occupied);
++  if (!slot) {
++    yushanEl.style.display = 'none';
++    yushanLine.style.display = 'none';
++    return;
++  }
++  occupied.push(slot);
++  const anchor = (slot.left + slot.right) / 2;
++  yushanEl.style.transform = `translate(-50%, -100%) translate(${anchor}px, ${slot.bottom}px)`;
++  yushanLine.style.display = _yv2.z < 1 ? 'block' : 'none';
++  if (_yv2.z < 1) {
++    drawLeader(yushanLine, anchor, slot.bottom, groundX, groundY);
+   }
+-  yushanLine.style.display = lv ? 'block' : 'none';
  }
  // 指北針：投影「目標點→北方」到螢幕算角度；點一下轉回正北朝上（保留俯仰角與距離）
 -const compassEl = document.createElement('button'); compassEl.id = 'compass'; compassEl.title = '點一下轉回北方朝上';
@@ -673,7 +759,7 @@
  compassEl.innerHTML = '<svg viewBox="-24 -24 48 48" width="48" height="48"><circle r="21" fill="rgba(15,20,30,.72)" stroke="rgba(255,255,255,.35)"/><g id="cneedle"><path d="M0,-17 L6,0 L0,-3 L-6,0Z" fill="#ff3b30"/><path d="M0,17 L6,0 L0,3 L-6,0Z" fill="#cfd8e6"/><text y="-8" text-anchor="middle" font-size="0" fill="#fff"></text></g></svg><span id="cN">N</span>';
  document.body.appendChild(compassEl);
  const _c0 = new THREE.Vector3(), _c1 = new THREE.Vector3(); let compassDeg = 0;
-@@ -390,6 +418,11 @@
+@@ -390,6 +425,11 @@
  }
  compassEl.addEventListener('click', () => {
    const t = controls.target, off = camera.position.clone().sub(t), rh = Math.hypot(off.x, off.z);
@@ -685,7 +771,7 @@
    const a0 = Math.atan2(off.x, off.z), t0 = performance.now(), D = 600;
    let da = -a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
    const tick = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3), a = a0 + da * e;
-@@ -398,29 +431,37 @@
+@@ -398,29 +438,37 @@
  });
  window.__compass = () => compassDeg;
  // 回到預設視角（平滑飛回 HOME）＋限制旋轉中心不被拖離台灣太遠
@@ -738,7 +824,7 @@
  window.__goView = goView; window.__view = () => curView;
  const TGT_MIN = new THREE.Vector3(toX(118.5), -320, toZ(26.5)), TGT_MAX = new THREE.Vector3(toX(123.5), 20, toZ(20.5));
  controls.addEventListener('change', () => {
-@@ -428,21 +469,30 @@
+@@ -428,50 +476,138 @@
    if (!c.equals(t)) { const d = c.sub(t); t.add(d); camera.position.add(d); }
  });
  function updateRulerTags() {
@@ -784,45 +870,142 @@
  }
 
  // ---- 縣市名稱：貼在地形表面（跟著原始高度／放大、掀開地形）----
-@@ -456,14 +506,18 @@
- const _cv = new THREE.Vector3();
- function updateCities() {
-   const on = $('cities').checked, k = terrainCtl.real ? 1 : LAND_EXAG, boxes = [];
-+  const mobile = narrow();
-   const ysBox = yushanEl.style.display !== 'none' ? (r => [r.left, r.top, r.right, r.bottom])(yushanEl.getBoundingClientRect()) : null;
+-// 22 縣市，位置約在縣市政府所在地；依重要性排序，拉遠時重疊的後面幾個先不顯示
+-const CITIES = [['台北市', 121.564, 25.037], ['台中市', 120.647, 24.162], ['高雄市', 120.312, 22.621], ['花蓮縣', 121.601, 23.991], ['台南市', 120.185, 22.992],
++// 台北、台中和花蓮即使被面板或其他標籤擋住，也要留在畫面上。
++const requiredCities = new Set(['台北市', '台中市', '花蓮縣']);
++const majorCities = new Set([...requiredCities, '新北市', '桃園市', '台南市', '高雄市']);
++const CITIES = [['台北市', 121.564, 25.037], ['台中市', 120.647, 24.162], ['花蓮縣', 121.601, 23.991], ['高雄市', 120.312, 22.621], ['台南市', 120.185, 22.992],
++  ['新北市', 121.465, 25.012], ['桃園市', 121.301, 24.993],
+   ['台東縣', 121.146, 22.756], ['新竹市', 120.968, 24.806], ['嘉義市', 120.449, 23.480], ['宜蘭縣', 121.754, 24.752],
+-  ['新北市', 121.465, 25.012], ['桃園市', 121.301, 24.993], ['基隆市', 121.744, 25.131], ['屏東縣', 120.488, 22.668], ['苗栗縣', 120.821, 24.560],
++  ['基隆市', 121.744, 25.131], ['屏東縣', 120.488, 22.668], ['苗栗縣', 120.821, 24.560],
+   ['彰化縣', 120.542, 24.076], ['南投縣', 120.684, 23.902], ['雲林縣', 120.527, 23.700], ['新竹縣', 121.004, 24.827], ['嘉義縣', 120.333, 23.459],
+   ['澎湖縣', 119.566, 23.570], ['金門縣', 118.317, 24.437], ['連江縣', 119.950, 26.160]]
+-  .map(([name, lon, lat]) => { const el = document.createElement('div'); el.className = 'cityTag'; el.textContent = name; document.body.appendChild(el); return { name, lon, lat, el }; });
+-const _cv = new THREE.Vector3();
+-function updateCities() {
+-  const on = $('cities').checked, k = terrainCtl.real ? 1 : LAND_EXAG, boxes = [];
+-  const ysBox = yushanEl.style.display !== 'none' ? (r => [r.left, r.top, r.right, r.bottom])(yushanEl.getBoundingClientRect()) : null;
 -  for (const c of CITIES) { if (c === CITIES[1] && ysBox) boxes.push(ysBox); // 台北市優先於玉山標籤，其餘縣市讓玉山 // 依重要性排序；拉遠時字會擠在一起，和已顯示的標籤重疊就先不顯示
-+  if (mobile && ysBox) boxes.push(ysBox);
-+  for (const c of CITIES) {
-+    if (!mobile && c === CITIES[1] && ysBox) boxes.push(ysBox);
-+    // 依重要性排序，避免碰到已顯示的標籤。
-     let vis = false;
+-    let vis = false;
++  .map(([name, lon, lat]) => {
++    const el = document.createElement('div');
++    el.className = 'cityTag';
++    el.textContent = name;
++    document.body.appendChild(el);
++    const leader = requiredCities.has(name) ? document.createElement('span') : null;
++    if (leader) {
++      leader.className = 'cityLeader';
++      leader.hidden = true;
++      document.body.appendChild(leader);
++    }
++    return { name, lon, lat, el, leader };
++  });
++const labelPanels = [$('panel'), $('timebar'), $('rank'), compassEl, homeEl, rulerHud, guide, document.querySelector('#mapbar .in')];
++const cityPoint = new THREE.Vector3();
++
++function labelRectangle(left, top, width, height) {
++  return { left, top, right: left + width, bottom: top + height };
++}
++
++function labelFits(rect, occupied) {
++  return rect.left >= 4 && rect.top >= 4 && rect.right <= innerWidth - 4 && rect.bottom <= innerHeight - 4 &&
++    !occupied.some(other => rect.left < other.right + 3 && rect.right > other.left - 3 &&
++      rect.top < other.bottom + 3 && rect.bottom > other.top - 3);
++}
++
++// 平移到最近的空位。候選點對齊原位、可用畫面邊界或其他標籤的邊緣。
++function nearestLabelSlot(center, bottom, width, height, occupied) {
++  const left = center - width / 2, top = bottom - height;
++  const original = labelRectangle(left, top, width, height);
++  if (labelFits(original, occupied)) return original;
++  const xs = [THREE.MathUtils.clamp(left, 4, innerWidth - width - 4)];
++  const ys = [THREE.MathUtils.clamp(top, 4, innerHeight - height - 4)];
++  for (const rect of occupied) {
++    xs.push(rect.left - width - 4, rect.right + 4);
++    ys.push(rect.top - height - 4, rect.bottom + 4);
++  }
++  let nearest = null, distance = Infinity;
++  for (const x of xs) {
++    if (x < 4 || x + width > innerWidth - 4) continue;
++    const dx = (x - left) ** 2;
++    if (dx >= distance) continue;
++    for (const y of ys) {
++      const d = dx + (y - top) ** 2;
++      if (d >= distance) continue;
++      const candidate = labelRectangle(x, y, width, height);
++      if (labelFits(candidate, occupied)) { nearest = candidate; distance = d; }
++    }
++  }
++  return nearest;
++}
++
++function drawLeader(el, x, y, pointX, pointY) {
++  el.style.height = Math.hypot(pointX - x, pointY - y) + 'px';
++  el.style.transform = `translate(${x}px, ${y}px) rotate(${Math.atan2(x - pointX, pointY - y)}rad)`;
++}
++
++function updateMapLabels() {
++  const occupied = labelPanels.map(el => el.getBoundingClientRect()).filter(rect => rect.width && rect.height);
++  const mobile = narrow(), on = $('cities').checked, k = terrainCtl.real ? 1 : LAND_EXAG;
++  let peakPlaced = false;
++  for (const city of CITIES) {
++    if (!peakPlaced && !majorCities.has(city.name)) {
++      updateYushan(occupied);
++      peakPlaced = true;
++    }
++    let slot = null, x, y;
      if (on) {
-       _cv.set(toX(c.lon), Math.max(0, terrainCtl.heightAt(c.lon, c.lat)) / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(c.lat)).project(camera);
-       vis = _cv.z < 1 && Math.abs(_cv.x) < 1.02 && Math.abs(_cv.y) < 1.02;
-       if (vis) {
+-      _cv.set(toX(c.lon), Math.max(0, terrainCtl.heightAt(c.lon, c.lat)) / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(c.lat)).project(camera);
+-      vis = _cv.z < 1 && Math.abs(_cv.x) < 1.02 && Math.abs(_cv.y) < 1.02;
+-      if (vis) {
 -        const x = (_cv.x + 1) / 2 * innerWidth, y = (1 - _cv.y) / 2 * innerHeight + 4, hw = c.name.length * 6 + 2, b = [x - hw, y - 22, x + hw, y];
-+        const x = (_cv.x + 1) / 2 * innerWidth, y = (1 - _cv.y) / 2 * innerHeight + 4, hw = c.name.length * (mobile ? 5 : 6) + 2, b = [x - hw, y - (mobile ? 20 : 22), x + hw, y];
-         vis = !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-         if (vis) { boxes.push(b); c.el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`; }
+-        vis = !boxes.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
+-        if (vis) { boxes.push(b); c.el.style.transform = `translate(-50%, -100%) translate(${x}px, ${y}px)`; }
++      cityPoint.set(toX(city.lon), Math.max(0, terrainCtl.heightAt(city.lon, city.lat)) / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(city.lat)).project(camera);
++      if (cityPoint.z < 1 && Math.abs(cityPoint.x) < 1.02 && Math.abs(cityPoint.y) < 1.02) {
++        x = (cityPoint.x + 1) / 2 * innerWidth;
++        y = (1 - cityPoint.y) / 2 * innerHeight + 4;
++        const fontSize = mobile ? 10 : 12;
++        const w = city.name.length * fontSize + 4, h = fontSize + 10;
++        const base = labelRectangle(x - w / 2, y - h, w, h);
++        if (labelFits(base, occupied)) slot = base;
++        else if (city.leader) slot = nearestLabelSlot(x, y, w, h, occupied);
        }
-@@ -472,6 +526,7 @@
+     }
+-    c.el.style.display = vis ? 'block' : 'none';
++    city.el.style.display = slot ? 'block' : 'none';
++    const anchor = slot && (slot.left + slot.right) / 2;
++    const moved = slot && (Math.abs(anchor - x) > .5 || Math.abs(slot.bottom - y) > .5);
++    if (city.leader) city.leader.hidden = !moved;
++    if (!slot) continue;
++    occupied.push(slot);
++    city.el.classList.toggle('displaced', moved);
++    city.el.style.transform = `translate(-50%, -100%) translate(${anchor}px, ${slot.bottom}px)`;
++    if (city.leader && moved) drawLeader(city.leader, anchor, slot.bottom - 4, x, y - 4);
    }
  }
- window.__cities = () => CITIES.map(c => ({ name: c.name, shown: c.el.style.display !== 'none' }));
+-window.__cities = () => CITIES.map(c => ({ name: c.name, shown: c.el.style.display !== 'none' }));
++
++window.__cities = () => [
++  ...CITIES.map(city => ({ name: city.name, shown: city.el.style.display === 'block' })),
++  { name: '玉山', shown: yushanEl.style.display === 'block' },
++];
 +let updateQuakeHint = () => {};
  let updateCard = () => {}; // 點選卡片跟著震源移動（資料載入後才設定）
 
  // ---- 震波：規模 5 以上響起時，從震源一圈圈往外擴散，地表震央也跟著擴散 ----
-@@ -507,7 +562,7 @@
+@@ -507,7 +643,7 @@
  const m7ToastObstacles = [
    $('bigYear'), $('panel'), $('rank'), $('compass'), $('homeBtn'), $('timebar'),
    $('qcard'), $('fcard'), document.querySelector('#mapbar .in'),
 -  yushanEl, yushanLine, ...rulerEdge.map(r => r.el), ...CITIES.map(c => c.el),
-+  yushanEl, yushanLine, rulerHud, guide, ...CITIES.map(c => c.el),
++  yushanEl, yushanLine, rulerHud, guide, ...CITIES.flatMap(c => c.leader ? [c.el, c.leader] : [c.el]),
  ];
  const alertRingTex = (() => {
    const c = document.createElement('canvas'); c.width = c.height = 128;
-@@ -536,7 +591,9 @@
+@@ -536,7 +672,9 @@
    const name = quakeName(q, place);
    label.innerHTML = `<b>${name}</b><br>${q.yr} 年　M${q.mag.toFixed(1)}`;
    document.body.appendChild(label);
@@ -833,7 +1016,7 @@
    clearTimeout(m7Toast._t);
    m7Toast._t = setTimeout(() => {
      m7Toast.classList.remove('show');
-@@ -562,8 +619,8 @@
+@@ -562,8 +700,8 @@
    };
    // These ruler labels are canvas textures on sprites with constant screen size.
    const scale = camera.projectionMatrix.elements[5] * height / 2;
@@ -844,7 +1027,7 @@
      for (const sprite of group.children.filter(o => o.isSprite)) {
        add('ruler', sprite.position, sprite.scale.x * scale, sprite.scale.y * scale, sprite.center.x, sprite.center.y);
      }
-@@ -763,10 +820,24 @@
+@@ -763,10 +901,24 @@
      const bars = $('yearBars');
      const renderBars = () => {
        let mx = 1; for (let y = scope.y0; y <= Y_END; y++) mx = Math.max(mx, yearN(y));
@@ -872,7 +1055,7 @@
      const refreshTime = () => {
        const so = solo();
        U.uY0.value = so ? year : scope.y0; U.uM.value = mEff(); U.uY1.value = year;
-@@ -774,9 +845,9 @@
+@@ -774,9 +926,9 @@
        ys.min = scope.y0; ys.max = Y_END; ys.value = year;
        $('bigYear').textContent = year; $('bigYear').classList.toggle('on', !!(hl || so));
        $('yearText').textContent = so || year === scope.y0 ? `${year} 年` : `${scope.y0}–${year} 年`;
@@ -884,7 +1067,7 @@
      };
      const step = () => {
        if (audio.on) {
-@@ -821,14 +892,39 @@
+@@ -821,14 +973,39 @@
      window.__speed = () => ({ speed, stepMs: stepMs() });
      $('loop').addEventListener('click', e => { loop = !loop; endWait = 0; e.currentTarget.setAttribute('aria-pressed', loop); });
      window.__loop = () => loop;
@@ -930,7 +1113,7 @@
 
      // 排行榜（依規模，範圍跟著資料範圍）
      const fmtLoc = q => `${q.lat.toFixed(2)}°N ${q.lon.toFixed(2)}°E`;
-@@ -836,14 +932,30 @@
+@@ -836,14 +1013,30 @@
        rankItems = Q.big.filter(q => q.yr >= scope.y0 && q.mag >= magV).sort((a, b) => b.mag - a.mag || a.dt.localeCompare(b.dt)).slice(0, 10)
          .map(q => ({ ...q, place: locate(q.lon, q.lat) }));
        $('rankScope').textContent = `${scope.y0}–${Y_END} 年`;
@@ -963,7 +1146,7 @@
      $('rankList').addEventListener('click', e => {
        const li = e.target.closest('li'); if (!li) return;
        if (selected === +li.dataset.i && marker.grp.visible) { clearRankSel(); return; } // 再點一次同一筆就取消
-@@ -852,12 +964,13 @@
+@@ -852,12 +1045,13 @@
        if (playing) stop();
        if (solo() ? year !== q.yr : year < q.yr) { year = solo() ? q.yr : Y_END; refreshTime(); }
        marker.set(q); flyTo(q);
@@ -979,7 +1162,7 @@
        // 手機上排行榜蓋住下半部，把畫面中心往上移，讓選到的地震不被擋住
        if (open && narrow()) camera.setViewOffset(innerWidth, innerHeight, 0, innerHeight * 0.1, innerWidth, innerHeight); else camera.clearViewOffset();
        if (!open) { marker.grp.visible = false; selected = null; for (const el of $('rankList').children) el.classList.remove('sel'); }
-@@ -867,6 +980,10 @@
+@@ -867,6 +1061,10 @@
 
      // 顯示全部資料
      $('allData').addEventListener('change', e => {
@@ -990,7 +1173,7 @@
        if (playing) stop();
        scope = e.target.checked ? SCOPE_ALL : SCOPE_DEFAULT; year = Y_END;
        const ms = $('magMin'); ms.min = scope.mMin < 0 ? 0 : 3; if (magV < +ms.min) magV = +ms.min; ms.value = magV; magTicks();
-@@ -888,7 +1005,7 @@
+@@ -888,7 +1086,7 @@
 
      // ---- 點一下地震：找畫面上最近的「目前看得到的」點（12 px 內），跳出資料卡 ----
      const card = $('qcard'), _m = new THREE.Matrix4(), _p = new THREE.Vector3();
@@ -999,7 +1182,7 @@
      const visibleIdx = i => Q.yearA[i] >= U.uY0.value && Q.yearA[i] < U.uY1.value + 1 && Q.magA[i] >= U.uM.value;
      const pick = (cx, cy) => {
        camera.updateMatrixWorld(); _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-@@ -909,6 +1026,67 @@
+@@ -909,6 +1107,67 @@
        }
        return inBest >= 0 ? inBest : best;
      };
@@ -1067,7 +1250,7 @@
      const pad = (n, l) => String(n).padStart(l, '0');
      const fmtDT = i => { const d = Q.ymdA[i], t = Q.hmsA[i]; return `${(d / 1e4) | 0}-${pad(((d / 100) | 0) % 100, 2)}-${pad(d % 100, 2)} ${pad((t / 1e4) | 0, 2)}:${pad(((t / 100) | 0) % 100, 2)}:${pad(t % 100, 2)}`; };
      const findIdx = (dt, mag) => { for (let i = 0; i < Q.n; i++) if (Math.abs(Q.magA[i] - mag) < 0.01 && fmtDT(i) === dt) return i; return -1; };
-@@ -926,26 +1104,63 @@
+@@ -926,26 +1185,63 @@
      // 只對 2012-12-08 22:26:54、深度 ≥311 km 這一筆。比對年月日時分秒與深度，不用陣列索引。
      const depthCompareLink = i => (Q.ymdA[i] === 20121208 && Q.hmsA[i] === 222654 && Q.depA[i] >= 311)
        ? `<a href="./depth-compare.html" target="_blank" rel="noopener">深度示意</a>` : '';
@@ -1138,7 +1321,7 @@
      { // 只有「點一下」（移動 < 5 px、單指）才選取，拖曳旋轉不算
        const cv = renderer.domElement, down = new Map(); let tap = null;
        cv.addEventListener('pointerdown', e => { down.set(e.pointerId, 1); tap = down.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; });
-@@ -968,7 +1183,7 @@
+@@ -968,7 +1264,7 @@
        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
      }
      window.__pick = (x, y) => { const i = pick(x, y); return i < 0 ? null : quakeInfo(i); };
@@ -1147,7 +1330,7 @@
      window.__project = i => { camera.updateMatrixWorld(); const q = P3(i); _p.set(q.x, q.y, q.z).project(camera); return [(_p.x + 1) / 2 * innerWidth, (1 - _p.y) / 2 * innerHeight]; };
      window.__find = (dt) => { for (let i = 0; i < Q.n; i++) if (fmtDT(i) === dt) return i; return -1; };
 
-@@ -976,19 +1191,13 @@
+@@ -976,19 +1272,13 @@
      window.__state = () => ({ scope, magMin: mEff(), year, playing: !!playing, colorMode, visible: count(), uniforms: { y0: U.uY0.value, y1: U.uY1.value, m: U.uM.value, now: U.uNow.value },
        rankOpen: $('rank').classList.contains('open'), rank: rankItems.map(q => ({ dt: q.dt, mag: q.mag, dep: q.dep, place: q.place })), selected,
        marker: marker.grp.visible ? marker.ring.position.toArray() : null, target: controls.target.toArray(), camera: camera.position.toArray(), sound: audio.on, tones: audio.tones });
@@ -1169,12 +1352,12 @@
      window.__QUAKE_READY__ = { error: String(e) };
    }
  })();
-@@ -1084,7 +1293,7 @@
+@@ -1084,7 +1374,7 @@
      if (t >= 1) fly = null;
    }
    controls.update(); camera.updateMatrixWorld();
 -  const now = performance.now(); updateWaves(now); updateAlerts(now); updateRulerTags(); updateYushan(); updateCompass(); updateCities(); updateCard(); faultTick?.(now);
-+  const now = performance.now(); updateWaves(now); updateAlerts(now); updateRulerTags(); updateYushan(); updateCompass(); updateCities(); updateCard(); updateQuakeHint(); faultTick?.(now);
++  const now = performance.now(); updateWaves(now); updateAlerts(now); updateRulerTags(); updateCompass(); updateMapLabels(); updateCard(); updateQuakeHint(); faultTick?.(now);
    if (m7ToastAlert) {
      if (m7Toast.classList.contains('show') || now < m7ToastFadeUntil) placeM7Toast();
      else m7ToastAlert = undefined;
@@ -1461,16 +1644,17 @@
      window.__yearDiag.timer = setInterval(() => {
 --- a/scripts/run-tests.mjs
 +++ b/scripts/run-tests.mjs
-@@ -19,6 +19,8 @@
+@@ -19,6 +19,9 @@
    results.push(await run('scripts/test_fault_world.mjs', [], false));
    results.push(await run('scripts/test_mobile_year_gap.mjs'));
    results.push(await run('scripts/test_m7_overlap.mjs'));
 +  results.push(await run('scripts/test_quake_card_touch.mjs'));
 +  results.push(await run('scripts/test_welcome_timebar_hint.mjs'));
++  results.push(await run('scripts/test_city_labels.mjs'));
  }
  results.push(await run('reg56.mjs'));
  results.push(await run('v0510_check.mjs'));
-@@ -27,7 +29,14 @@
+@@ -27,7 +30,14 @@
  // Diagnostic observations are reported separately and never counted as assertions.
  const diagnostic = await run('scripts/diag_year_sync.mjs');
  if (server) server.kill();
@@ -1803,6 +1987,96 @@
 +  } finally {
 +    release();
 +    await context.close();
++  }
++} finally {
++  await browser.close();
++}
+--- /dev/null
++++ b/scripts/test_city_labels.mjs
+@@ -0,0 +1,87 @@
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { chromium } from 'playwright-core';
++import { enterAtlas } from './atlas-test-helpers.mjs';
++
++const base = process.argv[2];
++const evidence = process.env.EVIDENCE_DIR;
++const names = ['台北市', '台中市', '花蓮縣', '玉山'];
++const browser = await chromium.launch({
++  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
++});
++const intersects = (a, b) => a.left < b.right && a.right > b.left && a.top < b.bottom && a.bottom > b.top;
++
++async function readLabels(page) {
++  return page.evaluate(names => {
++    const states = Object.fromEntries(window.__cities().map(city => [city.name, city.shown]));
++    const rect = el => el.getBoundingClientRect().toJSON();
++    const labels = names.map(name => {
++      const el = name === '玉山' ? document.querySelector('.peakTag')
++        : [...document.querySelectorAll('.cityTag')].find(tag => tag.textContent === name);
++      return { name, shown: states[name], rect: rect(el), displaced: el.classList.contains('displaced') };
++    });
++    return { labels, panel: rect(document.getElementById('panel')), width: innerWidth, height: innerHeight, view: window.__view() };
++  }, names);
++}
++
++function checkLabels(layout) {
++  assert.equal(layout.view, 'top');
++  const { labels, panel, width, height } = layout;
++  for (const [index, { name, shown, rect }] of labels.entries()) {
++    assert.equal(shown, true, name + ' must be visible in the default bird’s-eye view');
++    assert.ok(rect.width && rect.height && rect.left >= 0 && rect.top >= 0 && rect.right <= width && rect.bottom <= height, name + ' is within the viewport');
++    assert.ok(!intersects(rect, panel), name + ' is clear of settings');
++    assert.ok(labels.slice(0,index).every(other => !intersects(rect, other.rect)), name + ' is clear of other priority labels');
++  }
++  return Object.fromEntries(labels.map(({ name, shown }) => [name, shown]));
++}
++
++try {
++  for (const [width, height, device] of [[390, 844, 'iphone'], [1280, 800, 'desktop']]) {
++    const mobile = device === 'iphone';
++    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
++    try {
++      // Take the reference screenshot with transient first-visit hints dismissed.
++      await context.addInitScript(() => {
++        localStorage.setItem('tq3d.mapGuideSeen','1');
++        localStorage.setItem('tq3d.quakeHintSeen','1');
++      });
++      const page = await context.newPage();
++      await page.goto(base, { timeout: 120000 });
++      await enterAtlas(page);
++      await page.waitForFunction(() => window.__cities().some(city => city.name === '玉山' && city.shown));
++      const initial = await readLabels(page);
++      console.log('PASS |', width + '×' + height, 'default bird’s-eye view', JSON.stringify(checkLabels(initial)));
++      assert.match(await page.locator('.peakTag').innerText(), /高度 ×15/u);
++      if (evidence) await page.screenshot({ path: path.join(evidence, 'city-labels-' + device + '.png'), scale: 'css' });
++
++      if (mobile) {
++        await page.locator('#collapse').tap();
++        await page.waitForFunction(() => {
++          const label = [...document.querySelectorAll('.cityTag')].find(tag => tag.textContent === '台北市');
++          return label.classList.contains('displaced') && !document.getElementById('panel').classList.contains('collapsed');
++        });
++        const expanded = await readLabels(page);
++        assert.ok(intersects(initial.labels[0].rect, expanded.panel), 'expanded settings would obscure the original Taipei label');
++        assert.equal(expanded.labels[0].displaced, true);
++        assert.ok(await page.locator('.cityLeader').filter({ visible: true }).count());
++        console.log('PASS |', width + '×' + height, 'expanded settings displace Taipei with a leader', JSON.stringify(checkLabels(expanded)));
++      }
++
++      await page.locator('#edu > summary').click();
++      const cards = page.locator('#eduLinks a.et');
++      assert.equal(await cards.count(), 2);
++      assert.deepEqual(await cards.evaluateAll(links => links.map(link => link.getAttribute('href'))), ['./depth-compare.html','./tectonics.html']);
++      const sequence = page.locator('#eduList button[data-edu="5"]');
++      await sequence.click();
++      await page.getByRole('dialog', { name: '主震和餘震是什麼？' }).waitFor();
++      assert.match(await page.locator('#eduPop .eb').innerText(), /規模最大的叫「主震」.*主震之後接著發生/su);
++      console.log('PASS |', width + '×' + height, 'both PR #18 reading cards and the mainshock/aftershock card');
++    } finally {
++      await context.close();
++    }
 +  }
 +} finally {
 +  await browser.close();

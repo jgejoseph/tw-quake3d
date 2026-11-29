@@ -81,6 +81,9 @@
   #rank .d i,#rank .d b{font-style:normal;font-weight:400}
   #status{color:var(--mute);font-size:12px;margin-top:6px}
   .cityTag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:#e8eef8;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:9px;background:radial-gradient(circle,#fff 0 2.5px,#0b0f17 3px 4px,transparent 4.5px) no-repeat bottom center/9px 9px}
+  .cityTag.displaced{background:none}
+  .cityLeader{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:1px;background:rgba(232,238,248,.85);box-shadow:0 0 2px #0b0f17;transform-origin:0 0}
+  .cityLeader::after{content:"";position:absolute;left:-2px;bottom:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0b0f17}
   #timebar .trow{display:flex;align-items:center;gap:6px}
   #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #timeOptions{display:flex;align-items:center;gap:4px;flex:none}
@@ -316,7 +319,7 @@
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-DAr1W95o.js"></script>
+  <script type="module" crossorigin src="./assets/index-CHQkZrWh.js"></script>
 </head>
 <body>
 <div id="app"></div>
