@@ -765,8 +765,7 @@
 +    bars.addEventListener('click', e => {
 +      const bar = e.target.closest('button[data-y]');
 +      if (bar) selectYear(+bar.dataset.y);
-     });
--    window.__bars = () => Object.fromEntries([...bars.children].map(b => [b.dataset.y, { n: yearN(+b.dataset.y), h: b.style.height, cur: b.classList.contains('cur') }]));
++    });
 +    bars.addEventListener('keydown', e => {
 +      const bar = e.target.closest('button[data-y]');
 +      if (!bar) return;
@@ -775,7 +774,8 @@
 +      e.preventDefault();
 +      selectYear(next);
 +      bars.querySelector('[aria-current]').focus({ preventScroll: true });
-+    });
+     });
+-    window.__bars = () => Object.fromEntries([...bars.children].map(b => [b.dataset.y, { n: yearN(+b.dataset.y), h: b.style.height, cur: b.classList.contains('cur') }]));
 +    window.__bars = () => Object.fromEntries([...bars.children].map(b => [b.dataset.y, { n: yearN(+b.dataset.y), h: b.style.getPropertyValue('--bar-height'), cur: b.classList.contains('cur') }]));
 
      // 排行榜（依規模，範圍跟著資料範圍）
@@ -845,11 +845,11 @@
      // ---- 點一下地震：找畫面上最近的「目前看得到的」點（12 px 內），跳出資料卡 ----
      const card = $('qcard'), _m = new THREE.Matrix4(), _p = new THREE.Vector3();
 -    let picked = -1;
-+    let picked = -1, cardTrigger = null;
++    let picked = -1, cardTrigger = null, backdropPressed = false;
      const visibleIdx = i => Q.yearA[i] >= U.uY0.value && Q.yearA[i] < U.uY1.value + 1 && Q.magA[i] >= U.uM.value;
      const pick = (cx, cy) => {
        camera.updateMatrixWorld(); _m.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-@@ -926,26 +1044,51 @@
+@@ -926,26 +1044,62 @@
      // 只對 2012-12-08 22:26:54、深度 ≥311 km 這一筆。比對年月日時分秒與深度，不用陣列索引。
      const depthCompareLink = i => (Q.ymdA[i] === 20121208 && Q.hmsA[i] === 222654 && Q.depA[i] >= 311)
        ? `<a href="./depth-compare.html" target="_blank" rel="noopener">深度示意</a>` : '';
@@ -871,6 +871,7 @@
 +      if (picked < 0) return;
 +      picked = -1;
 +      if (card.contains($('eduPop'))) window.__eduClose?.();
++      backdropPressed = false;
 +      card.close();
 +      if (selected === null) marker.grp.visible = false;
 +      (cardTrigger?.isConnected ? cardTrigger : $('rankBtn')).focus({ preventScroll: true });
@@ -900,15 +901,25 @@
 +      e.preventDefault();
 +      if ($('eduPop').hidden) dismissCard();
 +    });
-+    card.addEventListener('click', e => {
-+      if (e.target !== card) return;
++    const isBackdrop = e => {
++      if (e.target !== card) return false;
 +      const bounds = card.getBoundingClientRect();
-+      if (e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom) dismissCard();
++      return e.clientX < bounds.left || e.clientX > bounds.right || e.clientY < bounds.top || e.clientY > bounds.bottom;
++    };
++    // Opening on the map's pointerup can retarget the follow-up touch click here.
++    card.addEventListener('pointerdown', e => {
++      backdropPressed = e.isPrimary && e.button === 0 && isBackdrop(e);
++    });
++    card.addEventListener('pointercancel', () => { backdropPressed = false; });
++    card.addEventListener('click', e => {
++      const shouldDismiss = backdropPressed && isBackdrop(e);
++      backdropPressed = false;
++      if (shouldDismiss) dismissCard();
 +    });
      { // 只有「點一下」（移動 < 5 px、單指）才選取，拖曳旋轉不算
        const cv = renderer.domElement, down = new Map(); let tap = null;
        cv.addEventListener('pointerdown', e => { down.set(e.pointerId, 1); tap = down.size === 1 ? { id: e.pointerId, x: e.clientX, y: e.clientY, t: performance.now() } : null; });
-@@ -968,7 +1111,7 @@
+@@ -968,7 +1122,7 @@
        cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
      }
      window.__pick = (x, y) => { const i = pick(x, y); return i < 0 ? null : quakeInfo(i); };
@@ -917,7 +928,7 @@
      window.__project = i => { camera.updateMatrixWorld(); const q = P3(i); _p.set(q.x, q.y, q.z).project(camera); return [(_p.x + 1) / 2 * innerWidth, (1 - _p.y) / 2 * innerHeight]; };
      window.__find = (dt) => { for (let i = 0; i < Q.n; i++) if (fmtDT(i) === dt) return i; return -1; };
 
-@@ -976,15 +1119,9 @@
+@@ -976,15 +1130,9 @@
      window.__state = () => ({ scope, magMin: mEff(), year, playing: !!playing, colorMode, visible: count(), uniforms: { y0: U.uY0.value, y1: U.uY1.value, m: U.uM.value, now: U.uNow.value },
        rankOpen: $('rank').classList.contains('open'), rank: rankItems.map(q => ({ dt: q.dt, mag: q.mag, dep: q.dep, place: q.place })), selected,
        marker: marker.grp.visible ? marker.ring.position.toArray() : null, target: controls.target.toArray(), camera: camera.position.toArray(), sound: audio.on, tones: audio.tones });
@@ -971,3 +982,328 @@
    window.__edu = () => cur === null ? null : { n: cur, title: wrap.querySelector('h3').textContent, body: wrap.querySelector('.eb').textContent, link: wrap.querySelector('.ef a')?.href || null, links: [...wrap.querySelectorAll('.ef a')].map(a => a.href), src: wrap.querySelector('.ef .src')?.textContent || null };
    window.__eduOpen = open; window.__eduClose = close;
    return { open, close };
+--- a/reg56.mjs
++++ b/reg56.mjs
+@@ -2,14 +2,24 @@
+ const BASE=process.argv[2]; const R=[]; const ok=(n,c,v)=>{R.push([n,c?"PASS":"FAIL",JSON.stringify(v)]); console.error("STEP",n,c?"PASS":"FAIL");};
+ const b = await chromium.launch({ executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome', args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox'] });
+ const errs=[]; const hook=p=>{p.on('pageerror',e=>errs.push('pageerror:'+e.message)); p.on('console',m=>{if(m.type()==='error')errs.push('console:'+m.text())}); p.on('requestfailed',r=>errs.push('reqfail:'+r.url()));};
+-const load=async p=>{await p.goto(BASE,{timeout:120000}); await p.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000}); await p.waitForFunction(()=>window.__autoplay,null,{timeout:20000}); await p.waitForTimeout(800); /* v0.5.10 autoplay + top-10 open by default: pause, close top-10 and return to the latest year so the old v0.5.9 checks see the same initial state */ await p.evaluate(()=>{ if(__state().playing) document.getElementById('play').click(); const y=document.getElementById('year'); y.value=y.max; y.dispatchEvent(new Event('input')); if(document.getElementById('rank').classList.contains('open')) document.getElementById('rankClose').click(); }); await p.waitForTimeout(400);};
++const load = async page => {
++  await page.goto(BASE, { timeout: 120000 });
++  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 180000 });
++};
+ const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); hook(d); await load(d);
+ const rd=await d.evaluate(()=>window.__QUAKE_READY__); ok('QUAKE_READY',rd.quakes===933305&&rd.visible===75147,rd);
+ const st=()=>d.evaluate(()=>__state().visible);
+ const exp={3:75147,4:10634,5:1338,6:146,7:6}; const got={};
+ for(const m of [3,4,5,6,7]){await d.evaluate(m=>__setMag(m,true),m); await d.waitForTimeout(200); got[m]=await st();}
+ ok('slider counts M3-M7',Object.keys(exp).every(k=>exp[k]===got[k]),got);
+-await d.evaluate(()=>__setMag(3,true)); await d.click('#allData'); await d.waitForTimeout(400); await d.evaluate(()=>__setMag(-10,true)); await d.waitForTimeout(300);
++await d.evaluate(()=>__setMag(3,true));
++const confirmAll = d.waitForEvent('dialog').then(async dialog => {
++  const message = dialog.message();
++  await dialog.accept();
++  return message.includes('93 萬筆');
++});
++await d.click('#allData');
++ok('all-data warning', await confirmAll, {}); await d.waitForTimeout(400); await d.evaluate(()=>__setMag(-10,true)); await d.waitForTimeout(300);
+ const all=await st(); ok('顯示全部資料 count',all===933305,{all,text:await d.evaluate(()=>countText.textContent.trim())});
+ await d.click('#allData'); await d.waitForTimeout(300); await d.evaluate(()=>__setMag(3,true)); await d.waitForTimeout(200); ok('back to default',await st()===75147,await st());
+ const c=await d.evaluate(()=>__cities()); ok('cities',c.length>0&&c.some(x=>x.shown),{n:c.length,shown:c.filter(x=>x.shown).length});
+@@ -28,6 +38,7 @@
+ ok('fault select/grey + clear',fs.sel==='車籠埔斷層'&&fs.card==='車籠埔斷層'&&fs2===null,{...fs,after:fs2});
+ const src=await d.evaluate(()=>({b:document.querySelector('#sources').textContent.includes('2025-03-01 06:36'),f:document.querySelector('#sources').textContent.includes('礦業管理中心 2021')}));
+ ok('sources text (06:36, 2021)',src.b&&src.f,src);
++await d.context().close();
+ const m=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(m); await load(m);
+ const col=()=>m.evaluate(()=>panel.classList.contains('collapsed'));
+ const c0=await col(); await m.tap('#collapse'); await m.waitForTimeout(300); const c1=await col(); await m.tap('#collapse'); await m.waitForTimeout(300); const c2=await col();
+--- a/v0510_check.mjs
++++ b/v0510_check.mjs
+@@ -3,16 +3,29 @@
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox','--autoplay-policy=user-gesture-required']});
+ try {
+ const errs=[]; const hook=p=>{p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text())});};
++const load = async page => {
++  await page.goto(BASE, { timeout: 120000, waitUntil: 'domcontentloaded' });
++  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 180000 });
++};
++const startAt = async (page, year) => {
++  await page.locator('#year').evaluate((slider, value) => {
++    slider.value = value;
++    slider.dispatchEvent(new Event('input'));
++  }, year);
++  await page.locator('#play').click();
++};
+ // desktop
+ const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); hook(d);
+-await d.goto(BASE,{timeout:120000,waitUntil:'domcontentloaded'}); await d.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000});
+-const pre=await d.evaluate(()=>({playing:__state().playing,year:__state().year,intro:window.__introState}));
+-await d.waitForFunction(()=>window.__autoplay,null,{timeout:20000});
+-const a0=await d.evaluate(()=>({ap:window.__autoplay,s:__state(),hist1990:null}));
+-ok('autoplay starts at 1990, muted',a0.ap.year0===1990&&a0.s.playing&&a0.s.sound===false,{pre,ap:a0.ap,year:a0.s.year,scope:a0.s.scope,yearText:await d.evaluate(()=>yearText.textContent)});
+-await d.waitForTimeout(3000); const a1=await d.evaluate(()=>__state());
+-ok('desktop 1280: top-10 open by default with 10 rows for 1990 range',await d.evaluate(()=>__state().rankOpen&&document.querySelectorAll('#rankList li').length===10&&rankScope.textContent.startsWith('1990')),await d.evaluate(()=>({open:__state().rankOpen,n:document.querySelectorAll('#rankList li').length,scope:rankScope.textContent})));
+-ok('autoplay advances',a1.playing&&a1.year>a0.s.year,{y0:a0.s.year,y1:a1.year,text:await d.evaluate(()=>yearText.textContent+' '+countText.textContent)});
++await load(d);
++await d.waitForTimeout(1000);
++const initial = await d.evaluate(() => ({ ...__state(), latest: __QUAKE_READY__.years[1], view: __view() }));
++ok('desktop: stays paused at the newest year with the default view selected',
++  initial.year === initial.latest && !initial.playing && !initial.sound && initial.view === 'top', initial);
++ok('desktop 1280: 10 ranking rows available with panel closed', !initial.rankOpen && initial.rank.length === 10, { open: initial.rankOpen, rows: initial.rank.length });
++await startAt(d, initial.scope.y0);
++await d.waitForFunction(() => __state().playing && __state().year > __state().scope.y0);
++ok('manual playback advances', true, { year: await d.evaluate(() => __state().year) });
++await d.locator('#play').click();
+ const lay=await d.evaluate(()=>{const r=e=>{const b=document.querySelector(e).getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};
+  const panel=document.getElementById('panel');return {soundInPanel:panel.contains(document.getElementById('sound')),allInPanel:panel.contains(document.getElementById('allData')),viewsInPanel:panel.contains(document.querySelector('.views')),
+  bar:r('#mapbar .in'),compass:r('#compass'),home:r('#homeBtn'),panel:r('#panel'),bigYear:r('#bigYear'),title:document.getElementById('sound').closest('label').title,
+@@ -23,14 +36,19 @@
+ await d.click('#sound'); await d.waitForTimeout(300); const s2=await d.evaluate(()=>__state().sound);
+ ok('toolbar sound toggle drives audio.on',s1.on===true&&s1.tones>=1&&s2===false,{s1,off:s2});
+ await d.click('#sound'); await d.waitForTimeout(300); await d.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_desktop_soundon.png'}); await d.click('#sound');
++await d.locator('#rankBtn').click();
++await startAt(d, initial.scope.y0);
+ const flyPre=await d.evaluate(()=>__state().playing); await d.click('#rankList li:nth-child(1)'); await d.waitForTimeout(1200);
+ const fl=await d.evaluate(()=>({playing:__state().playing,selected:__state().selected,marker:!!__state().marker,card:__card()?.shown}));
+-ok('top-10 click during autoplay: stops play, flies, marks, opens card',flyPre&&!fl.playing&&fl.selected===0&&fl.marker&&fl.card,{flyPre,...fl});
++ok('top-10 click during manual playback: stops play, flies, marks, opens card',flyPre&&!fl.playing&&fl.selected===0&&fl.marker&&fl.card,{flyPre,...fl});
++await d.keyboard.press('Escape');
++await d.locator('#qcard').waitFor({ state: 'hidden' });
+ await d.click('#rankClose'); await d.waitForTimeout(300); const cl=await d.evaluate(()=>__state().rankOpen);
+ await d.click('#rankBtn'); await d.waitForTimeout(500); const ro=await d.evaluate(()=>__state().rankOpen);
+ ok('✕ closes, left button reopens',cl===false&&ro===true,{afterClose:cl,afterReopen:ro});
+ const lr=await d.evaluate(()=>{const r=e=>{const b=document.querySelector(e).getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]};return {bar:r('#mapbar .in'),home:r('#homeBtn'),compass:r('#compass'),rank:r('#rank')}});
+ ok('rank open: toolbar clear of home/compass',lr.bar[2]<lr.home[0],lr); await d.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_desktop_rank.png'}); await d.click('#rankClose');
++d.once('dialog', dialog => dialog.accept());
+ await d.click('#allData'); await d.waitForTimeout(500); const all=await d.evaluate(()=>({scope:__state().scope,playing:__state().playing,text:yearText.textContent}));
+ ok('顯示全部資料 in toolbar restores 1935 range',all.scope.y0===1935,all); await d.click('#allData');
+ // resize to narrow and back
+@@ -44,10 +62,11 @@
+ // mobile input checks: two SwiftShader scenes can starve tap delivery in CI.
+ await d.context().close();
+ const m=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(m);
+-await m.goto(BASE,{timeout:120000,waitUntil:'domcontentloaded'}); await m.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000}); await m.waitForFunction(()=>window.__autoplay,null,{timeout:20000});
+-const m0=await m.evaluate(()=>({ap:window.__autoplay,s:__state(),bar:getComputedStyle(document.getElementById('mapbar')).display,soundInPanel:document.getElementById('panel').contains(document.getElementById('sound')),icons:[...document.querySelectorAll('.sndI')].map(e=>getComputedStyle(e).display)}));
+-await m.waitForTimeout(5000); const m1=await m.evaluate(()=>__state());
+-ok('mobile: loads, autoplays from 1990 muted, advances; controls stay in panel',m0.ap.year0===1990&&!m0.s.sound&&m1.playing&&m1.year>m0.s.year&&m0.bar==='none'&&m0.soundInPanel,{year0:m0.ap.year0,y1:m1.year,bar:m0.bar,soundInPanel:m0.soundInPanel,icons:m0.icons});
++await load(m);
++const m0 = await m.evaluate(() => ({ s: __state(), latest: __QUAKE_READY__.years[1], bar: getComputedStyle(document.getElementById('mapbar')).display,
++  soundInPanel: document.getElementById('panel').contains(document.getElementById('sound')) }));
++ok('mobile: paused at newest year, controls stay in panel',
++  m0.s.year === m0.latest && !m0.s.playing && !m0.s.sound && m0.bar === 'none' && m0.soundInPanel, m0);
+ await m.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510_mobile.png'});
+ await m.tap('#collapse'); await m.waitForTimeout(300); await m.tap('#sound'); await m.waitForTimeout(400); const ms=await m.evaluate(()=>__state().sound);
+ ok('mobile: top-10 closed by default',m0.s.rankOpen===false,{rankOpen:m0.s.rankOpen});
+@@ -58,11 +77,12 @@
+   return {year:R(document.getElementById('bigYear')),yearText:bigYear.textContent,toast:R(document.getElementById('m7toast')),toastText:m7toast.textContent,bar:R(document.querySelector('#mapbar .in')),rank:R(document.getElementById('rank').classList.contains('open')?document.getElementById('rank'):null),compass:R(document.getElementById('compass')),home:R(document.getElementById('homeBtn')),labels:[...document.querySelectorAll('.m7label')].map(R).filter(Boolean),live:document.querySelectorAll('#rankList li.live').length}},null,{timeout:90000,polling:100})).jsonValue();
+  const X=(a,b)=>!!(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]);
+  const hits={yearToast:X(g.year,g.toast),yearBar:X(g.year,g.bar),yearRank:X(g.year,g.rank),toastBar:X(g.toast,g.bar),toastRank:X(g.toast,g.rank),yearLabel:g.labels.some(l=>X(g.year,l)),toastLabel:g.labels.some(l=>X(g.toast,l)),toastCompass:X(g.toast,g.compass),toastHome:X(g.toast,g.home),yearCompass:X(g.year,g.compass)};
+- ok(label+': big year and red banner both visible, no overlap',g.year&&g.toast&&!Object.values(hits).some(Boolean),{...g,hits});
++ ok(label+': big year and red banner both visible, no overlap',g.year && g.toast && g.toastText === '⚠ 1996 臺東縣外海　M7.1' && !Object.values(hits).some(Boolean),{...g,hits});
+  await pg.screenshot({path:shot}); };
+-{ const q=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(q); await q.goto(BASE,{timeout:120000}); await q.waitForFunction(()=>window.__autoplay,null,{timeout:180000}); await banner(q,'mobile',(process.env.SHOT_DIR||'test-results')+'/v0510b_banner_mobile.png'); await q.close(); }
+-for(const w of [1920,1280]){ const q=await (await b.newContext({viewport:{width:w,height:w===1920?1080:800}})).newPage(); hook(q); await q.goto(BASE,{timeout:120000}); await q.waitForFunction(()=>window.__autoplay,null,{timeout:180000});
+- ok(`desktop ${w}: top-10 open by default`,await q.evaluate(()=>__state().rankOpen),{});
++{ const q=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(q); await load(q); await startAt(q, 1996); await banner(q,'mobile',(process.env.SHOT_DIR||'test-results')+'/v0510b_banner_mobile.png'); await q.close(); }
++for(const w of [1920,1280]){ const q=await (await b.newContext({viewport:{width:w,height:w===1920?1080:800}})).newPage(); hook(q); await load(q);
++ ok(`desktop ${w}: top-10 closed by default`,await q.evaluate(()=>!__state().rankOpen),{});
++ await startAt(q, 1996);
+  await banner(q,`desktop ${w}`,(process.env.SHOT_DIR||'test-results')+`/v0510b_banner_${w}.png`); await q.close(); }
+ ok('no console/page errors',errs.length===0,errs);
+ process.exitCode = R.some(r => r[0] === 'FAIL') ? 1 : 0;
+--- a/v0510_lay.mjs
++++ b/v0510_lay.mjs
+@@ -1,8 +1,8 @@
+ import { chromium } from 'playwright-core';
+ const b=await chromium.launch({executablePath:process.env.CHROME_PATH||'/usr/bin/google-chrome',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--no-sandbox']});
+-const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto(process.argv[2]); await p.waitForFunction(()=>window.__autoplay,null,{timeout:180000});
++const p=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); await p.goto(process.argv[2]); await p.waitForFunction(()=>window.__QUAKE_READY__?.quakes && !document.getElementById('intro'),null,{timeout:180000});
+ const r=e=>p.evaluate(e=>{const x=document.querySelector(e);if(!x||getComputedStyle(x).display==='none')return null;const b=x.getBoundingClientRect();return [Math.round(b.left),Math.round(b.top),Math.round(b.right),Math.round(b.bottom)]},e);
+-for(const w of [1920,1536,1440,1366,1280,1199,1024]){ { const q=await (await b.newContext({viewport:{width:w,height:800}})).newPage(); await q.goto(process.argv[2]); await q.waitForFunction(()=>window.__autoplay,null,{timeout:180000}); console.log(w,'defaultOpen',await q.evaluate(()=>__state().rankOpen)); if(w===1440) {await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop.png'});} if(w===1280){await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop_1280.png'});} await q.close(); } for(const rank of [false,true]){ await p.setViewportSize({width:w,height:800}); if(rank!==await p.evaluate(()=>document.getElementById('rank').classList.contains('open'))) await p.evaluate(()=>document.getElementById(document.getElementById('rank').classList.contains('open')?'rankClose':'rankBtn').click()); await p.waitForTimeout(300);
++for(const w of [1920,1536,1440,1366,1280,1199,1024]){ { const q=await (await b.newContext({viewport:{width:w,height:800}})).newPage(); await q.goto(process.argv[2]); await q.waitForFunction(()=>window.__QUAKE_READY__?.quakes && !document.getElementById('intro'),null,{timeout:180000}); console.log(w,'defaultOpen',await q.evaluate(()=>__state().rankOpen)); if(w===1440) {await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop.png'});} if(w===1280){await q.waitForTimeout(6000); await q.screenshot({path:(process.env.SHOT_DIR||'test-results')+'/v0510b_desktop_1280.png'});} await q.close(); } for(const rank of [false,true]){ await p.setViewportSize({width:w,height:800}); if(rank!==await p.evaluate(()=>document.getElementById('rank').classList.contains('open'))) await p.evaluate(()=>document.getElementById(document.getElementById('rank').classList.contains('open')?'rankClose':'rankBtn').click()); await p.waitForTimeout(300);
+  const bar=await r('#mapbar .in'),home=await r('#homeBtn'),by=await r('#bigYear'),pan=await r('#panel');
+  console.log(w,rank?'rank':'    ','bar',bar,'home',home,'clearHome',bar[2]<home[0],'clearPanel',bar[0]>pan[2],'oneRow',bar[3]-bar[1]<60,'bigYearBelow',!by||by[1]>bar[3]);
+  const rk=await r('#rank'),cp=await r('#compass'); const yr=await r('#bigYear'); const X=(a,b)=>!!(a&&b&&a[0]<b[2]&&b[0]<a[2]&&a[1]<b[3]&&b[1]<a[3]); console.log('   rankPanel',rk,'compassClearRank',!rk||cp[2]<rk[0],'homeClearRank',!rk||(await r('#homeBtn'))[2]<rk[0],'barClearCompass',bar[2]<cp[0],'year',yr,'yearHitsBar',X(yr,bar),'yearHitsRank',X(yr,rk)); }}
+--- a/mobile_panel_check.mjs
++++ b/mobile_panel_check.mjs
+@@ -6,17 +6,18 @@
+ const OLD='rgba(10, 14, 22, 0.88)';
+ const sty=p=>p.evaluate(()=>{const c=getComputedStyle(panel),h=getComputedStyle(phead);return {bg:c.backgroundColor,border:c.borderTopWidth+' '+c.borderTopColor,shadow:c.boxShadow,head:h.backgroundColor,fg:getComputedStyle(document.querySelector('#phead h1')).color,mapBg:getComputedStyle(document.body).backgroundColor}});
+ const m=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:2})).newPage(); hook(m);
+-await m.goto(BASE,{timeout:120000}); await m.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000}); await m.waitForFunction(()=>window.__autoplay,null,{timeout:20000});
++await m.goto(BASE,{timeout:120000}); await m.waitForFunction(()=>window.__QUAKE_READY__?.quakes && !document.getElementById('intro'),null,{timeout:180000});
+ const ms=await sty(m); const rd=await m.evaluate(()=>window.__QUAKE_READY__);
+ ok('mobile panel background differs from v0.5.10 and from map',ms.bg!==OLD&&ms.bg==='rgb(32, 43, 64)'&&ms.bg!==ms.mapBg&&ms.border.startsWith('1px'),ms);
+ ok('mobile data unchanged (933305 / 75147)',rd.quakes===933305&&rd.visible===75147,rd);
+-await m.waitForTimeout(4000); if(SHOT) await m.screenshot({path:SHOT+'_mobile.png'});
++if(SHOT) await m.screenshot({path:SHOT+'_mobile.png'});
+ const collapsed=await m.evaluate(()=>panel.classList.contains('collapsed'));
+ if(collapsed) await m.tap('#collapse'); await m.waitForTimeout(400);
+ const op=await m.evaluate(()=>!panel.classList.contains('collapsed')); ok('mobile panel opens',op,{wasCollapsed:collapsed});
+ if(SHOT) await m.screenshot({path:SHOT+'_mobile_panel.png'});
+ const d=await (await b.newContext({viewport:{width:1280,height:800}})).newPage(); hook(d);
+ await d.goto(BASE,{timeout:120000}); await d.waitForFunction(()=>window.__QUAKE_READY__,null,{timeout:180000});
++await m.context().close();
+ const ds=await sty(d); ok('desktop panel unchanged (v0.5.10 values)',ds.bg===OLD&&ds.head==='rgba(12, 16, 25, 0.98)'&&ds.border.startsWith('0px'),ds);
+ ok('no console/page errors',errs.length===0,errs);
+ for(const r of R) console.log(r.join(' | ')); await b.close();
+--- a/scripts/diag_year_sync.mjs
++++ b/scripts/diag_year_sync.mjs
+@@ -12,10 +12,11 @@
+   browser = await chromium.launch({ executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome', args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
+   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+   await page.goto(base, { timeout: 120000 });
+-  await page.waitForFunction(() => window.__autoplay, null, { timeout: 180000 });
++  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 180000 });
+   await page.evaluate(() => {
+-    // Show the top-10 panel during autoplay so red-frame years are observable.
++    // Show the top-10 panel during playback so red-frame years are observable.
+     if (!document.getElementById('rank').classList.contains('open')) document.getElementById('rankBtn').click();
++    document.getElementById('play').click();
+     window.__yearDiag = { samples: [], start: performance.now(), start_year: window.__state().year };
+     const year = s => { const m = String(s || '').match(/(?:19|20)\d{2}/); return m ? Number(m[0]) : null; };
+     window.__yearDiag.timer = setInterval(() => {
+--- a/scripts/run-tests.mjs
++++ b/scripts/run-tests.mjs
+@@ -19,6 +19,7 @@
+   results.push(await run('scripts/test_fault_world.mjs', [], false));
+   results.push(await run('scripts/test_mobile_year_gap.mjs'));
+   results.push(await run('scripts/test_m7_overlap.mjs'));
++  results.push(await run('scripts/test_quake_card_touch.mjs'));
+ }
+ results.push(await run('reg56.mjs'));
+ results.push(await run('v0510_check.mjs'));
+@@ -27,7 +28,14 @@
+ // Diagnostic observations are reported separately and never counted as assertions.
+ const diagnostic = await run('scripts/diag_year_sync.mjs');
+ if (server) server.kill();
+-let fail = 0;
+-for (const r of results) { const n = (r.out.match(/FAIL/g) || []).length, p = (r.out.match(/PASS/g) || []).length; if (n || r.code) fail++; console.log(`${r.f}: PASS ${p}, FAIL ${n}, exit ${r.code}`); }
++let failedSuites = 0, passed = 0, failed = 0;
++for (const result of results) {
++  const p = (result.out.match(/\bPASS\b/g) || []).length, n = (result.out.match(/\bFAIL\b/g) || []).length;
++  passed += p;
++  failed += n;
++  if (n || result.code) failedSuites++;
++  console.log(`${result.f}: PASS ${p}, FAIL ${n}, exit ${result.code}`);
++}
++console.log(`TOTAL: PASS ${passed}, FAIL ${failed}, failed suites ${failedSuites}`);
+ console.log(`DIAG: 1 run, ${diagnostic.code === 0 ? 'completed' : 'unavailable (see diagnostic file/log)'}, exit ${diagnostic.code}`);
+-process.exit(fail ? 1 : 0);
++process.exit(failedSuites ? 1 : 0);
+--- a/scripts/test_m7_overlap.mjs
++++ b/scripts/test_m7_overlap.mjs
+@@ -6,12 +6,12 @@
+   args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
+ });
+ const base = process.argv[2];
+-const yilan2004 = { year: 2004, name: '宜蘭縣外海地震', mag: 'M7.1', before: 530 };
++const yilan2004 = { year: 2004, name: '宜蘭縣外海', mag: 'M7.1', before: 530 };
+ const cases = [
+   { width: 1280, height: 800, events: [
+     yilan2004,
+     { year: 2024, name: '0403 花蓮地震', mag: 'M7.2', before: 150 },
+-    { year: 2025, name: '宜蘭縣外海地震', mag: 'M7.0', before: 675 },
++    { year: 2025, name: '宜蘭縣外海', mag: 'M7.0', before: 675 },
+   ] },
+   { width: 768, height: 800, events: [yilan2004, { ...yilan2004, rank: true }] },
+   { width: 1920, height: 1080, plates: true, events: [yilan2004] },
+@@ -42,7 +42,8 @@
+     const lifecycle = new MutationObserver(() => {
+       if (toast.classList.contains('show')) {
+         report.start = performance.now();
+-        if (![String(year), name, mag].every(value => text.textContent.includes(value))) report.failures.push('unexpected M7 alert');
++        const expected = '⚠ ' + year + ' ' + name + '　' + mag;
++        if (text.textContent !== expected) report.failures.push('unexpected M7 alert: ' + text.textContent);
+       } else {
+         report.end = performance.now();
+         lifecycle.disconnect();
+@@ -60,7 +61,7 @@
+         if (toast.hasAttribute('data-blocked')) report.failures.push('no visible toast position');
+         if (shown || visible(toast)) {
+           report.largestDrop = Math.max(report.largestDrop, slot.top - toast.offsetTop);
+-          const labels = [...document.querySelectorAll('.m7label, .peakTag, .peakLine, .cityTag, .rulerTag, #bigYear')].filter(visible);
++          const labels = [...document.querySelectorAll('.m7label, .peakTag, .peakLine, .cityTag, #rulerHud, #bigYear, #panel')].filter(visible);
+           const canvas = window.__m7MapBounds();
+           report.epicenter ||= canvas.some(box => box.kind === 'epicenter');
+           report.plate ||= canvas.some(box => box.kind === 'plate');
+--- a/scripts/test_mobile_year_gap.mjs
++++ b/scripts/test_mobile_year_gap.mjs
+@@ -37,7 +37,9 @@
+     const size = `${viewport.width}×${viewport.height}`;
+     try {
+       await page.goto(base, { timeout: 120000 });
+-      await page.waitForFunction(() => window.__autoplay && window.__state().playing && !document.getElementById('intro'), null, { timeout: 60000 });
++      await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 60000 });
++      await page.locator('#play').click();
++      await page.waitForFunction(() => window.__state().playing && document.getElementById('bigYear').classList.contains('on'));
+       const initial = await readLayout(page);
+       assert.match(initial.yearText, /^\d{4}$/);
+       assert.ok(initial.playing && initial.year.height > 0);
+--- /dev/null
++++ b/scripts/test_quake_card_touch.mjs
+@@ -0,0 +1,62 @@
++import assert from 'node:assert/strict';
++import { chromium } from 'playwright-core';
++
++const base = process.argv[2];
++const eventTime = '2012-12-08 22:26:54';
++const browser = await chromium.launch({
++  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
++});
++const overlaps = (x, y, rect) => x >= rect.x && x <= rect.x + rect.width && y >= rect.y && y <= rect.y + rect.height;
++try {
++  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
++  await context.addInitScript(() => localStorage.setItem('tq3d.mapGuideSeen', '1'));
++  const page = await context.newPage();
++  await page.goto(base, { timeout: 120000 });
++  await page.waitForFunction(() => window.__QUAKE_READY__?.quakes && !document.getElementById('intro'), null, { timeout: 60000 });
++  const { x, y, pickedTime } = await page.evaluate(() => {
++    const quake = window.__deep();
++    const slider = document.getElementById('year');
++    slider.value = 2012;
++    slider.dispatchEvent(new Event('input'));
++    const solo = document.getElementById('solo');
++    solo.checked = true;
++    solo.dispatchEvent(new Event('change'));
++    window.__setMag(6);
++    const kmLat = 111.32;
++    const px = (quake.lon - 121) * kmLat * Math.cos(23.5 * Math.PI / 180);
++    const py = -quake.dep;
++    const pz = -(quake.lat - 23.5) * kmLat;
++    window.__setView(px, py + 25, pz + 180, px, py, pz);
++    const [x, y] = window.__project(quake.i).map(Math.round);
++    return { x, y, pickedTime: window.__pick(x, y)?.dt };
++  });
++  assert.equal(pickedTime, eventTime);
++  await page.touchscreen.tap(x, y);
++  const card = page.locator('#qcard');
++  assert.equal(await card.evaluate(el => el.open), true, 'touch release must leave the event dialog open');
++  assert.equal(await page.evaluate(() => window.__card()?.dt), eventTime);
++  console.log('PASS | touching the 312 km earthquake opens the correct event dialog');
++
++  // Reproduce the compatibility click targeted at the new modal's backdrop.
++  // Chromium may keep the native tap's click on the canvas, unlike iPhone Safari.
++  assert.ok(!overlaps(x, y, await card.boundingBox()), 'the original touch point is outside the event dialog');
++  await card.dispatchEvent('click', { clientX: x, clientY: y, detail: 1 });
++  assert.equal(await card.evaluate(el => el.open), true, 'a backdrop click without a matching press must not dismiss the dialog');
++  console.log('PASS | retargeted touch click does not immediately dismiss the event dialog');
++
++  const link = card.getByRole('link', { name: '深度示意' });
++  const [depthPage] = await Promise.all([page.waitForEvent('popup'), link.tap()]);
++  await depthPage.waitForURL(new URL('./depth-compare.html', base).href);
++  assert.match(await depthPage.locator('h1').innerText(), /312 公里有多深/u);
++  assert.equal(await card.evaluate(el => el.open), true);
++  console.log('PASS | touching 深度示意 opens the comparison page in a new tab');
++  await depthPage.close();
++
++  await page.touchscreen.tap(x, y);
++  await card.waitFor({ state: 'hidden' });
++  assert.equal(await page.locator('#app canvas').evaluate(el => el === document.activeElement), true);
++  console.log('PASS | a fresh backdrop tap dismisses the dialog and restores map focus');
++} finally {
++  await browser.close();
++}
