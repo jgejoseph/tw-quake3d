@@ -9,7 +9,7 @@
   :root{--bg:rgba(10,14,22,.88);--fg:#dde3ee;--mute:#8fa0b5;--acc:#ffb347}
   html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:system-ui,"Noto Sans TC",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
   #app{position:fixed;inset:0}
-  button,select{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
+  button,select,#eduLinks .et{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
   button:hover,select:hover{border-color:#5b6f94}
   .card{position:fixed;background:var(--bg);border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 12px rgba(0,0,0,.4);z-index:9}
   #grip{display:none;order:9;width:100%;margin-top:10px;padding:10px 0;text-align:center;font-size:14px;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;cursor:pointer}
@@ -91,10 +91,15 @@
   .ei.wide{width:auto;padding:0 7px 0 5px;border-radius:9px;gap:3px;display:inline-flex;align-items:center;font:12px/16px system-ui,sans-serif;margin:4px 0 0}
   .ei.wide b{font:700 11px/1 Georgia,serif}
   .ei:hover{background:rgba(255,179,71,.28);border-color:var(--acc)}
-  #eduList .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
-  #eduList .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
-  #eduList .et{position:relative;transition:border-color .18s,background-color .18s,box-shadow .18s,color .18s,transform .18s}
-  #eduList .et:hover,#eduList .et:focus-visible{outline:none;border-color:#6fd3ff;background:linear-gradient(90deg,rgba(64,170,255,.2),rgba(28,36,51,.92) 70%);color:#fff;box-shadow:0 0 0 1px rgba(111,211,255,.35),0 0 12px rgba(64,170,255,.45),inset 0 0 10px rgba(64,170,255,.15);transform:translateX(2px)}
+  :is(#eduList,#eduLinks) .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
+  :is(#eduList,#eduLinks) .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
+  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s,box-shadow .18s,color .18s,transform .18s}
+  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{outline:none;border-color:#6fd3ff;background:linear-gradient(90deg,rgba(64,170,255,.2),rgba(28,36,51,.92) 70%);color:#fff;box-shadow:0 0 0 1px rgba(111,211,255,.35),0 0 12px rgba(64,170,255,.45),inset 0 0 10px rgba(64,170,255,.15);transform:translateX(2px)}
+  #eduLinks .et{box-sizing:border-box;min-height:44px;text-decoration:none}
+  #eduLinks .link-icon{flex:none;font-size:15px}
+  #eduLinks .link-copy{flex:1;min-width:0}
+  #eduLinks .link-copy small{display:block;color:var(--mute);font-size:11px}
+  #eduLinks .link-arrow{flex:none;color:var(--mute);font-size:17px;line-height:1}
   #eduList .et:hover b,#eduList .et:focus-visible b{border-color:#6fd3ff;color:#bfeaff;box-shadow:0 0 6px rgba(111,211,255,.7)}
   #eduList .et b{transition:border-color .18s,color .18s,box-shadow .18s;display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
   #eduList .eh:first-child{display:flex;align-items:center;justify-content:space-between}
@@ -345,8 +350,19 @@ window.__introState='showing';fb=setTimeout(function(){window.__introDone()},150
     </details>
     <details class="acc" id="edu">
       <summary>地震小知識</summary>
-      <p><a href="./depth-compare.html" target="_blank" rel="noopener">312 公里有多深？</a></p>
-      <p><a href="./tectonics.html" target="_blank" rel="noopener">臺灣板塊構造</a></p>
+      <div id="eduLinks">
+        <p class="eh">延伸閱讀</p>
+        <a class="et" href="./depth-compare.html" target="_blank" rel="noopener">
+          <span class="link-icon" aria-hidden="true">📏</span>
+          <span class="link-copy">312 公里有多深？<small>用台北 101 比一比</small></span>
+          <span class="link-arrow" aria-hidden="true">›</span>
+        </a>
+        <a class="et" href="./tectonics.html" target="_blank" rel="noopener">
+          <span class="link-icon" aria-hidden="true">🌏</span>
+          <span class="link-copy">臺灣板塊構造<small>影片＋圖解，看懂臺灣為什麼多地震</small></span>
+          <span class="link-arrow" aria-hidden="true">›</span>
+        </a>
+      </div>
       <div id="eduList"></div>
     </details>
     <details class="acc" id="sources">
