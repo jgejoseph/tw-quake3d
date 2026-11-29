@@ -3,11 +3,20 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<link rel="icon" href="data:," />
+<meta name="description" content="在 3D 台灣地震時空圖譜上探索臺灣周邊地震的年份、規模與震源深度，搭配地形、板塊與剖面。">
+<meta name="theme-color" content="#0b0f17">
+<meta property="og:type" content="website">
+<meta property="og:title" content="3D 台灣地震時空圖譜">
+<meta property="og:description" content="用 3D 地形和時間軸探索臺灣周邊的地震分布、震源深度與板塊構造。">
+<meta property="og:url" content="https://jgejoseph.github.io/tw-quake3d/">
+<meta property="og:image" content="https://jgejoseph.github.io/tw-quake3d/docs/ui-v0.5.15/after-desktop.png">
+<meta property="og:image:alt" content="臺灣三維地形與依震源深度著色的地震分布">
+<meta property="og:locale" content="zh_TW">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <title>3D 台灣地震時空圖譜</title>
 <style>
   :root{--bg:rgba(10,14,22,.88);--fg:#dde3ee;--mute:#8fa0b5;--acc:#ffb347}
-  html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:system-ui,"Noto Sans TC",sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+  html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
   #app{position:fixed;inset:0}
   button,select{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
   button:hover,select:hover{border-color:#5b6f94}
@@ -39,7 +48,7 @@
   #bigYear.on{display:block}
   .m7label{position:fixed;left:0;top:0;pointer-events:none;z-index:6;background:rgba(160,20,20,.85);color:#fff;border:1px solid #ff6b60;border-radius:6px;padding:3px 7px;font-size:12px;line-height:1.35;text-align:center;white-space:nowrap;box-shadow:0 0 12px rgba(255,59,48,.6)}
   .m7label b{font-size:14px}
-  #m7toast{position:fixed;left:50%;top:14px;transform:translate(calc(-50% + var(--m7-toast-x,0px)),var(--m7-toast-y,0px));z-index:7;pointer-events:none;color:#fff;font-size:14px;font-weight:600;border-radius:8px;box-shadow:0 0 16px rgba(255,59,48,.7);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;white-space:nowrap;max-width:calc(100% - 24px);overflow:hidden}
+  #m7toast{position:fixed;left:50%;top:14px;transform:translate(calc(-50% + var(--m7-toast-x,0px)),var(--m7-toast-y,0px));z-index:7;pointer-events:none;color:#fff;font-size:14px;font-weight:600;border-radius:8px;box-shadow:0 0 16px rgba(255,59,48,.7);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;white-space:nowrap;word-break:keep-all;max-width:calc(100% - 24px);overflow:hidden}
   #m7toastText{display:block;background:rgba(180,20,20,.92);padding:7px 14px;overflow:hidden;text-overflow:ellipsis;transform:translateY(-150%);transition:transform .2s}
   .peakTag{position:fixed;left:0;top:0;z-index:4;pointer-events:none;color:#fff;font-size:12px;line-height:1.3;text-align:center;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:10px}
   .peakTag span{color:#cfd8e6;font-size:11px}
@@ -47,7 +56,6 @@
   .peakTag::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:10px;transform:translateX(-50%)}
   .peakLine{position:fixed;left:0;top:0;z-index:4;pointer-events:none;width:2px;margin-left:-1px;transform-origin:0 0}
   .peakLine::after{content:"";position:absolute;left:-2px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px #0b0f17}
-  .rulerTag{position:fixed;left:0;top:0;z-index:4;pointer-events:none;color:#fff;font-size:12px;font-weight:700;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17}
   #m7toast.show{opacity:1;visibility:visible}
   #m7toast.show #m7toastText{transform:translateY(0)}
   #m7toast[data-blocked]{visibility:hidden;transition:none}
@@ -56,7 +64,7 @@
   #loop[aria-pressed="true"]{color:#ffb547;border-color:#ffb547;background:rgba(255,181,71,.15)}
   #timebar .mid{flex:1;min-width:0}
   #yearText{font-size:15px;font-weight:600}
-  #countText{color:var(--mute);font-size:12px;margin-left:6px}
+  #countText{color:var(--mute);font-size:12px;margin-inline-start:.5em}
   #rank{top:12px;right:12px;width:290px;max-height:calc(100% - 110px);overflow:auto;padding:10px 12px;display:none}
   #rank.open{display:block}
   #rank header{display:flex;justify-content:space-between;align-items:center}
@@ -77,11 +85,15 @@
   #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   #soloL{flex:none;font-size:12px;color:var(--mute);cursor:pointer;white-space:nowrap}
   #yearBars{display:flex;align-items:flex-end;height:36px;margin:3px 0 4px;padding:0 7px;box-sizing:border-box;cursor:pointer}
-  #yearBars i{flex:1;min-width:0;margin:0 .5px;background:#5b6f94;border-radius:1px 1px 0 0;min-height:1px}
-  #yearBars i.fut{opacity:.35}
-  #yearBars i.cur{background:var(--acc);opacity:1}
-  #qcard{z-index:10;padding:8px 30px 8px 11px;min-width:170px;max-width:240px;display:none;border:1px solid #33405a}
-  #qcard.show{display:block}
+  #yearBars button{position:relative;flex:1;min-width:0;height:100%;border:0;border-radius:0;padding:0;background:none}
+  #yearBars button::before{content:"";position:absolute;inset:auto .5px 0;height:var(--bar-height);min-height:1px;background:#5b6f94;border-radius:1px 1px 0 0;pointer-events:none}
+  #yearBars button.fut::before{opacity:.35}
+  #yearBars button.cur::before{background:var(--acc)}
+  #yearBars button:focus-visible{z-index:1;outline-offset:0}
+  :is(button,select,input,summary,a,#rankList li):focus-visible{outline:2px solid #9cc3ff;outline-offset:2px}
+  #qcard{inset:auto;margin:0;color:var(--fg);padding:8px 36px 8px 11px;min-width:170px;max-width:min(240px,calc(100% - 64px));display:none;border:1px solid #33405a}
+  #qcard[open]{display:block}
+  #qcard::backdrop{background:transparent}
   #qcard .x{position:absolute;top:4px;right:4px;padding:0 6px;font-size:12px;line-height:20px}
   #qcard .qn{font-weight:700;color:#ff8a80}
   #qcard .qm{font-size:18px;font-weight:700;color:var(--acc)}
@@ -181,10 +193,10 @@
   #sources .about{border-left:2px solid rgba(255,255,255,.18);padding-left:8px;margin-bottom:8px}
   #sources .about p{color:#c6d0de}
   #status:empty{display:none}
-  .foot{font-size:10.5px;color:#6f7f95;padding-top:8px;border-top:1px solid rgba(255,255,255,.08);text-align:center}
+  .foot{font-size:10.5px;color:var(--mute);padding-top:8px;border-top:1px solid rgba(255,255,255,.08);text-align:center}
   @media (max-width:640px){
     #grip{display:block;width:100%;margin:8px 0 0}
-    #panel{left:8px;top:8px;width:auto;right:8px;max-height:52%}
+    #panel{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:auto;right:calc(8px + env(safe-area-inset-right));max-height:40%}
     /* v0.5.11 手機：下拉設定面板改用較亮的藍灰底＋邊框與陰影，跟地圖背景區隔 */
     #panel{background:#202b40;border:1px solid rgba(156,195,255,.32);box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.35)}
     #phead{background:#283650;border-bottom-color:rgba(156,195,255,.22)}
@@ -193,7 +205,7 @@
     #body{padding:0 10px 10px}
     #phead .sub{font-size:10.5px}
     #panel header{touch-action:none}
-    #rank{left:8px;right:8px;top:auto;bottom:122px;width:auto;max-height:30%;padding:6px 8px 8px}
+    #rank{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(var(--timebar-height,128px) + 16px + env(safe-area-inset-bottom));width:auto;max-height:30%;padding:6px 8px 8px}
     #rank h2{font-size:13px}
     #rank header button{padding:0 9px;line-height:24px;font-size:12px}
     #rank .note{display:none}
@@ -203,23 +215,37 @@
     #rank .d{font-size:11px;line-height:1.3;min-width:0}
     #rank .d .sp,#rank .d .xb,#rank .d span{display:none}
     #rank .d .pl{display:block;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #timebar{bottom:8px;width:calc(100% - 16px)}
-    #timebar{gap:8px;padding:8px 10px}
-    #speed{width:38px}
-    #loop{width:32px}
-    #bigYear{left:14px;top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
-    #compass{top:58px;right:6px;transform:scale(.85)}
-    #homeBtn{top:128px;right:12px;padding:7px;}
+    #timebar{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:auto;transform:none;display:grid;grid-template-columns:44px minmax(0,1fr) 44px 44px;gap:2px 8px;padding:6px 10px}
+    #timebar .mid{display:contents}
+    #timebar .trow{grid-area:1 / 1 / 2 / -1;align-items:center}
+    #timebar #yearBars{grid-area:2 / 1 / 3 / -1;height:25px;margin:0}
+    #play{grid-area:3 / 1;width:44px}
+    #year{grid-area:3 / 2;margin:0;min-width:0}
+    #speed{grid-area:3 / 3;width:44px}
+    #loop{grid-area:3 / 4;width:44px}
+    #panel :is(button,select,summary,input[type=range]), #timebar :is(button,input[type=range],label), #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-height:44px}
+    #yearBars button{min-height:0}
+    #panel :is(button,select), #timebar button, #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-width:44px;box-sizing:border-box}
+    #yearBars button{min-width:0}
+    #panel .tg{min-height:44px}
+    #panel .ei, #timebar .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
+    :is(#panel,#timebar,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
+    #qcard .ei{min-height:44px}
+    .cityTag{font-size:10px}
+    #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
+    #compass{top:calc(65px + env(safe-area-inset-top));right:calc(6px + env(safe-area-inset-right));transform:scale(.85)}
+    #homeBtn{top:calc(135px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right));padding:7px;justify-content:center}
     #homeBtn span{display:none}
-    #m7toast{top:112px;font-size:13px;white-space:normal;text-align:center;max-width:calc(100% - 136px)} /* v0.5.10：放到大年份下方、避開指北針，不再蓋住年份 */
+    #m7toast{top:max(112px,calc(var(--mobile-panel-bottom,68px) + 54px));font-size:13px;white-space:normal;word-break:keep-all;text-align:center;max-width:calc(100% - 32px)}
     #m7toastText{padding:6px 12px}
-    #timebar .mid>div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-    #countText{font-size:11px;margin-left:5px}
+    #timebar .trow>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    #countText{font-size:11px}
     #yearText{font-size:13px}
     #timebar .trow{gap:4px}
     #soloL{font-size:11.5px}
     #soloL .long,#countText .long{display:none}
-    #timebar .trow .ei{position:absolute;left:20px;top:6px;margin:0} /* 手機：放在播放鍵上方空白處，不擠掉年份與筆數 */
+    #timebar .trow .ei{position:static}
+    #soloL{display:flex;align-items:center}
   }
   /* ---- v0.5.10 電腦版：地圖上方工具列（視角／顯示全部資料／聲音與震動）；手機維持在設定面板 ---- */
   #mapbar{display:none}
@@ -228,7 +254,7 @@
     #mapbar{position:fixed;top:12px;left:300px;right:220px;z-index:6;display:flex;justify-content:center;pointer-events:none}
     body:has(#rank.open) #mapbar{right:532px}
     #mapbar .in{pointer-events:auto;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 8px;padding:6px 8px;background:rgba(10,14,22,.82);border:1px solid rgba(255,255,255,.1);border-radius:12px;box-shadow:0 2px 12px rgba(0,0,0,.4);backdrop-filter:blur(4px)}
-    #mapbar .views{display:flex;gap:4px}
+    #mapbar .views{display:flex;flex-wrap:wrap;justify-content:center;gap:4px}
     #mapbar .vb{flex-direction:row;gap:6px;padding:5px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
     #mapbar .vb svg{margin:0;width:16px;height:16px}
     #mapbar .vb small{display:none}
@@ -248,50 +274,101 @@
     /* 右側前 10 名打開時，指北針與回預設視角往左讓開（原本與面板重疊約 10px） */
     body:has(#rank.open) #compass{right:332px} body:has(#rank.open) #homeBtn{right:414px}
   }
-  /* 空間不夠時（較窄的電腦視窗或右側排行榜打開）：先收起小字說明，再把視角鈕縮成圖示（滑過仍有說明） */
-  @media (min-width:641px) and (max-width:1199px){ #mapbar .tg small,#mapbar .vb span{display:none} }
-  @media (min-width:641px) and (max-width:1599px){ body:has(#rank.open) #mapbar .tg small,body:has(#rank.open) #mapbar .vb span{display:none} }
-  /* 收窄時讓提示能換行，排行榜開啟時縮到兩個面板之間。 */
+  /* 空間有限時僅收起工具列的補充說明，視角按鈕保留文字。 */
+  @media (min-width:641px) and (max-width:1199px){ #mapbar .tg small{display:none} }
+  @media (min-width:641px) and (max-width:1599px){ body:has(#rank.open) #mapbar .tg small{display:none} }
+  /* 收窄時讓提示能在完整地名之間換行。 */
   @media (min-width:641px) and (max-width:940px){
     #m7toast{max-width:220px;white-space:normal;text-align:center}
-    body:has(#rank.open) #m7toast{max-width:max(110px,calc(100% - 630px))}
   }
-  #intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;background:#0b0f17;transition:opacity 1.2s ease;pointer-events:none}
-  #intro.hide{opacity:0}
-  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards}
-  #intro p{position:relative}
-  #intro p{margin:0;color:#e8eef7;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
-  #intro .d{opacity:0;animation:introDot 1.5s ease-in-out infinite}
-  #intro .d:nth-child(2){animation-delay:.25s}#intro .d:nth-child(3){animation-delay:.5s}
-  @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  @keyframes introDot{0%,100%{opacity:.15}50%{opacity:1}}
+  @media (min-width:641px) and (max-width:1000px){
+    #rank{top:auto;bottom:calc(var(--timebar-height,75px) + 32px);width:min(280px,40vw);max-height:32%}
+    body:has(#rank.open) #mapbar{right:220px}
+    body:has(#rank.open) #compass{right:14px}
+    body:has(#rank.open) #homeBtn{right:96px}
+  }
+  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;padding:16px}
+  #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #intro .intro-content{position:relative;display:grid;justify-items:center;gap:16px;text-align:center}
+  #introTxt{margin:0;color:#e8eef7;font-size:clamp(20px,4.2vw,36px);font-variant-numeric:tabular-nums}
+  #intro button,#mapGuide button{min-width:44px;min-height:44px}
+  #mapGuide[hidden],#rulerHud[hidden]{display:none}
+  #mapGuide{left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--timebar-height,75px) + 24px + env(safe-area-inset-bottom));max-width:calc(100% - 46px);padding:6px 10px 10px;border:1px solid #33405a}
+  #mapGuide header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
+  #mapGuide ul{margin:0;padding-left:19px;color:var(--mute)}
+  #rulerHud{position:fixed;right:var(--ruler-right,12px);top:var(--ruler-top,45%);z-index:4;box-sizing:border-box;color:#e8eef8;pointer-events:none;font-size:11px;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17}
+  #rulerHud ol{position:relative;height:var(--ruler-height,140px);min-width:46px;box-sizing:border-box;border-left:1px solid #cfd8e6;margin:0;padding:0;list-style:none}
+  #rulerHud li{position:absolute;top:var(--depth);padding-left:9px;line-height:1;white-space:nowrap;transform:translateY(-50%)}
+  #rulerHud li::before{content:"";position:absolute;left:0;top:50%;width:5px;border-top:1px solid #cfd8e6}
+  @media (min-width:641px){#mapGuide{left:auto;right:12px}}
+  @media (max-width:640px){
+    #mapGuide{bottom:calc(var(--timebar-height,125px) + 18px + env(safe-area-inset-bottom))}
+    body:has(#rank.open) #mapGuide{display:none}
+    #rulerHud{right:calc(10px + env(safe-area-inset-right))}
+  }
+  @media (prefers-reduced-motion:reduce){
+    #intro canvas{display:none}
+    #m7toast,#m7toastText{transition:none}
+  }
 </style>
-  <script type="module" crossorigin src="./assets/index-CTW1DyqV.js"></script>
+  <script type="module" crossorigin src="./assets/index-B3quio-W.js"></script>
 </head>
 <body>
 <div id="app"></div>
-<div id="intro"><canvas id="ecg"></canvas><p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span><span class="d">…</span><span class="d">…</span></p></div>
-<script>(function(){
-var cv=document.getElementById('ecg'),cx=cv.getContext('2d'),t0=performance.now(),run=true,raf=0,pl=document.getElementById('introPulse'),P=2400,LIFE=7200;
-function fit(){var r=Math.min(2,devicePixelRatio||1);cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}fit();addEventListener('resize',fit);
-function draw(now){raf=0;if(!run)return;var W=innerWidth,H=innerHeight,b=pl.getBoundingClientRect(),ox=b.left+b.width/2,oy=b.top+b.height/2,R=Math.hypot(Math.max(ox,W-ox),Math.max(oy,H-oy));
-cx.clearRect(0,0,W,H);var el=now-t0;
-for(var k=Math.floor((el-LIFE)/P)+1;k*P<=el;k++){if(k<0)continue;var age=(el-k*P)/LIFE;if(age<0||age>1)continue;
- var e=1-Math.pow(1-age,2.2),r=8+e*R*.9,a=Math.pow(1-age,1.6)*.32;
- for(var j=0;j<3;j++){var rr=r-j*14;if(rr<=2)continue;cx.beginPath();cx.ellipse(ox,oy,rr,rr*.62,0,0,7);cx.lineWidth=j?1:1.6;cx.strokeStyle='rgba(130,180,255,'+(a*(1-j*.35)).toFixed(3)+')';cx.stroke()}}
-var c=((el%P)+P)%P/P,g=cx.createRadialGradient(ox,oy,0,ox,oy,60);g.addColorStop(0,'rgba(120,170,255,'+(.10*(1-c)).toFixed(3)+')');g.addColorStop(1,'rgba(120,170,255,0)');cx.fillStyle=g;cx.fillRect(ox-60,oy-60,120,120);
-raf=requestAnimationFrame(draw)}
-raf=requestAnimationFrame(draw);
-// 開場結束：資料就緒（至少顯示 3.2 秒）、載入失敗（立刻）、或 15 秒保底；淡出後停動畫並整個移除，不擋任何點擊
-var done=false,fb=0;function kill(){run=false;if(raf){cancelAnimationFrame(raf);raf=0}removeEventListener('resize',fit);var e=document.getElementById('intro');if(e){e.style.display='none';e.remove()}window.__introState='removed'}
-window.__introDone=function(fail){if(done)return;done=true;clearTimeout(fb);window.__introState='hiding';var w=fail?0:Math.max(0,3200-(performance.now()-t0));setTimeout(function(){var e=document.getElementById('intro');if(!e){kill();return}e.style.pointerEvents='none';e.classList.add('hide');if(!fail){window.__introFaded=true;dispatchEvent(new Event('introfade'))}setTimeout(kill,fail?400:1300)},w)};
-window.__introState='showing';fb=setTimeout(function(){window.__introDone()},15000)})();</script>
-
+<div id="intro">
+  <canvas id="ecg" aria-hidden="true"></canvas>
+  <div class="intro-content">
+    <p id="introTxt" role="status">載入中… 0%</p>
+    <button id="enterMap" type="button">進入圖譜</button>
+  </div>
+</div>
+<script>
+{
+  const intro = document.getElementById('intro');
+  const canvas = document.getElementById('ecg');
+  const text = document.getElementById('introTxt');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const context = canvas.getContext('2d');
+  let frame = 0;
+  const start = performance.now();
+  function fit() {
+    canvas.width = innerWidth;
+    canvas.height = innerHeight;
+  }
+  function draw(now) {
+    const phase = ((now - start) % 2800) / 2800;
+    const radius = 8 + phase * Math.hypot(innerWidth, innerHeight) / 2;
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    context.beginPath();
+    context.ellipse(canvas.width / 2, canvas.height / 2, radius, radius * .62, 0, 0, Math.PI * 2);
+    context.strokeStyle = `rgba(130,180,255,${.3 * (1 - phase)})`;
+    context.stroke();
+    frame = requestAnimationFrame(draw);
+  }
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    if (!motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
+  }
+  syncMotion();
+  motion.addEventListener('change', syncMotion);
+  addEventListener('resize', fit);
+  window.__introProgress = value => { text.textContent = value; };
+  window.__introDone = () => {
+    if (!intro.isConnected) return;
+    cancelAnimationFrame(frame);
+    removeEventListener('resize', fit);
+    motion.removeEventListener('change', syncMotion);
+    if (intro.contains(document.activeElement)) document.getElementById('collapse').focus({ preventScroll: true });
+    intro.remove();
+  };
+  document.getElementById('enterMap').addEventListener('click', window.__introDone);
+}
+</script>
 
 <div id="panel" class="card">
   <header id="phead">
     <div class="tt"><h1>3D 台灣地震時空圖譜</h1><div class="sub">個人製作的教育視覺化・非官方</div></div>
-    <button id="collapse" aria-label="收合或展開設定">收合</button>
+    <button id="collapse" aria-controls="body" aria-label="收合或展開設定">收合</button>
   </header>
   <div id="body">
     <details class="acc" open>
@@ -310,7 +387,7 @@ window.__introState='showing';fb=setTimeout(function(){window.__introDone()},150
       <div class="note" id="magNote">目前顯示 75,147 筆</div>
       <div class="opt"><label class="tg"><input id="allData" type="checkbox" /><span>顯示全部資料<small>1935 起，含規模 3 以下</small></span></label></div>
       <div class="opt"><label class="tg" title="聲音與震動（規模 6 以上）"><input id="sound" type="checkbox" /><svg class="sndI off" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M22 9l-6 6M16 9l6 6"/></svg><svg class="sndI on" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><span>聲音與震動<small>播放時，規模 6 以上</small></span></label></div>
-      <button id="rankBtn" class="wide">規模最大前 10 名</button>
+      <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
     </details>
     <details class="acc" open>
       <summary>地圖圖層</summary>
@@ -324,7 +401,7 @@ window.__introState='showing';fb=setTimeout(function(){window.__introDone()},150
     <details class="acc" open>
       <summary>圖例</summary>
       <div class="lbl">點的顏色<button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
-      <select id="colorMode">
+      <select id="colorMode" aria-label="點的顏色">
         <option value="depth">依深度</option>
         <option value="depthCB">依深度（色弱友善）</option>
         <option value="year">依年份</option>
@@ -337,9 +414,9 @@ window.__introState='showing';fb=setTimeout(function(){window.__introDone()},150
       <summary>地形</summary>
       <div class="note" style="margin-top:0">為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大</div>
       <div class="lbl sl">地形透明度</div>
-      <input id="opacity" type="range" min="0" max="1" step="0.05" value="0.6" />
+      <input id="opacity" aria-label="地形透明度" type="range" min="0" max="1" step="0.05" value="0.6" />
       <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
-      <input id="lift" type="range" min="0" max="80" step="1" value="0" />
+      <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
       <div class="opt"><label class="tg"><input id="ocean" type="checkbox" checked /><span>海底地形</span></label></div>
       <div class="opt"><label class="tg"><input id="realH" type="checkbox" /><span>原始高度（地形不放大）</span></label><button type="button" class="ei" data-edu="8" aria-label="小知識：山怎麼這麼高？" title="山怎麼這麼高？"><b>i</b></button></div>
     </details>
@@ -375,7 +452,7 @@ window.__introState='showing';fb=setTimeout(function(){window.__introDone()},150
 </div>
 
 <div id="rank" class="card">
-  <header><h2>規模最大前 10 名</h2><button id="rankClose" aria-label="關閉">✕</button></header>
+  <header><h2>規模最大前 10 名</h2><button id="rankClose" aria-label="關閉排行榜">✕</button></header>
   <div class="note">依「規模」排序（資料沒有震度）。範圍：<span id="rankScope"></span>。點一下可飛過去看。</div>
   <ol id="rankList"></ol>
 </div>
@@ -383,14 +460,21 @@ window.__introState='showing';fb=setTimeout(function(){window.__introDone()},150
 <div id="mapbar" role="toolbar" aria-label="地圖工具列"><div class="in"></div></div>
 <div id="bigYear"></div>
 <div id="m7toast"><span id="m7toastText"></span></div>
-<div id="qcard" class="card" role="dialog" aria-label="地震資料"><button class="x" aria-label="關閉">✕</button><div id="qbody"></div></div>
+<dialog id="qcard" class="card" aria-modal="true" aria-label="地震資料"><button type="button" class="x" aria-label="關閉" autofocus>✕</button><div id="qbody"></div></dialog>
+<aside id="mapGuide" class="card" aria-label="3D 操作提示" hidden>
+  <header>3D 操作提示<button type="button" aria-label="關閉 3D 操作提示">✕</button></header>
+  <ul><li>拖曳旋轉</li><li>滾輪或雙指開合縮放</li><li>右鍵拖曳或雙指拖曳平移</li></ul>
+</aside>
+<div id="rulerHud" role="img" aria-label="深度尺，0 至 350 公里" hidden>
+  <ol aria-hidden="true"><li style="--depth:0%">0 km</li><li style="--depth:8.57%">30</li><li style="--depth:20%">70</li><li style="--depth:42.86%">150</li><li style="--depth:57.14%">200</li><li style="--depth:71.43%">250</li><li style="--depth:85.71%">300</li><li style="--depth:100%">350 km</li></ol>
+</div>
 <div id="fcard" class="card" role="status" aria-live="polite"></div>
 <div id="timebar" class="card">
   <button id="play" aria-label="播放">▶</button>
   <div class="mid">
     <div class="trow"><span><span id="yearText">載入中…</span><span id="countText"></span></span><button type="button" class="ei" data-edu="5" aria-label="小知識：主震和餘震是什麼？" title="主震和餘震是什麼？（為什麼有些年份特別多）"><b>i</b></button><label id="soloL" title="只顯示單一年份"><input id="solo" type="checkbox" /> <span class="long">只顯示</span>單一年份</label></div>
-    <div id="yearBars" aria-label="每年地震數"></div>
-    <input id="year" type="range" min="1990" max="2026" step="1" value="2026" />
+    <div id="yearBars" role="group" aria-label="每年地震數，使用方向鍵切換年份"></div>
+    <input id="year" aria-label="年份" type="range" min="1990" max="2026" step="1" value="2026" />
   </div>
   <button id="speed" aria-label="播放速度 1 倍" title="播放速度">1x</button>
   <button id="loop" aria-label="循環播放" aria-pressed="false" title="循環播放：播到最後一年自動從頭開始"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
