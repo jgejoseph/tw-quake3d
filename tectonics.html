@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<link rel="icon" href="data:,">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>臺灣板塊構造</title>
+<link rel="stylesheet" href="./reference-pages.css">
+<style>
+figure { margin: 0; }
+.figure-link { display: block; cursor: zoom-in; }
+.figure-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+video, figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: var(--bg);
+  border-radius: 8px;
+}
+figcaption { margin-top: 8px; font-size: 15px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <a class="home-link" href="./index.html">← 回到首頁</a>
+    <h1>臺灣板塊構造</h1>
+  </header>
+
+  <section class="card" aria-labelledby="video-title">
+    <h2 id="video-title">板塊運動影片</h2>
+    <video src="./assets/tectonics/tectonics_48s.mp4" controls playsinline muted preload="metadata" aria-labelledby="video-title">
+      你的瀏覽器無法播放這段影片。
+    </video>
+    <p class="note">點選下方圖片可在新分頁開啟原圖。</p>
+  </section>
+
+  <section class="card" aria-labelledby="manila-title">
+    <h2 id="manila-title">臺灣南方：馬尼拉隱沒帶</h2>
+    <figure>
+      <a class="figure-link" href="./assets/tectonics/01_manila_subduction.png" target="_blank" rel="noopener" aria-label="開啟馬尼拉隱沒帶原圖（新分頁）">
+        <img src="./assets/tectonics/01_manila_subduction.png" width="1672" height="941" loading="lazy" alt="東西向剖面中，南海海洋岩石圈在馬尼拉海溝向東下沉至呂宋島弧下方。">
+      </a>
+      <figcaption>臺灣南方的南海海洋岩石圈向東隱沒到呂宋島弧下方。這種隱沒作用會形成海溝、島弧，也會引發地震。</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" aria-labelledby="collision-title">
+    <h2 id="collision-title">臺灣本島：碰撞造山</h2>
+    <figure>
+      <a class="figure-link" href="./assets/tectonics/02_taiwan_collision.png" target="_blank" rel="noopener" aria-label="開啟臺灣碰撞造山原圖（新分頁）">
+        <img src="./assets/tectonics/02_taiwan_collision.png" width="1672" height="941" loading="lazy" alt="東西向剖面顯示兩側擠壓，中央的地殼增厚、山脈隆起，並標出逆衝斷層和淺層地震。">
+      </a>
+      <figcaption>菲律賓海板塊與歐亞大陸邊緣碰撞，地殼受擠壓而縮短、增厚，長期累積使山脈抬升。碰撞帶常見淺層擠壓型地震，包括逆衝斷層地震。</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" aria-labelledby="ryukyu-title">
+    <h2 id="ryukyu-title">臺灣東北外海：琉球隱沒帶</h2>
+    <figure>
+      <a class="figure-link" href="./assets/tectonics/03_ryukyu_subduction.png" target="_blank" rel="noopener" aria-label="開啟琉球隱沒帶原圖（新分頁）">
+        <img src="./assets/tectonics/03_ryukyu_subduction.png" width="1672" height="941" loading="lazy" alt="南北向剖面顯示菲律賓海板塊在琉球海溝向北下沉，震源沿下沉板塊排列。">
+      </a>
+      <figcaption>菲律賓海板塊向北隱沒到歐亞板塊下方。地震常沿下沉的板塊排成傾斜震源帶，從海溝附近往內側，震源逐漸變深。</figcaption>
+    </figure>
+  </section>
+
+  <section class="card" aria-labelledby="comparison-title">
+    <h2 id="comparison-title">碰撞與隱沒比較</h2>
+    <figure>
+      <a class="figure-link" href="./assets/tectonics/04_comparison.png" target="_blank" rel="noopener" aria-label="開啟碰撞與隱沒比較原圖（新分頁）">
+        <img src="./assets/tectonics/04_comparison.png" width="1672" height="941" loading="lazy" alt="左圖是山脈抬升的碰撞帶，右圖是地震由淺到深沿下沉板塊排列的琉球隱沒帶。">
+      </a>
+      <figcaption>碰撞帶的地殼受擠壓而增厚，山脈抬升，也常有淺層地震。琉球隱沒帶則有海溝與傾斜震源帶，震源沿下沉板塊由淺到深排列。花蓮位於兩種構造的過渡帶，地震成因可能更複雜。</figcaption>
+    </figure>
+  </section>
+
+  <footer class="card">
+    <p class="note">示意圖，非實際比例，不能當作實測剖面</p>
+  </footer>
+</main>
+</body>
+</html>
