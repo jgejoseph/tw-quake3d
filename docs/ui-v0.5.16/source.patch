@@ -1,0 +1,492 @@
+--- a/index.html
++++ b/index.html
+@@ -15,6 +15,7 @@
+ <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+ <title>3D 台灣地震時空圖譜</title>
+ <style>
++  @font-face{font-family:"Iansui Intro";src:url("/assets/fonts/iansui-intro.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
+   :root{--bg:rgba(10,14,22,.88);--fg:#dde3ee;--mute:#8fa0b5;--acc:#ffb347}
+   html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+   #app{position:fixed;inset:0}
+@@ -50,12 +51,13 @@
+   .m7label b{font-size:14px}
+   #m7toast{position:fixed;left:50%;top:14px;transform:translate(calc(-50% + var(--m7-toast-x,0px)),var(--m7-toast-y,0px));z-index:7;pointer-events:none;color:#fff;font-size:14px;font-weight:600;border-radius:8px;box-shadow:0 0 16px rgba(255,59,48,.7);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;white-space:nowrap;word-break:keep-all;max-width:calc(100% - 24px);overflow:hidden}
+   #m7toastText{display:block;background:rgba(180,20,20,.92);padding:7px 14px;overflow:hidden;text-overflow:ellipsis;transform:translateY(-150%);transition:transform .2s}
+-  .peakTag{position:fixed;left:0;top:0;z-index:4;pointer-events:none;color:#fff;font-size:12px;line-height:1.3;text-align:center;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:10px}
+-  .peakTag span{color:#cfd8e6;font-size:11px}
+-  .peakTag::after,.peakLine{background:#fff;box-shadow:0 0 0 1px #0b0f17}
+-  .peakTag::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:10px;transform:translateX(-50%)}
+-  .peakLine{position:fixed;left:0;top:0;z-index:4;pointer-events:none;width:2px;margin-left:-1px;transform-origin:0 0}
+-  .peakLine::after{content:"";position:absolute;left:-2px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px #0b0f17}
++  .peakTag{position:fixed;left:0;top:0;width:10px;height:10px;z-index:2;pointer-events:none;color:#fff;font-size:12px;line-height:1.2;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17}
++  .peakMarker{position:absolute;inset:0;background:#0b0f17;clip-path:polygon(50% 0,100% 100%,0 100%)}
++  .peakMarker::after{content:"";position:absolute;inset:2px 1.5px 1px;background:#fff;clip-path:polygon(50% 0,100% 100%,0 100%)}
++  .peakCopy{position:absolute;top:50%;left:calc(100% + 4px);transform:translateY(-50%);white-space:nowrap}
++  .peakCopy small{display:block;font-size:9px;color:var(--mute)}
++  .peakTag.copy-left .peakCopy{left:auto;right:calc(100% + 4px)}
++  .peakTag.marker-only .peakCopy{visibility:hidden}
+   #m7toast.show{opacity:1;visibility:visible}
+   #m7toast.show #m7toastText{transform:translateY(0)}
+   #m7toast[data-blocked]{visibility:hidden;transition:none}
+@@ -82,7 +84,7 @@
+   #status{color:var(--mute);font-size:12px;margin-top:6px}
+   .cityTag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:#e8eef8;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:9px;background:radial-gradient(circle,#fff 0 2.5px,#0b0f17 3px 4px,transparent 4.5px) no-repeat bottom center/9px 9px}
+   .cityTag.displaced{background:none}
+-  .cityLeader{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:1px;background:rgba(232,238,248,.85);box-shadow:0 0 2px #0b0f17;transform-origin:0 0}
++  .cityLeader{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:1px;background:rgba(232,238,248,.55);box-shadow:0 0 2px #0b0f17;transform-origin:0 0}
+   .cityLeader::after{content:"";position:absolute;left:-2px;bottom:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0b0f17}
+   #timebar .trow{display:flex;align-items:center;gap:6px}
+   #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@@ -110,15 +112,10 @@
+   .ei:hover{background:rgba(255,179,71,.28);border-color:var(--acc)}
+   :is(#eduList,#eduLinks) .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
+   :is(#eduList,#eduLinks) .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
+-  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s,box-shadow .18s,color .18s,transform .18s}
+-  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{outline:none;border-color:#6fd3ff;background:linear-gradient(90deg,rgba(64,170,255,.2),rgba(28,36,51,.92) 70%);color:#fff;box-shadow:0 0 0 1px rgba(111,211,255,.35),0 0 12px rgba(64,170,255,.45),inset 0 0 10px rgba(64,170,255,.15);transform:translateX(2px)}
+-  #eduLinks .et{box-sizing:border-box;min-height:44px;text-decoration:none}
+-  #eduLinks .link-icon{flex:none;font-size:15px}
+-  #eduLinks .link-copy{flex:1;min-width:0}
+-  #eduLinks .link-copy small{display:block;color:var(--mute);font-size:11px}
+-  #eduLinks .link-arrow{flex:none;color:var(--mute);font-size:17px;line-height:1}
+-  #eduList .et:hover b,#eduList .et:focus-visible b{border-color:#6fd3ff;color:#bfeaff;box-shadow:0 0 6px rgba(111,211,255,.7)}
+-  #eduList .et b{transition:border-color .18s,color .18s,box-shadow .18s;display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
++  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s}
++  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{border-color:var(--acc);background:rgba(255,179,71,.08)}
++  :is(#eduList,#eduLinks) .et:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
++  #eduList .et b{display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
+   #eduList .eh:first-child{display:flex;align-items:center;justify-content:space-between}
+   #eduList .snd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;font-size:11px;line-height:16px;color:var(--mute);background:transparent;border-color:#2e3a50}
+   #eduList .snd .m{display:none}
+@@ -136,7 +133,6 @@
+   #eduPop .ef{border-top:1px solid #2a3446;margin-top:8px;padding-top:8px;font-size:12px;color:var(--mute)}
+   #eduPop .ef a{display:inline-block;color:#1a1206;background:var(--acc);font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 12px;border-radius:7px;margin:0 0 5px}
+   #eduPop .ef span{display:block}
+-  .peakTag .ei{pointer-events:auto;margin-left:4px;width:16px;height:16px;font-size:10px;background:rgba(14,19,29,.75)}
+   #platesLegend .ei{margin-left:5px}
+   #platesLegend .ei.wide{margin:0 0 0 5px;vertical-align:1px}
+   .hint{color:var(--mute);font-size:11px;margin-left:2px}
+@@ -237,8 +233,8 @@
+     #panel :is(button,select), #timebar button, #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-width:44px;box-sizing:border-box}
+     #yearBars button{min-width:0}
+     #panel .tg{min-height:44px}
+-    #panel .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
+-    :is(#panel,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
++    #panel .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
++    #panel .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
+     #qcard .ei{min-height:44px}
+     .cityTag{font-size:10px}
+     #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
+@@ -285,13 +281,15 @@
+   #intro.hide{opacity:0}
+   #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
+   #intro .intro-content{position:relative;text-align:center}
+-  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
+-  #introTitle{font-size:clamp(26px,5.2vw,48px);letter-spacing:.08em}
+-  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300}
+-  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px}
+-  #intro .intro-actions{display:flex;justify-content:center;gap:8px}
+-  #intro button,#mapGuide button{min-width:44px;min-height:44px}
+-  #intro button:disabled{opacity:.5;cursor:default}
++  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
++  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em}
++  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,38px);letter-spacing:.05em}
++  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px;min-height:1.5em}
++  #enterMap{min-width:108px;min-height:44px}
++  #mapGuide button{min-width:44px;min-height:44px}
++  #enterMap:disabled{opacity:.6;cursor:default}
++  #enterMap:enabled{border-color:var(--acc);background:#211b16;color:#fff1db}
++  button#enterMap:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
+   @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+   #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
+   #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
+@@ -329,10 +327,7 @@
+     <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
+     <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+     <p id="introStatus" role="status">載入中… 0%</p>
+-    <div class="intro-actions">
+-      <button id="enterMap" type="button" disabled>開始</button>
+-      <button id="skipIntro" type="button">略過</button>
+-    </div>
++    <button id="enterMap" type="button" disabled>載入中…</button>
+   </div>
+ </div>
+ <script>
+@@ -343,11 +338,10 @@
+   const pulse = document.getElementById('introPulse');
+   const status = document.getElementById('introStatus');
+   const start = document.getElementById('enterMap');
+-  const skip = document.getElementById('skipIntro');
+   const motion = matchMedia('(prefers-reduced-motion: reduce)');
+   const openedAt = performance.now();
+   const interval = 2400, lifetime = 7200, minimum = 3200;
+-  let frame = 0, dataReady = false, failed = false, requested = false, closing = false;
++  let frame = 0, dataReady = false, closing = false;
+
+   function fit() {
+     if (!context || motion.matches) return;
+@@ -395,42 +389,38 @@
+   }
+   function update() {
+     const animationDone = motion.matches || performance.now() - openedAt >= minimum;
+-    start.disabled = closing || !dataReady || failed || !animationDone;
+-    if (closing || !animationDone || !requested || (!dataReady && !failed)) return;
+-    closing = true;
+-    if (motion.matches) { finish(); return; }
+-    intro.classList.add('hide');
+-    intro.addEventListener('transitionend', finish, { once: true });
+-    setTimeout(finish, 1300);
++    if (closing || !dataReady || !animationDone || !start.disabled) return;
++    status.textContent = '';
++    start.textContent = '開始';
++    start.disabled = false;
++    start.focus({ preventScroll: true });
+   }
+   function syncMotion() {
+     cancelAnimationFrame(frame);
+-    if (!motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
+-    update();
+-  }
+-  function enter() {
+-    requested = true;
++    if (!closing && !motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
+     update();
+   }
+-
+-  start.addEventListener('click', enter);
+-  skip.addEventListener('click', enter);
+-  // Keep keyboard navigation inside the welcome screen until the map is revealed.
++  start.addEventListener('click', () => {
++    if (closing || start.disabled) return;
++    closing = true;
++    if (motion.matches) { finish(); return; }
++    intro.classList.add('hide');
++    intro.addEventListener('transitionend', finish, { once: true });
++    setTimeout(finish, 1300);
++  });
+   intro.addEventListener('keydown', event => {
+-    if (event.key !== 'Tab') return;
+-    if (start.disabled || (event.shiftKey ? event.target === start : event.target === skip)) {
+-      event.preventDefault();
+-      (start.disabled || event.shiftKey ? skip : start).focus();
+-    }
++    if (event.key === 'Tab') { event.preventDefault(); start.focus(); }
+   });
+   window.__introProgress = value => { status.textContent = value; };
+   window.__introDone = error => {
+-    failed = Boolean(error);
+-    dataReady = !failed;
+-    status.textContent = failed ? '載入失敗，請重新整理' : '載入完成';
++    if (error) {
++      status.textContent = '載入失敗，請重新整理';
++      start.textContent = '開始';
++      return;
++    }
++    dataReady = true;
+     update();
+   };
+-  skip.focus({ preventScroll: true, focusVisible: false });
+   motion.addEventListener('change', syncMotion);
+   addEventListener('resize', fit);
+   syncMotion();
+--- a/src/main.js
++++ b/src/main.js
+@@ -374,41 +374,38 @@
+ // 螢幕邊緣或排行榜遮擋時，以螢幕上的刻度尺補足可讀性。
+ const rulerHud = $('rulerHud');
+ const rulerTop = new THREE.Vector3(), rulerBottom = new THREE.Vector3();
+-// 玉山標示（真實高度 3,952 m；地形網格約 1.85 公里一格，山頂會被平均掉）
+-const YUSHAN = { lon: 120.957, lat: 23.470, h: 3952 };
+-const yushanEl = document.createElement('div'); yushanEl.className = 'peakTag'; document.body.appendChild(yushanEl);
+-const _yv = new THREE.Vector3();
+-const yushanLine = document.createElement('div'); yushanLine.className = 'peakLine'; document.body.appendChild(yushanLine);
+-const _yv2 = new THREE.Vector3(), YUSHAN_MIN = 26; // 指引線最短長度（px）
++// 玉山三角記號直接貼在地形上的山頂座標。文字只使用記號兩側的空間。
++const YUSHAN = { lon: 120.957, lat: 23.470 };
++const yushanEl = document.createElement('div');
++yushanEl.className = 'peakTag';
++yushanEl.setAttribute('role', 'img');
++yushanEl.setAttribute('aria-label', '玉山 3,952 m');
++yushanEl.innerHTML = '<span class="peakMarker" aria-hidden="true"></span><span class="peakCopy" aria-hidden="true"><b>玉山</b> 3,952 m<small></small></span>';
++document.body.appendChild(yushanEl);
++const yushanCopy = yushanEl.querySelector('.peakCopy');
++const yushanDetail = yushanCopy.querySelector('small');
++const yushanPoint = new THREE.Vector3();
++
+ function updateYushan(occupied) {
+   const k = terrainCtl.real ? 1 : LAND_EXAG;
+-  const yh = `<b>玉山</b> 3,952 m${eduBtn('yushan')}<br><span>${terrainCtl.real ? '原始高度' : `高度 ×${LAND_EXAG}`}</span>`;
+-  if (yushanEl._h !== yh) { yushanEl.innerHTML = yh; yushanEl._h = yh; }
+-  _yv.set(toX(YUSHAN.lon), YUSHAN.h / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(YUSHAN.lat)).project(camera);
+-  const visible = _yv.z < 1 && Math.abs(_yv.x) < 1.05 && Math.abs(_yv.y) < 1.05;
++  const height = Math.max(0, terrainCtl.heightAt(YUSHAN.lon, YUSHAN.lat));
++  yushanPoint.set(toX(YUSHAN.lon), height / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(YUSHAN.lat)).project(camera);
++  const visible = Math.abs(yushanPoint.z) < 1 && Math.abs(yushanPoint.x) < 1 && Math.abs(yushanPoint.y) < 1;
+   yushanEl.style.display = visible ? 'block' : 'none';
+-  if (!visible) { yushanLine.style.display = 'none'; return; }
++  if (!visible) return;
+
+-  let x = (_yv.x + 1) / 2 * innerWidth, y = (1 - _yv.y) / 2 * innerHeight;
+-  _yv2.set(toX(YUSHAN.lon), Math.max(0, terrainCtl.heightAt(YUSHAN.lon, YUSHAN.lat)) / 1000 * DEPTH_SCALE * k + lid.position.y, toZ(YUSHAN.lat)).project(camera);
+-  const groundX = (_yv2.x + 1) / 2 * innerWidth, groundY = (1 - _yv2.y) / 2 * innerHeight;
+-  if (_yv2.z < 1 && Math.hypot(groundX - x, groundY - y) < YUSHAN_MIN) {
+-    x = groundX;
+-    y = groundY - YUSHAN_MIN;
+-  }
+-  const slot = nearestLabelSlot(x, y, yushanEl.offsetWidth, yushanEl.offsetHeight, occupied);
+-  if (!slot) {
+-    yushanEl.style.display = 'none';
+-    yushanLine.style.display = 'none';
+-    return;
+-  }
+-  occupied.push(slot);
+-  const anchor = (slot.left + slot.right) / 2;
+-  yushanEl.style.transform = `translate(-50%, -100%) translate(${anchor}px, ${slot.bottom}px)`;
+-  yushanLine.style.display = _yv2.z < 1 ? 'block' : 'none';
+-  if (_yv2.z < 1) {
+-    drawLeader(yushanLine, anchor, slot.bottom, groundX, groundY);
+-  }
++  const x = (1 + yushanPoint.x) / 2 * innerWidth, y = (1 - yushanPoint.y) / 2 * innerHeight;
++  const detail = terrainCtl.real ? '原始高度' : `高度 ×${LAND_EXAG}`;
++  if (yushanDetail.textContent !== detail) yushanDetail.textContent = detail;
++  const w = yushanCopy.offsetWidth, h = yushanCopy.offsetHeight;
++  const left = labelRectangle(x - 9 - w, y - h / 2, w, h);
++  const right = labelRectangle(x + 9, y - h / 2, w, h);
++  const slot = labelFits(right, occupied) ? right : labelFits(left, occupied) ? left : null;
++  yushanEl.classList.toggle('copy-left', slot === left);
++  yushanEl.classList.toggle('marker-only', !slot);
++  yushanEl.style.transform = `translate(${x - 5}px, ${y - 5}px)`;
++  occupied.push(labelRectangle(x - 5, y - 5, 10, 10));
++  if (slot) occupied.push(slot);
+ }
+ // 指北針：投影「目標點→北方」到螢幕算角度；點一下轉回正北朝上（保留俯仰角與距離）
+ const compassEl = document.createElement('button'); compassEl.id = 'compass'; compassEl.title = '點一下轉回北方朝上'; compassEl.ariaLabel = '轉回北方朝上';
+@@ -643,7 +640,7 @@
+ const m7ToastObstacles = [
+   $('bigYear'), $('panel'), $('rank'), $('compass'), $('homeBtn'), $('timebar'),
+   $('qcard'), $('fcard'), document.querySelector('#mapbar .in'),
+-  yushanEl, yushanLine, rulerHud, guide, ...CITIES.flatMap(c => c.leader ? [c.el, c.leader] : [c.el]),
++  yushanEl, yushanCopy, rulerHud, guide, ...CITIES.flatMap(c => c.leader ? [c.el, c.leader] : [c.el]),
+ ];
+ const alertRingTex = (() => {
+   const c = document.createElement('canvas'); c.width = c.height = 128;
+@@ -729,6 +726,7 @@
+   const preferredY = m7Toast.offsetTop;
+   const gap = 8;
+   const blockers = [...m7ToastObstacles, ...alerts.map(a => a.label)]
++    .filter(el => el !== yushanCopy || !yushanEl.classList.contains('marker-only'))
+     .map(el => el.getBoundingClientRect())
+     .filter(box => box.width && box.height);
+   blockers.push(...m7MapBounds());
+--- a/src/edu.js
++++ b/src/edu.js
+@@ -44,7 +44,7 @@
+          ls: [{ u: 'https://fault.gsmma.gov.tw/About/', n: '活動斷層的定義（經濟部地質調查及礦業管理中心）' }, { u: 'https://fault.gsmma.gov.tw/About/Fault_map', n: '活動斷層分布圖（經濟部地質調查及礦業管理中心）' }],
+          d: '資料：經濟部地質調查及礦業管理中心 2021 1/25,000_臺灣活動斷層分布圖(含名稱)_2021（WMS），本站依其影像描繪簡化示意。' },
+ });
+-export const EDU_ORDER = [7, 3, 'fault', 1, 2, 4, 5, 6, 8]; // 「地震來了怎麼辦」放最上面
++export const EDU_ORDER = [7, 3, 'fault', 1, 2, 4, 5, 6, 8, 'yushan']; // 「地震來了怎麼辦」放最上面
+ export const EDU_LINKS = [
+   { g: '給小朋友', items: [
+     { u: 'https://edu.cwa.gov.tw/PopularScience/kids/ec_cate.html', n: '氣象署數位科普網：兒童地震', d: '用故事講地震，十幾篇都是寫給小朋友看的。' },
+--- a/scripts/serve-subpath.mjs
++++ b/scripts/serve-subpath.mjs
+@@ -2,7 +2,7 @@
+ // 用法：node scripts/serve-subpath.mjs [dir=dist] [port=4173]  ->  http://127.0.0.1:4173/tw-quake3d/
+ import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path';
+ const dir = path.resolve(process.argv[2] || 'dist'); const port = +(process.argv[3] || process.env.PORT || 4173); const PREFIX = '/tw-quake3d/';
+-const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.geojson':'application/json', '.csv':'text/csv; charset=utf-8', '.bin':'application/octet-stream', '.css':'text/css', '.png':'image/png', '.svg':'image/svg+xml' };
++const types = { '.html':'text/html; charset=utf-8', '.js':'text/javascript', '.json':'application/json', '.geojson':'application/json', '.csv':'text/csv; charset=utf-8', '.bin':'application/octet-stream', '.css':'text/css', '.png':'image/png', '.svg':'image/svg+xml', '.woff2':'font/woff2' };
+ http.createServer((req, res) => {
+   const u = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+   if (u === '/tw-quake3d') { res.writeHead(301, { Location: PREFIX }); return res.end(); }
+--- a/scripts/run-tests.mjs
++++ b/scripts/run-tests.mjs
+@@ -22,6 +22,7 @@
+   results.push(await run('scripts/test_quake_card_touch.mjs'));
+   results.push(await run('scripts/test_welcome_timebar_hint.mjs'));
+   results.push(await run('scripts/test_city_labels.mjs'));
++  results.push(await run('scripts/test_ui_polish.mjs'));
+ }
+ results.push(await run('reg56.mjs'));
+ results.push(await run('v0510_check.mjs'));
+--- a/scripts/test_welcome_timebar_hint.mjs
++++ b/scripts/test_welcome_timebar_hint.mjs
+@@ -23,7 +23,9 @@
+       assert.equal(await welcome.locator('#introTxt').innerText(), '感受台灣大地的脈動');
+       await page.waitForFunction(() => !document.getElementById('enterMap').disabled, null, { timeout: 60000 });
+       assert.equal(await checkPaused(page), true);
+-      assert.equal(await welcome.locator('[role=status]').innerText(), '載入完成');
++      assert.equal(await welcome.locator('[role=status]').innerText(), '');
++      assert.deepEqual(await welcome.getByRole('button').allTextContents(), ['開始']);
++      assert.equal(await page.evaluate(() => document.activeElement.id), 'enterMap');
+       assert.equal(await welcome.isVisible(), true);
+       await capture(page, 'intro-' + device);
+       await enterAtlas(page);
+@@ -99,13 +101,16 @@
+     const before = await welcome.locator('#introTitle').evaluate(el => getComputedStyle(el).animationName);
+     assert.equal(before, 'none');
+     assert.equal(await welcome.locator('canvas').isHidden(), true);
+-    await welcome.getByRole('button', { name: '略過' }).click();
++    assert.deepEqual(await welcome.getByRole('button').allTextContents(), ['載入中…']);
++    await page.keyboard.press('Space');
+     assert.equal(await welcome.isVisible(), true);
+     assert.equal(await welcome.locator('#enterMap').isDisabled(), true);
+     release();
++    await page.waitForFunction(() => document.activeElement.id === 'enterMap');
++    await page.keyboard.press('Space');
+     await welcome.waitFor({ state: 'detached', timeout: 60000 });
+     assert.equal(await checkPaused(page), true);
+-    console.log('PASS | reduced-motion welcome is static and skip waits for the data');
++    console.log('PASS | reduced-motion welcome is static and Space starts only after the data');
+   } finally {
+     release();
+     await context.close();
+--- a/scripts/test_stability.mjs
++++ b/scripts/test_stability.mjs
+@@ -81,8 +81,8 @@
+     assert.equal(errors.length, 1, 'startup aborts without downstream missing-renderer errors');
+     assert.match(errors[0], /WebGL context/);
+     assert.match(await page.locator('#introStatus').innerText(), /載入失敗/);
+-    await page.locator('#skipIntro').click();
+-    await page.locator('#intro').waitFor({ state: 'detached', timeout: 10000 });
++    assert.equal(await page.locator('#intro button').count(), 1);
++    assert.equal(await page.locator('#enterMap').isDisabled(), true);
+     await page.screenshot({ path: path.join(output, 'phase2a-webgl-error.png') });
+     return { ...state, errors };
+   });
+--- a/scripts/test_m7_overlap.mjs
++++ b/scripts/test_m7_overlap.mjs
+@@ -62,7 +62,7 @@
+         if (toast.hasAttribute('data-blocked')) report.failures.push('no visible toast position');
+         if (shown || visible(toast)) {
+           report.largestDrop = Math.max(report.largestDrop, slot.top - toast.offsetTop);
+-          const labels = [...document.querySelectorAll('.m7label, .peakTag, .peakLine, .cityTag, #rulerHud, #bigYear, #panel')].filter(visible);
++          const labels = [...document.querySelectorAll('.m7label, .peakTag, .peakCopy, .cityTag, .cityLeader, #rulerHud, #bigYear, #panel')].filter(visible);
+           const canvas = window.__m7MapBounds();
+           report.epicenter ||= canvas.some(box => box.kind === 'epicenter');
+           report.plate ||= canvas.some(box => box.kind === 'plate');
+--- /dev/null
++++ b/scripts/test_ui_polish.mjs
+@@ -0,0 +1,122 @@
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { chromium } from 'playwright-core';
++
++const base = process.argv[2], evidence = process.env.EVIDENCE_DIR;
++const browser = await chromium.launch({
++  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
++});
++const capture = (page, name) => evidence && page.screenshot({ path: path.join(evidence, name + '.png'), scale: 'css' });
++const amber = 'rgb(255, 179, 71)';
++
++async function forcePseudo(client, selector, pseudoClasses) {
++  const { root } = await client.send('DOM.getDocument');
++  const { nodeId } = await client.send('DOM.querySelector', { nodeId: root.nodeId, selector });
++  assert.ok(nodeId, selector);
++  await client.send('CSS.forcePseudoState', { nodeId, forcedPseudoClasses: pseudoClasses });
++}
++
++try {
++  for (const [width, height, device] of [[390, 844, 'iphone'], [1280, 800, 'desktop']]) {
++    const mobile = device === 'iphone';
++    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
++    try {
++      await context.addInitScript(() => {
++        localStorage.setItem('tq3d.mapGuideSeen', '1');
++        localStorage.setItem('tq3d.quakeHintSeen', '1');
++      });
++      const page = await context.newPage();
++      let unblock;
++      const gate = new Promise(resolve => { unblock = resolve; });
++      await page.route('**/earthquakes.bin', async route => { await gate; await route.continue(); });
++      const errors = [];
++      page.on('pageerror', error => errors.push(error.message));
++      const fontResponse = page.waitForResponse(response => response.url() === new URL('./assets/fonts/iansui-intro.woff2', base).href);
++      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
++      const welcome = page.locator('#intro');
++      const start = welcome.getByRole('button');
++      assert.equal(await start.count(), 1);
++      assert.equal(await start.innerText(), '載入中…');
++      assert.equal(await start.isDisabled(), true);
++      const font = await fontResponse;
++      assert.ok(font.ok());
++      const fontBytes = (await font.body()).length;
++      assert.ok(fontBytes < 50000);
++      await page.evaluate(() => document.fonts.ready);
++      await page.waitForFunction(() => Number(getComputedStyle(document.getElementById('introTitle')).opacity) === 1);
++      assert.equal(await page.evaluate(() => [...document.fonts].some(face => face.family === 'Iansui Intro' && face.status === 'loaded')), true);
++      assert.equal(await page.locator('#introTitle, #introTxt').evaluateAll(titles =>
++        titles.every(title => getComputedStyle(title).fontFamily.startsWith('"Iansui Intro"') && getComputedStyle(title).textShadow === 'none')), true);
++      assert.ok(!(await page.locator('#phead h1').evaluate(heading => getComputedStyle(heading).fontFamily)).includes('Iansui Intro'));
++      await capture(page, device + '-loading');
++      unblock();
++
++      await page.waitForFunction(() => document.activeElement?.id === 'enterMap' && !document.activeElement.disabled, null, { timeout: 60000 });
++      assert.equal(await start.innerText(), '開始');
++      assert.equal(await welcome.locator('[role=status]').innerText(), '');
++      const button = await start.evaluate(el => {
++        const r = el.getBoundingClientRect(), style = getComputedStyle(el);
++        return { width: r.width, height: r.height, border: style.borderTopColor, outline: style.outlineColor, shadow: style.boxShadow, image: style.backgroundImage };
++      });
++      assert.ok(button.width >= 44 && button.height >= 44);
++      assert.deepEqual([button.border, button.outline, button.shadow, button.image], [amber, amber, 'none', 'none']);
++      await capture(page, device + '-ready');
++      await page.keyboard.press(mobile ? 'Space' : 'Enter');
++      await welcome.waitFor({ state: 'detached' });
++      assert.equal(await page.evaluate(() => window.__state().playing), false);
++      console.log('PASS |', device, 'self-hosted title font', fontBytes, 'bytes, loading and ready button, and keyboard entry');
++
++      const peak = page.locator('.peakTag');
++      await peak.waitFor();
++      assert.equal(await page.locator('.peakLine').count(), 0);
++      assert.equal(await peak.locator('.peakMarker').evaluate(el => getComputedStyle(el).clipPath.startsWith('polygon(')), true);
++      await peak.locator('.peakCopy').waitFor();
++      const labels = await page.evaluate(() => Object.fromEntries(window.__cities().map(label => [label.name, label.shown])));
++      for (const required of ['台北市', '台中市', '花蓮縣', '玉山']) assert.equal(labels[required], true);
++      assert.match(await peak.locator('.peakCopy').innerText(), /玉山 3,952 m/u);
++      assert.match(await peak.locator('.peakCopy small').innerText(), /高度 ×15/u);
++      await capture(page, device + '-birdseye');
++      const marker = await peak.boundingBox();
++      await page.evaluate(({ x, y, w, h }) => {
++        for (const [id, left] of [['homeBtn', x + w + 3], ['compass', x - 96]]) {
++          const el = document.getElementById(id);
++          el.style.cssText = 'left:' + left + 'px;top:' + (y - 25) + 'px;right:auto;width:93px;height:' + (h + 50) + 'px;transform:none';
++        }
++      }, { x: marker.x, y: marker.y, w: marker.width, h: marker.height });
++      await peak.locator('.peakCopy').waitFor({ state: 'hidden' });
++      assert.equal(await peak.locator('.peakMarker').isVisible(), true);
++      const fixedMarker = await peak.boundingBox();
++      assert.ok(Math.abs(fixedMarker.x - marker.x) < .5 && Math.abs(fixedMarker.y - marker.y) < .5);
++      await page.evaluate(() => {
++        for (const id of ['homeBtn','compass']) document.getElementById(id).removeAttribute('style');
++      });
++      console.log('PASS |', device, 'priority city labels and Yushan; marker stays fixed without copy in tight space');
++
++      if (mobile) await page.locator('#collapse').tap();
++      await page.locator('#edu > summary').click();
++      const featured = '#eduLinks a.et:first-of-type', knowledge = '#eduList button.et:first-of-type';
++      const card = page.locator(featured);
++      await card.evaluate(el => el.scrollIntoView({ block: 'center' }));
++      const client = await context.newCDPSession(page);
++      await client.send('DOM.enable');
++      await client.send('CSS.enable');
++      if (mobile) await forcePseudo(client, featured, ['hover']);
++      else await card.hover();
++      await page.waitForFunction(selector => getComputedStyle(document.querySelector(selector)).borderTopColor === 'rgb(255, 179, 71)', featured);
++      const readStyle = el => {
++        const s = getComputedStyle(el);
++        return [s.borderTopColor, s.backgroundImage, s.boxShadow, s.transform];
++      };
++      assert.deepEqual(await card.evaluate(readStyle), [amber, 'none', 'none', 'none']);
++      await capture(page, device + '-knowledge-hover');
++      await forcePseudo(client, knowledge, ['focus-visible']);
++      await page.waitForFunction(selector => getComputedStyle(document.querySelector(selector)).borderTopColor === 'rgb(255, 179, 71)', knowledge);
++      assert.deepEqual(await page.locator(knowledge).evaluate(readStyle), [amber, 'none', 'none', 'none']);
++      assert.deepEqual(errors, []);
++      console.log('PASS |', device, 'warm hover and keyboard focus styles on both knowledge card groups');
++    } finally {
++      await context.close();
++    }
++  }
++} finally { await browser.close(); }

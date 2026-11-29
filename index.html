@@ -15,6 +15,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <title>3D 台灣地震時空圖譜</title>
 <style>
+  @font-face{font-family:"Iansui Intro";src:url("assets/fonts/iansui-intro.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
   :root{--bg:rgba(10,14,22,.88);--fg:#dde3ee;--mute:#8fa0b5;--acc:#ffb347}
   html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
   #app{position:fixed;inset:0}
@@ -50,12 +51,13 @@
   .m7label b{font-size:14px}
   #m7toast{position:fixed;left:50%;top:14px;transform:translate(calc(-50% + var(--m7-toast-x,0px)),var(--m7-toast-y,0px));z-index:7;pointer-events:none;color:#fff;font-size:14px;font-weight:600;border-radius:8px;box-shadow:0 0 16px rgba(255,59,48,.7);opacity:0;visibility:hidden;transition:opacity .2s,visibility .2s;white-space:nowrap;word-break:keep-all;max-width:calc(100% - 24px);overflow:hidden}
   #m7toastText{display:block;background:rgba(180,20,20,.92);padding:7px 14px;overflow:hidden;text-overflow:ellipsis;transform:translateY(-150%);transition:transform .2s}
-  .peakTag{position:fixed;left:0;top:0;z-index:4;pointer-events:none;color:#fff;font-size:12px;line-height:1.3;text-align:center;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:10px}
-  .peakTag span{color:#cfd8e6;font-size:11px}
-  .peakTag::after,.peakLine{background:#fff;box-shadow:0 0 0 1px #0b0f17}
-  .peakTag::after{content:"";position:absolute;left:50%;bottom:0;width:2px;height:10px;transform:translateX(-50%)}
-  .peakLine{position:fixed;left:0;top:0;z-index:4;pointer-events:none;width:2px;margin-left:-1px;transform-origin:0 0}
-  .peakLine::after{content:"";position:absolute;left:-2px;bottom:-3px;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 3px #0b0f17}
+  .peakTag{position:fixed;left:0;top:0;width:10px;height:10px;z-index:2;pointer-events:none;color:#fff;font-size:12px;line-height:1.2;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17}
+  .peakMarker{position:absolute;inset:0;background:#0b0f17;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .peakMarker::after{content:"";position:absolute;inset:2px 1.5px 1px;background:#fff;clip-path:polygon(50% 0,100% 100%,0 100%)}
+  .peakCopy{position:absolute;top:50%;left:calc(100% + 4px);transform:translateY(-50%);white-space:nowrap}
+  .peakCopy small{display:block;font-size:9px;color:var(--mute)}
+  .peakTag.copy-left .peakCopy{left:auto;right:calc(100% + 4px)}
+  .peakTag.marker-only .peakCopy{visibility:hidden}
   #m7toast.show{opacity:1;visibility:visible}
   #m7toast.show #m7toastText{transform:translateY(0)}
   #m7toast[data-blocked]{visibility:hidden;transition:none}
@@ -82,7 +84,7 @@
   #status{color:var(--mute);font-size:12px;margin-top:6px}
   .cityTag{position:fixed;left:0;top:0;z-index:3;pointer-events:none;color:#e8eef8;font-size:12px;line-height:1;white-space:nowrap;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17;padding-bottom:9px;background:radial-gradient(circle,#fff 0 2.5px,#0b0f17 3px 4px,transparent 4.5px) no-repeat bottom center/9px 9px}
   .cityTag.displaced{background:none}
-  .cityLeader{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:1px;background:rgba(232,238,248,.85);box-shadow:0 0 2px #0b0f17;transform-origin:0 0}
+  .cityLeader{position:fixed;left:0;top:0;z-index:3;pointer-events:none;width:1px;background:rgba(232,238,248,.55);box-shadow:0 0 2px #0b0f17;transform-origin:0 0}
   .cityLeader::after{content:"";position:absolute;left:-2px;bottom:-2px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px #0b0f17}
   #timebar .trow{display:flex;align-items:center;gap:6px}
   #timebar .trow>span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -110,15 +112,10 @@
   .ei:hover{background:rgba(255,179,71,.28);border-color:var(--acc)}
   :is(#eduList,#eduLinks) .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
   :is(#eduList,#eduLinks) .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
-  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s,box-shadow .18s,color .18s,transform .18s}
-  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{outline:none;border-color:#6fd3ff;background:linear-gradient(90deg,rgba(64,170,255,.2),rgba(28,36,51,.92) 70%);color:#fff;box-shadow:0 0 0 1px rgba(111,211,255,.35),0 0 12px rgba(64,170,255,.45),inset 0 0 10px rgba(64,170,255,.15);transform:translateX(2px)}
-  #eduLinks .et{box-sizing:border-box;min-height:44px;text-decoration:none}
-  #eduLinks .link-icon{flex:none;font-size:15px}
-  #eduLinks .link-copy{flex:1;min-width:0}
-  #eduLinks .link-copy small{display:block;color:var(--mute);font-size:11px}
-  #eduLinks .link-arrow{flex:none;color:var(--mute);font-size:17px;line-height:1}
-  #eduList .et:hover b,#eduList .et:focus-visible b{border-color:#6fd3ff;color:#bfeaff;box-shadow:0 0 6px rgba(111,211,255,.7)}
-  #eduList .et b{transition:border-color .18s,color .18s,box-shadow .18s;display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
+  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s}
+  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{border-color:var(--acc);background:rgba(255,179,71,.08)}
+  :is(#eduList,#eduLinks) .et:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
+  #eduList .et b{display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
   #eduList .eh:first-child{display:flex;align-items:center;justify-content:space-between}
   #eduList .snd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;font-size:11px;line-height:16px;color:var(--mute);background:transparent;border-color:#2e3a50}
   #eduList .snd .m{display:none}
@@ -136,7 +133,6 @@
   #eduPop .ef{border-top:1px solid #2a3446;margin-top:8px;padding-top:8px;font-size:12px;color:var(--mute)}
   #eduPop .ef a{display:inline-block;color:#1a1206;background:var(--acc);font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 12px;border-radius:7px;margin:0 0 5px}
   #eduPop .ef span{display:block}
-  .peakTag .ei{pointer-events:auto;margin-left:4px;width:16px;height:16px;font-size:10px;background:rgba(14,19,29,.75)}
   #platesLegend .ei{margin-left:5px}
   #platesLegend .ei.wide{margin:0 0 0 5px;vertical-align:1px}
   .hint{color:var(--mute);font-size:11px;margin-left:2px}
@@ -237,8 +233,8 @@
     #panel :is(button,select), #timebar button, #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-width:44px;box-sizing:border-box}
     #yearBars button{min-width:0}
     #panel .tg{min-height:44px}
-    #panel .ei, .peakTag .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
-    :is(#panel,.peakTag) .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
+    #panel .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
+    #panel .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
     #qcard .ei{min-height:44px}
     .cityTag{font-size:10px}
     #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
@@ -285,13 +281,15 @@
   #intro.hide{opacity:0}
   #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
   #intro .intro-content{position:relative;text-align:center}
-  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
-  #introTitle{font-size:clamp(26px,5.2vw,48px);letter-spacing:.08em}
-  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300}
-  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px}
-  #intro .intro-actions{display:flex;justify-content:center;gap:8px}
-  #intro button,#mapGuide button{min-width:44px;min-height:44px}
-  #intro button:disabled{opacity:.5;cursor:default}
+  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
+  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em}
+  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,38px);letter-spacing:.05em}
+  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px;min-height:1.5em}
+  #enterMap{min-width:108px;min-height:44px}
+  #mapGuide button{min-width:44px;min-height:44px}
+  #enterMap:disabled{opacity:.6;cursor:default}
+  #enterMap:enabled{border-color:var(--acc);background:#211b16;color:#fff1db}
+  button#enterMap:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
   @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
   #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
@@ -319,7 +317,7 @@
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-CHQkZrWh.js"></script>
+  <script type="module" crossorigin src="./assets/index-zFWyvfsJ.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -329,10 +327,7 @@
     <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
     <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
     <p id="introStatus" role="status">載入中… 0%</p>
-    <div class="intro-actions">
-      <button id="enterMap" type="button" disabled>開始</button>
-      <button id="skipIntro" type="button">略過</button>
-    </div>
+    <button id="enterMap" type="button" disabled>載入中…</button>
   </div>
 </div>
 <script>
@@ -343,11 +338,10 @@
   const pulse = document.getElementById('introPulse');
   const status = document.getElementById('introStatus');
   const start = document.getElementById('enterMap');
-  const skip = document.getElementById('skipIntro');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const openedAt = performance.now();
   const interval = 2400, lifetime = 7200, minimum = 3200;
-  let frame = 0, dataReady = false, failed = false, requested = false, closing = false;
+  let frame = 0, dataReady = false, closing = false;
 
   function fit() {
     if (!context || motion.matches) return;
@@ -395,42 +389,38 @@
   }
   function update() {
     const animationDone = motion.matches || performance.now() - openedAt >= minimum;
-    start.disabled = closing || !dataReady || failed || !animationDone;
-    if (closing || !animationDone || !requested || (!dataReady && !failed)) return;
+    if (closing || !dataReady || !animationDone || !start.disabled) return;
+    status.textContent = '';
+    start.textContent = '開始';
+    start.disabled = false;
+    start.focus({ preventScroll: true });
+  }
+  function syncMotion() {
+    cancelAnimationFrame(frame);
+    if (!closing && !motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
+    update();
+  }
+  start.addEventListener('click', () => {
+    if (closing || start.disabled) return;
     closing = true;
     if (motion.matches) { finish(); return; }
     intro.classList.add('hide');
     intro.addEventListener('transitionend', finish, { once: true });
     setTimeout(finish, 1300);
-  }
-  function syncMotion() {
-    cancelAnimationFrame(frame);
-    if (!motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
-    update();
-  }
-  function enter() {
-    requested = true;
-    update();
-  }
-
-  start.addEventListener('click', enter);
-  skip.addEventListener('click', enter);
-  // Keep keyboard navigation inside the welcome screen until the map is revealed.
+  });
   intro.addEventListener('keydown', event => {
-    if (event.key !== 'Tab') return;
-    if (start.disabled || (event.shiftKey ? event.target === start : event.target === skip)) {
-      event.preventDefault();
-      (start.disabled || event.shiftKey ? skip : start).focus();
-    }
+    if (event.key === 'Tab') { event.preventDefault(); start.focus(); }
   });
   window.__introProgress = value => { status.textContent = value; };
   window.__introDone = error => {
-    failed = Boolean(error);
-    dataReady = !failed;
-    status.textContent = failed ? '載入失敗，請重新整理' : '載入完成';
+    if (error) {
+      status.textContent = '載入失敗，請重新整理';
+      start.textContent = '開始';
+      return;
+    }
+    dataReady = true;
     update();
   };
-  skip.focus({ preventScroll: true, focusVisible: false });
   motion.addEventListener('change', syncMotion);
   addEventListener('resize', fit);
   syncMotion();
