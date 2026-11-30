@@ -36,12 +36,27 @@
 | 預設鳥瞰 | ![手機鳥瞰](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/release/v0.5.16-ui-polish/docs/ui-v0.5.16/iphone-birdseye.png) | ![桌面鳥瞰](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/release/v0.5.16-ui-polish/docs/ui-v0.5.16/desktop-birdseye.png) |
 | 小知識卡片 hover | ![手機卡片](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/release/v0.5.16-ui-polish/docs/ui-v0.5.16/iphone-knowledge-hover.png) | ![桌面卡片](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/release/v0.5.16-ui-polish/docs/ui-v0.5.16/desktop-knowledge-hover.png) |
 
+## 開場點點與水波修復
+
+以 `db5d6877` 為起點，從 `c9fc64f` 恢復標語後兩個交錯 0.25 秒、每 1.5 秒明滅的省略號。省略號使用系統字體，跟著標語從第 3 秒淡入。水波以 `4df428e7` 為基準，恢復 2.4 秒間隔、7.2 秒壽命、0.32 透明度係數、1.6 px 最內圈與中心光暈，從開場第 0 秒起擴散。按「開始」時仍會擴出加強的一圈。依系統的減少動態效果設定顯示靜態點點與水波。
+
+在 Chromium 與 WebKitGTK 以 390×844、1280×800 驗證。比對兩版相同時間的水波線寬、透明度及中心光暈，並確認第一幀以「脈動」為中心、半徑 8 px。以下各張截圖定位在相同時間，方便比對兩個點的明暗與水波半徑。四組瀏覽器測試都未出現 console 錯誤。WebKit 驗收使用 Linux 的 WebKitGTK。
+
+| 瀏覽器 | 尺寸 | 4.0 秒 | 4.6 秒 |
+| --- | --- | --- | --- |
+| Chromium | 390×844 | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/chromium-390-4.0s.png) | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/chromium-390-4.6s.png) |
+| Chromium | 1280×800 | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/chromium-1280-4.0s.png) | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/chromium-1280-4.6s.png) |
+| WebKitGTK | 390×844 | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/webkit-390-4.0s.png) | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/webkit-390-4.6s.png) |
+| WebKitGTK | 1280×800 | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/webkit-1280-4.0s.png) | [截圖](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/webkit-1280-4.6s.png) |
+
+[減少動態效果，Chromium 390×844](https://raw.githubusercontent.com/jgejoseph/tw-quake3d/refs/heads/fix/intro-ripple-restore/docs/ui-v0.5.16/intro-ripples/chromium-390-reduced-motion.png)
+
 ## 建置
 
-從交接原始碼 `930a775` 依序套用 v0.5.15 與 v0.5.16 的原始碼差異，將發佈檔的 `assets/favicon.png` 和 `assets/fonts/` 放入原始碼的 `public/assets/`。執行 `npm ci` 與 `npm run build -- --base ./`，在本機從 `/tw-quake3d/` 驗證。已確認重建的首頁、JS 和字型逐位元組一致。[v0.5.15 原始碼差異](https://github.com/jgejoseph/tw-quake3d/blob/4df428e7/docs/ui-v0.5.15/source.patch) · [v0.5.16 原始碼差異](https://github.com/jgejoseph/tw-quake3d/blob/release/v0.5.16-ui-polish/docs/ui-v0.5.16/source.patch)
+從交接原始碼 `930a775` 依序套用 v0.5.15 與 v0.5.16 的原始碼差異，將發佈檔的 `assets/favicon.png` 和 `assets/fonts/` 放入原始碼的 `public/assets/`。執行 `npm ci` 與 `npm run build -- --base ./`，在本機從 `/tw-quake3d/` 驗證。已確認重建的首頁、JS 和字型逐位元組一致。[v0.5.15 原始碼差異](https://github.com/jgejoseph/tw-quake3d/blob/4df428e7/docs/ui-v0.5.15/source.patch) · [v0.5.16 原始碼差異](https://github.com/jgejoseph/tw-quake3d/blob/fix/intro-ripple-restore/docs/ui-v0.5.16/source.patch)
 
 ```text
-869b6e1818cbd9c983f1de0b68b6716e8e855e625012dea22e6a73730800a0d3  index.html
+1e65e0047d1da39d8909c8ee52fbc8698da7f5806b80d4432501729d33cf2837  index.html
 05459624c9907c0175b9aadcfd734761cf7a1630e95af020346a9976b5f0cff2  assets/index-F1CInVqA.js
 d67d214d7f160101d6d78db24a73024833c5ed53afa856e8c649fa3949edf79c  assets/fonts/iansui-intro.woff2
 ```
