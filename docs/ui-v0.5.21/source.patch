@@ -1,0 +1,751 @@
+--- a/index.html
++++ b/index.html
+@@ -43,6 +43,7 @@
+   #cN{position:absolute;left:50%;top:50%;margin:-8px 0 0 -6px;width:12px;text-align:center;font:700 13px/16px system-ui,sans-serif;color:#fff;text-shadow:0 0 3px #000}
+   #homeBtn{position:fixed;right:96px;top:30px;z-index:5;display:flex;align-items:center;gap:6px;padding:7px 11px;border-radius:8px;border:1px solid rgba(255,255,255,.3);background:rgba(15,20,30,.72);color:#fff;font:13px system-ui,sans-serif;cursor:pointer}
+   #homeBtn:hover{background:rgba(40,50,70,.85)}
++  #homeBtn.on{border-color:#9cc3ff;background:#1d293c}
+   @media (min-width:641px){ body:has(#rank.open) #compass{right:316px} body:has(#rank.open) #homeBtn{right:398px} }
+   #bigYear{position:fixed;left:304px;top:10px;z-index:4;pointer-events:none;font-size:46px;font-weight:700;letter-spacing:1px;color:rgba(255,255,255,.92);text-shadow:0 2px 10px rgba(0,0,0,.8);font-variant-numeric:tabular-nums;display:none}
+   #bigYear.on{display:block}
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "tw-quake3d",
+   "private": true,
+-  "version": "0.5.20",
++  "version": "0.5.21",
+   "type": "module",
+   "scripts": {
+     "dev": "vite --host 127.0.0.1 --port 5173",
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "tw-quake3d",
+-  "version": "0.5.20",
++  "version": "0.5.21",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "tw-quake3d",
+-      "version": "0.5.20",
++      "version": "0.5.21",
+       "dependencies": {
+         "three": "^0.170.0"
+       },
+--- a/src/main.js
++++ b/src/main.js
+@@ -3,6 +3,7 @@
+ import { initPlates, PLATE_COLORS, PLATE_TRANSFORM } from './plates.js';
+ import { initFaults } from './faults.js';
+ import { initEdu, eduBtn } from './edu.js';
++import { viewFlight, sampleCameraFlight } from './camera-flight.js';
+ import { parseQuakesBin, parseQuakesCSV, fetchBytes, binTotalBytes } from './quakedata.js';
+
+ // ---- 座標：場景單位 = 公里；原點 = (121E, 23.5N)；x 向東、z 向南、y 向上 ----
+@@ -81,8 +82,79 @@
+ camera.position.set(...viewPosition('top'));
+ const controls = new OrbitControls(camera, renderer.domElement);
+ controls.target.set(...VIEWS.top.t);
+-let fly = null; window.__flying = () => !!fly;
+-window.__setView = (x, y, z, tx = 0, ty = -100, tz = 0) => { fly = null; camera.position.set(x, y, z); controls.target.set(tx, ty, tz); controls.update(); };
++let fly = null, lastFlight = null, compassFrame = 0;
++window.__flying = () => fly !== null;
++
++function cancelCompassRotation() {
++  cancelAnimationFrame(compassFrame);
++  compassFrame = 0;
++}
++
++function suspendFlightDamping() {
++  if (!controls.enableDamping) return;
++  fly.restoreDamping = true;
++  const position = camera.position.clone(), target = controls.target.clone();
++  controls.enableDamping = false;
++  controls.update();
++  camera.position.copy(position);
++  controls.target.copy(target);
++  controls.update();
++}
++
++function stopCameraFlight(canceled) {
++  if (!fly) return;
++  lastFlight.endedAt = performance.now();
++  lastFlight.canceled = canceled;
++  lastFlight.positionAtEnd = camera.position.toArray();
++  lastFlight.targetAtEnd = controls.target.toArray();
++  controls.enableDamping = fly.restoreDamping;
++  fly = null;
++}
++
++function startCameraFlight(p0, t0, p1, t1, path) {
++  cancelCompassRotation();
++  stopCameraFlight(true);
++  if (motion.matches || !path) {
++    camera.position.copy(p1);
++    controls.target.copy(t1);
++    controls.update();
++    return;
++  }
++
++  const start = performance.now();
++  fly = { ...path, start, p0, t0, p1, t1, restoreDamping: false };
++  lastFlight = {
++    startedAt: start, endedAt: null, canceled: false, mode: path.mode, dur: path.dur,
++    p0: p0.toArray(), t0: t0.toArray(), p1: p1.toArray(), t1: t1.toArray(), maxY: p0.y,
++  };
++  suspendFlightDamping();
++}
++
++function updateCameraFlight(now) {
++  const active = fly;
++  if (!active) return;
++  suspendFlightDamping();
++  const progress = motion.matches ? 1 : Math.min(1, Math.max(0, (now - active.start) / active.dur));
++  sampleCameraFlight(active, progress, camera.position, controls.target);
++  controls.update();
++  lastFlight.maxY = Math.max(lastFlight.maxY, camera.position.y);
++  if (progress === 1) stopCameraFlight(false);
++}
++
++function jumpCamera(position, target) {
++  cancelCompassRotation();
++  stopCameraFlight(true);
++  camera.position.fromArray(position);
++  controls.target.fromArray(target);
++  controls.update();
++  camera.updateMatrixWorld();
++}
++window.__setView = (x, y, z, tx = 0, ty = -100, tz = 0) => jumpCamera([x, y, z], [tx, ty, tz]);
++window.__setCam = jumpCamera;
++window.__flightLog = () => lastFlight && structuredClone(lastFlight);
++motion.addEventListener('change', () => {
++  if (motion.matches && fly) updateCameraFlight(performance.now());
++});
+ controls.update();
+ scene.add(new THREE.AmbientLight(0xffffff, 0.55));
+ const sun = new THREE.DirectionalLight(0xffffff, 1.1); sun.position.set(-300, 600, 300); scene.add(sun);
+@@ -522,6 +594,8 @@
+   const r = 15, a = compassDeg * Math.PI / 180; $('cN').style.transform = `translate(${(r + 13) * Math.sin(a)}px, ${-(r + 13) * Math.cos(a)}px)`;
+ }
+ compassEl.addEventListener('click', () => {
++  cancelCompassRotation();
++  if (fly) { stopCameraFlight(true); markView(null); }
+   const t = controls.target, off = camera.position.clone().sub(t), rh = Math.hypot(off.x, off.z);
+   if (motion.matches) {
+     camera.position.set(t.x, camera.position.y, t.z + rh);
+@@ -531,7 +605,7 @@
+   const a0 = Math.atan2(off.x, off.z), t0 = performance.now(), D = 600;
+   let da = -a0; if (da > Math.PI) da -= 2 * Math.PI; if (da < -Math.PI) da += 2 * Math.PI;
+   const tick = () => { const k = Math.min(1, (performance.now() - t0) / D), e = 1 - Math.pow(1 - k, 3), a = a0 + da * e;
+-    camera.position.set(t.x + rh * Math.sin(a), camera.position.y, t.z + rh * Math.cos(a)); controls.update(); if (k < 1) requestAnimationFrame(tick); };
++    camera.position.set(t.x + rh * Math.sin(a), camera.position.y, t.z + rh * Math.cos(a)); controls.update(); compassFrame = k < 1 ? requestAnimationFrame(tick) : 0; };
+   tick();
+ });
+ window.__compass = () => compassDeg;
+@@ -541,33 +615,50 @@
+ document.body.appendChild(homeEl);
+ // 視角按鈕：台灣鳥瞰、地底剖面（由南往北）、琉球隱沒帶（由東往西）。
+ let curView;
+-const markView = v => {
+-  curView = v;
+-  for (const button of document.querySelectorAll('.vb')) {
+-    const active = button.dataset.view === v;
++const viewButtons = [...document.querySelectorAll('.vb')];
++const markView = view => {
++  curView = view;
++  for (const button of [...viewButtons, homeEl]) {
++    const active = (button === homeEl ? 'top' : button.dataset.view) === view;
+     button.classList.toggle('on', active);
+     button.setAttribute('aria-pressed', String(active));
+   }
+ };
+-const goView = v => {
+-  const V = VIEWS[v];
+-  if (!V) return;
+-  const p1 = new THREE.Vector3(...viewPosition(v)), t1 = new THREE.Vector3(...V.t);
+-  if (motion.matches) {
+-    fly = null;
+-    camera.position.copy(p1);
+-    controls.target.copy(t1);
+-    controls.update();
+-  } else {
+-    fly = { start: performance.now(), dur: 800, p0: camera.position.clone(), t0: controls.target.clone(), p1, t1 };
+-  }
+-  markView(v);
++const goView = view => {
++  const preset = VIEWS[view];
++  if (!preset) return;
++  const p0 = camera.position.clone(), t0 = controls.target.clone();
++  const p1 = new THREE.Vector3(...viewPosition(view)), t1 = new THREE.Vector3(...preset.t);
++  const [x, y, z] = viewPosition('top'), [tx, , tz] = VIEWS.top.t;
++  const path = viewFlight(p0, t0, p1, t1, { y, radius: Math.hypot(x - tx, z - tz) });
++  markView(view);
++  startCameraFlight(p0, t0, p1, t1, path);
+ };
+ homeEl.addEventListener('click', () => goView('top'));
+ markView('top');
+-document.querySelectorAll('.vb').forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
+-controls.addEventListener('start', () => { fly = null; markView(null); }); // 自己拖曳就取消亮起的視角
+-window.__goView = goView; window.__view = () => curView;
++viewButtons.forEach(b => b.addEventListener('click', () => goView(b.dataset.view)));
++
++function interruptCameraFlight() {
++  stopCameraFlight(true);
++  markView(null);
++}
++controls.addEventListener('start', interruptCameraFlight);
++for (const type of ['pointerdown', 'wheel']) {
++  renderer.domElement.addEventListener(type, () => {
++    if (fly) interruptCameraFlight();
++  }, { capture: true, passive: true });
++}
++window.__goView = goView;
++window.__view = () => curView;
++window.__cam = () => ({
++  position: camera.position.toArray(),
++  target: controls.target.toArray(),
++  up: camera.up.toArray(),
++  flying: fly !== null,
++  compassRotating: compassFrame !== 0,
++  view: curView,
++  flight: fly && { start: fly.start, dur: fly.dur, mode: fly.mode },
++});
+ const TGT_MIN = new THREE.Vector3(toX(118.5), -320, toZ(26.5)), TGT_MAX = new THREE.Vector3(toX(123.5), 20, toZ(20.5));
+ controls.addEventListener('change', () => {
+   const t = controls.target, c = t.clone().clamp(TGT_MIN, TGT_MAX);
+@@ -1241,14 +1332,7 @@
+       const dir = camera.position.clone().sub(controls.target).normalize();
+       const tgt = new THREE.Vector3(q.x, q.y, q.z);
+       const p1 = tgt.clone().add(dir.multiplyScalar(320));
+-      if (motion.matches) {
+-        fly = null;
+-        camera.position.copy(p1);
+-        controls.target.copy(tgt);
+-        controls.update();
+-      } else {
+-        fly = { start: performance.now(), p0: camera.position.clone(), t0: controls.target.clone(), p1, t1: tgt };
+-      }
++      startCameraFlight(camera.position.clone(), controls.target.clone(), p1, tgt, { mode: 'lerp', dur: 1200 });
+       markView(null);
+     };
+     $('rankList').addEventListener('keydown', e => {
+@@ -1603,16 +1687,18 @@
+ const edu = { deepKm: () => null };
+ initEdu({ deepKm: () => edu.deepKm() });
+
++let mapLabelBounds = [], lastLabelUpdate = -Infinity;
+ renderer.setAnimationLoop(() => {
+-  if (fly) {
+-    const t = Math.min(1, (performance.now() - fly.start) / (fly.dur || 1200)), e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+-    camera.position.lerpVectors(fly.p0, fly.p1, e); controls.target.lerpVectors(fly.t0, fly.t1, e);
+-    if (t >= 1) fly = null;
+-  }
+-  controls.update(); camera.updateMatrixWorld();
+   const now = performance.now();
++  if (fly) updateCameraFlight(now);
++  else controls.update();
++  camera.updateMatrixWorld();
++
+   updateWaves(now); updateAlerts(now); updateCompass(); updateCard(); faultTick?.(now);
+-  let mapLabelBounds = updateMapLabels();
++  if (!fly || now - lastLabelUpdate >= 64) {
++    mapLabelBounds = updateMapLabels();
++    lastLabelUpdate = now;
++  }
+   if (m7ToastAlert) {
+     if (m7Toast.classList.contains('show') || now < m7ToastFadeUntil) {
+       if (!placeM7Toast() && !mapLegend.hidden && !mapLegend.hasAttribute('data-placement-hidden')) {
+@@ -1631,6 +1717,5 @@
+   const upd = () => { depthFrame.visible = cb.checked; };
+   cb.addEventListener('change', () => { upd(); try { localStorage.setItem(KEY, cb.checked ? '1' : '0'); } catch {} }); upd();
+ }
+-window.__setCam = (p, t) => { camera.position.set(...p); controls.target.set(...t); controls.update(); }; // 測試用
+ $('realH').addEventListener('change', e => terrainCtl.setReal(e.target.checked));
+ window.__real = () => terrainCtl.real;
+--- /dev/null
++++ b/src/camera-flight.js
+@@ -0,0 +1,47 @@
++import { MathUtils } from 'three';
++
++const { lerp } = MathUtils;
++const VIEW_DURATION = 1400;
++const NEAR_DURATION = 360;
++
++export function viewFlight(p0, t0, p1, t1, overview) {
++  const distance = p0.distanceTo(p1) + t0.distanceTo(t1);
++  if (distance < 1) return null;
++  if (distance < 100) return { mode: 'lerp', dur: NEAR_DURATION };
++
++  const x0 = p0.x - t0.x, z0 = p0.z - t0.z;
++  const x1 = p1.x - t1.x, z1 = p1.z - t1.z;
++  const r0 = Math.hypot(x0, z0), r1 = Math.hypot(x1, z1);
++  const yaw1 = Math.atan2(x1, z1);
++  const yaw0 = r0 > .001 ? Math.atan2(x0, z0) : yaw1;
++  const yaw = yaw1 - yaw0;
++  const roundedTurn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
++  const farY = Math.max(p0.y, p1.y);
++  // Give a low view a little clearance over the overview without lifting an already higher start.
++  const clearance = farY <= overview.y && Math.min(p0.y, p1.y) < overview.y * .85 ? overview.y * .025 : 0;
++  return {
++    mode: 'arc', dur: VIEW_DURATION,
++    yaw0, turn: roundedTurn, r0, r1,
++    middleRadius: Math.min((r0 + r1) / 2, overview.radius),
++    highY: Math.max(farY, overview.y) + clearance,
++  };
++}
++
++export function sampleCameraFlight(flight, progress, position, target) {
++  const u = progress < .5 ? 2 * progress ** 2 : 1 - (-2 * progress + 2) ** 2 / 2;
++  target.lerpVectors(flight.t0, flight.t1, u);
++  if (flight.mode === 'lerp' || progress === 0 || progress === 1) {
++    position.lerpVectors(flight.p0, flight.p1, u);
++    return;
++  }
++
++  // A single raised path has no separate easing or pause at its midpoint.
++  const crest = Math.sin(Math.PI * u) ** 2;
++  const yaw = flight.yaw0 + flight.turn * u;
++  const r = Math.max(lerp(lerp(flight.r0, flight.r1, u), flight.middleRadius, crest), 32 * crest);
++  position.set(
++    target.x + r * Math.sin(yaw),
++    lerp(lerp(flight.p0.y, flight.p1.y, u), flight.highY, crest),
++    target.z + r * Math.cos(yaw),
++  );
++}
+--- a/scripts/run-tests.mjs
++++ b/scripts/run-tests.mjs
+@@ -27,6 +27,8 @@
+   results.push(await run('scripts/test_panel_tidy.mjs'));
+   results.push(await run('scripts/test_legend_depth.mjs'));
+   results.push(await run('scripts/test_v0520_polish.mjs'));
++  results.push(await run('scripts/test_camera_flight.mjs'));
++  results.push(await run('scripts/test_camera_flight_render.mjs'));
+ }
+ results.push(await run('reg56.mjs'));
+ results.push(await run('v0510_check.mjs'));
+--- a/scripts/test_intro_cycle.mjs
++++ b/scripts/test_intro_cycle.mjs
+@@ -110,6 +110,10 @@
+       assert.deepEqual(await introAudio(page), []);
+       await page.keyboard.press(mobile ? 'Space' : 'Enter');
+       await waitForEnter(page);
++      const initialView = await page.evaluate(() => window.__cam());
++      assert.equal(initialView.view, 'top');
++      assert.equal(initialView.flying, false);
++      assert.ok(initialView.position.every((x, index) => Math.abs(x - (mobile ? [0,1700,470] : [0,1180,330])[index]) < 1));
+       assert.deepEqual(await introAudio(page), []);
+       assert.equal(await page.locator('#sound').isChecked(), false);
+       assert.equal(await page.evaluate(() => window.__state().playing), false);
+--- a/scripts/test_v0520_polish.mjs
++++ b/scripts/test_v0520_polish.mjs
+@@ -204,6 +204,11 @@
+         await home.click();
+         await ready(page);
+         assert.equal(await page.locator('#intro').count(), 0);
++        const arrived = await page.evaluate(() => window.__cam());
++        assert.equal(arrived.view, 'top');
++        assert.equal(arrived.flying, false);
++        const expected = mobile ? [0,1700,470] : [0,1180,330];
++        assert.ok(arrived.position.every((value,index) => Math.abs(value - expected[index]) < 1));
+       }
+       assert.deepEqual(errors, []);
+       console.log('PASS |', width, 'both reference pages return directly to the map, no console errors');
+--- /dev/null
++++ b/scripts/test_camera_flight.mjs
+@@ -0,0 +1,286 @@
++import assert from 'node:assert/strict';
++import { chromium } from 'playwright-core';
++import { Vector3 } from 'three';
++import { viewFlight, sampleCameraFlight } from '../src/camera-flight.js';
++
++const base = process.argv[2];
++const sizes = [[390,844],[1280,800]];
++const views = {
++  top:   { desktop:[0,1180,330], phone:[0,1700,470], target:[0,-60,20] },
++  south: { desktop:[30,60,1150], phone:[30,120,1700], target:[30,-165,0] },
++  east:  { desktop:[1150,60,-50], phone:[1700,120,-50], target:[0,-165,-50] },
++};
++const distance = (a,b) => Math.hypot(...a.map((value,i) => value-b[i]));
++const near = (a,b,limit=.8) => assert.ok(distance(a,b)<limit, `${a} vs ${b}, tolerance ${limit}`);
++const vec = values => new Vector3(...values);
++
++const p0 = vec([0, 2100, -800]), t0 = vec([0,-60,0]);
++const p1 = vec([30,60,1150]), t1 = vec([30,-165,0]);
++const elevated = viewFlight(p0,t0,p1,t1,{ y:1180, radius:310 });
++let pathPeak = 0;
++for (let step=0; step<=100; step++) {
++  const position = new Vector3(), target = new Vector3();
++  sampleCameraFlight({ ...elevated, p0,t0,p1,t1 }, step/100,position,target);
++  const slant = position.clone().sub(target);
++  pathPeak = Math.max(pathPeak,position.y);
++  assert.ok(Math.hypot(slant.x,slant.z)>31 && slant.length()>32, 'opposing views keep a finite camera offset');
++}
++assert.equal(pathPeak,2100,'an already high start does not climb further');
++console.log('PASS | path math: no extra lift above an already high start, opposing orientations keep clear of the target');
++
++const fullDraw = process.env.FLIGHT_FULL_RENDER === '1';
++const softwareWebGL = ['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader'];
++const browser = await chromium.launch({
++  executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args:['--no-sandbox', ...(fullDraw ? [] : softwareWebGL)],
++});
++const cam = page => page.evaluate(() => window.__cam());
++const trace = page => page.evaluate(() => window.__flightLog());
++const settled = page => page.waitForFunction(() => !window.__cam().flying, null, {timeout:15000});
++const selected = (page, name) => page.evaluate(name =>
++  [...document.querySelectorAll('.vb,#homeBtn')].every(el => {
++    const active = (el.id === 'homeBtn' ? 'top' : el.dataset.view) === name;
++    return el.classList.contains('on') === active && el.getAttribute('aria-pressed') === String(active);
++  }), name);
++const clickView = (page, name, home = false) => page.evaluate(({name,home}) => {
++  const before = window.__cam();
++  const button = document.querySelector(home ? '#homeBtn' : '.vb[data-view="' + name + '"]');
++  button.click();
++  return { before, after:window.__cam(), log:window.__flightLog() };
++}, {name,home});
++const progressing = page => page.waitForFunction(() => {
++  const active = window.__cam();
++  const log = window.__flightLog();
++  return active.flying && Math.hypot(...active.position.map((x,i) => x-log.p0[i])) >= 12;
++}, null, {timeout:12000});
++const measureFrames = page => page.evaluate(async () => {
++  let closest = Infinity, lowest = Infinity, frames = 0, upright = true;
++  do {
++    const cam = window.__cam();
++    closest = Math.min(closest, Math.hypot(...cam.position.map((x,i) => x-cam.target[i])));
++    lowest = Math.min(lowest,cam.position[1]);
++    upright = upright && cam.up.join(',') === '0,1,0';
++    frames++;
++    if (!cam.flying) break;
++    await new Promise(resolve => requestAnimationFrame(resolve));
++  } while (frames < 240);
++  return { closest, lowest, frames, upright };
++});
++
++try {
++  for (const [width,height] of sizes) {
++    const mobile = width===390, device=mobile?'phone':'desktop';
++    if (process.env.FLIGHT_TEST_WIDTH && width!==Number(process.env.FLIGHT_TEST_WIDTH)) continue;
++    // Keep geometry in CSS pixels. A smaller SwiftShader framebuffer leaves time for real frame samples.
++    const context=await browser.newContext({viewport:{width,height},isMobile:mobile,hasTouch:mobile,deviceScaleFactor:.65});
++    try {
++      await context.addInitScript(fullDraw => {
++        // This test measures camera control in software WebGL. The full map data still loads,
++        // but SwiftShader does not have to rasterize every point and terrain triangle.
++        if (!fullDraw) {
++          const gl = WebGL2RenderingContext.prototype;
++          for (const method of ['drawArrays', 'drawElements']) {
++            const draw = gl[method];
++            const countIndex = method === 'drawArrays' ? 2 : 1;
++            gl[method] = function(...args) {
++              args[countIndex] = Math.min(args[countIndex], 12000);
++              return draw.apply(this,args);
++            };
++          }
++        }
++        localStorage.setItem('tq3d.mapGuideSeen','1');
++        window.flightTestRejections=[];
++        addEventListener('unhandledrejection',event=>window.flightTestRejections.push(String(event.reason)));
++      }, fullDraw);
++      const page=await context.newPage();
++      const errors=[];
++      page.on('pageerror',e=>errors.push(e.message));
++      page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
++      const direct=new URL('./index.html?view=map',base).href;
++      await page.goto(direct,{waitUntil:'domcontentloaded',timeout:120000});
++      await page.waitForFunction(()=>window.__QUAKE_READY__?.quakes,null,{timeout:120000});
++      const verifyEnd = async name => {
++        const current=await cam(page);
++        near(current.position,views[name][device]);
++        near(current.target,views[name].target);
++        assert.equal(current.flying,false);
++        assert.equal(current.view,name);
++        assert.ok(await selected(page,name));
++      };
++      await verifyEnd('top');
++      assert.equal(await page.locator('#intro').count(),0);
++      assert.equal(await page.locator('#sound').isChecked(),false);
++      await page.locator('#quakeHint').waitFor({state:'visible'});
++      if (mobile) {
++        await page.locator('#collapse').click();
++        await page.locator('.vb[data-view="top"]').click();
++        await page.locator('#collapse').click();
++        await verifyEnd('top');
++      }
++      const overviewY=views.top[device][1];
++      const flyView=async (name,{home=false,record=true}={})=>{
++        const pair=await clickView(page,name,home);
++        assert.equal(pair.after.flight?.mode,'arc');
++        assert.equal(pair.after.flight.dur,1400);
++        assert.equal(pair.after.view,name);
++        near(pair.log.p0,pair.before.position,.01);
++        near(pair.log.t0,pair.before.target,.01);
++        assert.ok(await selected(page,name));
++        const sampled=record?await measureFrames(page):null;
++        await settled(page);
++        await verifyEnd(name);
++        const log=await trace(page);
++        const took=log.endedAt-log.startedAt;
++        assert.ok(!log.canceled&&took>=1400&&took<=1600,JSON.stringify(log));
++        assert.ok(log.maxY>=overviewY*.97&&log.maxY>Math.min(log.p0[1],log.p1[1])+100,JSON.stringify(log));
++        if (sampled) {
++          assert.ok(sampled.frames>=2&&sampled.upright&&sampled.closest>180&&sampled.lowest>0,JSON.stringify(sampled));
++        }
++        return {duration:Math.round(took),maxY:Math.round(log.maxY)};
++      };
++      const results={};
++      for(const [from,to] of [['top','south'],['south','top'],['top','east'],['east','top'],['south','east'],['east','south']]){
++        await page.evaluate(({p,t})=>window.__setCam(p,t),{p:views[from][device],t:views[from].target});
++        const measured=await flyView(to);
++        assert.ok(measured.maxY>Math.max(views[from][device][1],views[to][device][1]),JSON.stringify(measured));
++        results[from+'→'+to]=measured;
++      }
++      console.log('PASS |',width,'six preset paths',JSON.stringify(results));
++
++      for (const mode of ['south','east']) {
++        await page.evaluate(mode=>window.__goView(mode),mode);
++        await settled(page);
++        await flyView('top',{home:true});
++      }
++      const custom = {p:[130,410,830],t:[20,-100,-30]};
++      for(const name of ['top','south','east','top']){
++        await page.evaluate(({p,t})=>window.__setCam(p,t),custom);
++        await flyView(name,{home:name==='top'});
++      }
++
++      const first=await clickView(page,'south');
++      assert.ok(first.after.flying);
++      await progressing(page);
++      const second=await clickView(page,'east');
++      near(second.log.p0,second.before.position,.01);
++      near(second.log.t0,second.before.target,.01);
++      assert.notDeepEqual(second.log.p0,first.log.p0);
++      await progressing(page);
++      const final=await clickView(page,'top',true);
++      near(final.log.p0,final.before.position,.01);
++      near(final.log.t0,final.before.target,.01);
++      await settled(page);
++      await verifyEnd('top');
++      const finalLog=await trace(page);
++      assert.ok(finalLog.endedAt-finalLog.startedAt<=1600);
++      console.log('PASS |',width,'home from sections and custom pose, custom inputs for all views, last rapid click wins');
++
++      const anchor = mobile?{x:190,y:520}:{x:720,y:520};
++      const startInterrupt=async()=>{
++        await page.evaluate(()=>{window.__setCam([0,680,720],[0,-90,0]);window.__goView('east');});
++        await progressing(page);
++      };
++      const verifyInterrupt=async()=>{
++        const log=await trace(page), state=await cam(page);
++        assert.ok(log.canceled&&log.endedAt<log.startedAt+1400,JSON.stringify(log));
++        assert.ok(distance(log.positionAtEnd,log.p1)>60);
++        assert.equal(state.flying,false);
++        assert.equal(state.view,null);
++        assert.ok(await selected(page,null));
++        return log;
++      };
++      await startInterrupt();
++      if (mobile) {
++        const input=await context.newCDPSession(page);
++        const touch=(type,points)=>input.send('Input.dispatchTouchEvent',{type,touchPoints:points});
++        await touch('touchStart',[anchor]);
++        const at=await verifyInterrupt();
++        near((await cam(page)).position,at.positionAtEnd,1);
++        await touch('touchMove',[{x:anchor.x+48,y:anchor.y+25}]);
++        await touch('touchEnd',[]);
++        assert.ok(distance((await cam(page)).position, at.positionAtEnd)>5);
++      } else {
++        await page.mouse.move(anchor.x,anchor.y);
++        await page.mouse.down();
++        const at=await verifyInterrupt();
++        near((await cam(page)).position,at.positionAtEnd,1);
++        await page.mouse.move(anchor.x+54,anchor.y+24);
++        await page.mouse.up();
++        assert.ok(distance((await cam(page)).position,at.positionAtEnd)>5);
++        await startInterrupt();
++        await page.mouse.wheel(0,-160);
++        const wheel=await verifyInterrupt();
++        await page.waitForFunction(p=>Math.hypot(...window.__cam().position.map((x,i)=>x-p[i]))>5,wheel.positionAtEnd);
++      }
++      for (const hook of ['__setCam','__setView']) {
++        await page.evaluate(({hook,p,t})=>{
++          window.__goView('south');
++          if(hook==='__setCam')window[hook](p,t);
++          else window[hook](...p,...t);
++        }, {hook,...custom});
++        assert.equal((await cam(page)).flying,false);
++        near((await cam(page)).position,custom.p);
++        near((await cam(page)).target,custom.t);
++        assert.equal((await trace(page)).canceled,true);
++      }
++      console.log('PASS |',width,mobile?'touch interrupts without snapping, then continues':'drag and wheel interrupt without snapping, then continue','both direct setters cancel');
++
++      await page.evaluate(({p,t})=>{window.__setCam(p,t);window.__goView('south');},custom);
++      await progressing(page);
++      await page.emulateMedia({reducedMotion:'reduce'});
++      await settled(page);
++      await verifyEnd('south');
++      for (const name of ['east','top','south','top']) {
++        const instant=await clickView(page,name,name==='top');
++        assert.equal(instant.after.flying,false);
++        await verifyEnd(name);
++      }
++      await page.emulateMedia({reducedMotion:'no-preference'});
++      const exact=await clickView(page,'top',true);
++      assert.equal(exact.after.flying,false);
++      const close=views.top[device].slice();close[0]+=22;close[1]-=18;
++      await page.evaluate(({p,t})=>window.__setCam(p,t),{p:close,t:views.top.target});
++      const short=await clickView(page,'top',true);
++      assert.deepEqual([short.after.flight.mode,short.after.flight.dur],['lerp',360]);
++      await settled(page);
++      await verifyEnd('top');
++      const shortLog=await trace(page);
++      assert.ok(shortLog.endedAt-shortLog.startedAt<800&&shortLog.maxY<=overviewY+.1);
++      console.log('PASS |',width,'reduce is instant during and before flight, exact and nearby poses skip the arc');
++
++      const compassPose={p:[650,620,400], t:[0,-90,0]};
++      await page.evaluate(({p,t})=>{window.__setCam(p,t);document.getElementById('compass').click();},compassPose);
++      assert.equal((await cam(page)).compassRotating,true);
++      await page.waitForFunction(()=>!window.__cam().compassRotating);
++      const north=await cam(page);
++      assert.ok(Math.abs(north.position[0]-north.target[0])<1&&Math.abs(north.position[1]-compassPose.p[1])<1);
++      const takeover=await page.evaluate(({p,t})=>{
++        window.__setCam(p,t);
++        document.getElementById('compass').click();
++        const before=window.__cam();
++        window.__goView('south');
++        return {before,after:window.__cam(),log:window.__flightLog()};
++      },compassPose);
++      assert.equal(takeover.before.compassRotating,true);
++      assert.equal(takeover.after.compassRotating,false);
++      near(takeover.log.p0,takeover.before.position,.01);
++      await settled(page);
++      await verifyEnd('south');
++
++      const rank=await page.evaluate(()=>{
++        document.getElementById('rankBtn').click();
++        document.querySelector('#rankList li').click();
++        return window.__cam();
++      });
++      assert.deepEqual([rank.flight?.mode,rank.flight?.dur,rank.view],['lerp',1200,null]);
++      await settled(page);
++      const rankLog=await trace(page);
++      assert.ok(!rankLog.canceled&&Math.abs(distance(rankLog.p1,rankLog.t1)-320)<.01);
++      assert.ok(rankLog.maxY<=Math.max(rankLog.p0[1],rankLog.p1[1])+.1);
++      assert.equal(await page.locator('#qcard').evaluate(el=>el.open),true);
++      assert.deepEqual(errors,[]);
++      assert.deepEqual(await page.evaluate(()=>window.flightTestRejections),[]);
++      console.log('PASS |',width,'original compass aligns north and releases camera on view switch; ranking keeps its 1200 ms straight approach, zero console errors');
++    } finally {await context.close();}
++  }
++} finally {await browser.close();}
+--- /dev/null
++++ b/scripts/test_camera_flight_render.mjs
+@@ -0,0 +1,103 @@
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { chromium } from 'playwright-core';
++const browser=await chromium.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/google-chrome',args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
++const base = process.argv[2];
++const evidence = process.env.EVIDENCE_DIR;
++const capture = (page,width,name) => evidence && page.screenshot({path:path.join(evidence,width+'-flight-'+name+'.png'),scale:'css'});
++try{
++  for(const [width,height,top,south,east] of [[390,844,1700,[30,120,1700],[1700,120,-50]],[1280,800,1180,[30,60,1150],[1150,60,-50]]]){
++    if (process.env.FLIGHT_TEST_WIDTH && width!==Number(process.env.FLIGHT_TEST_WIDTH)) continue;
++    const context=await browser.newContext({viewport:{width,height},isMobile:width===390,hasTouch:width===390,deviceScaleFactor:.65});
++    try {
++      await context.addInitScript(()=>localStorage.setItem('tq3d.mapGuideSeen','1'));
++      const page=await context.newPage();
++      const errors=[];
++      page.on('pageerror',e=>errors.push(e.message));
++      page.on('console',e=>{if(e.type()==='error')errors.push(e.text());});
++      await page.clock.install();
++      await page.goto(new URL('./index.html?view=map',base).href,{waitUntil:'domcontentloaded',timeout:120000});
++      await page.waitForFunction(()=>window.__QUAKE_READY__?.quakes,null,{timeout:120000});
++      await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now()+1000)));
++      await page.evaluate(p=>{window.__setCam(p,[30,-165,0]);window.__goView('east');},south);
++      await page.clock.fastForward(704);
++      let read=await page.evaluate(()=>window.__cam());
++      assert.ok(read.flying&&read.position[1]>=top*.99,JSON.stringify(read));
++      await capture(page,width,'crest');
++      await page.clock.fastForward(730);
++      read=await page.evaluate(()=>window.__cam());
++      assert.equal(read.flying,false);
++      assert.ok(read.position.every((x,i)=>Math.abs(x-east[i])<1));
++      await capture(page,width,'east');
++
++      await page.evaluate(()=>{
++        const year=document.getElementById('year');
++        year.value=2004;
++        year.dispatchEvent(new Event('input'));
++        document.getElementById('play').click();
++        window.__goView('top');
++      });
++      await page.clock.fastForward(625);
++      const play=await page.evaluate(()=>({
++        cam:window.__cam(), state:window.__state(),
++        toast:document.getElementById('m7toastText').textContent,
++        show:document.getElementById('m7toast').classList.contains('show'),
++      }));
++      assert.ok(play.cam.flying&&play.state.playing&&play.show&&play.toast.includes('2004'),JSON.stringify(play));
++      await page.evaluate(()=>{
++        document.getElementById('terrainOpacityBtn').click();
++        const slider=document.getElementById('mapOpacity');
++        slider.value=.35;
++        slider.dispatchEvent(new Event('input'));
++      });
++      assert.equal(await page.locator('#opacity').inputValue(), '0.35');
++      await page.clock.fastForward(820);
++      const finish=await page.evaluate(()=>({
++        cam:window.__cam(), state:window.__state(), hintHidden: document.getElementById('quakeHint').hidden,
++        toast:document.getElementById('m7toast').getBoundingClientRect().toJSON(),
++        year:document.getElementById('bigYear').getBoundingClientRect().toJSON(),
++      }));
++      assert.ok(finish.state.playing&&!finish.cam.flying&&finish.cam.view==='top');
++      assert.ok(finish.toast.left>=finish.year.right||finish.toast.right<=finish.year.left||
++        finish.toast.top>=finish.year.bottom||finish.toast.bottom<=finish.year.top);
++      await page.evaluate(()=>{
++        document.getElementById('play').click();
++        document.getElementById('terrainOpacityBtn').click();
++      });
++      await page.clock.fastForward(80);
++      assert.equal(await page.locator('#quakeHint').isVisible(),true);
++      const marks=await page.evaluate(()=>window.__cities().filter(c=>['台北市','台中市','花蓮縣','玉山'].includes(c.name)));
++      assert.ok(marks.length===4&&marks.every(mark=>mark.shown));
++
++      const options=await page.evaluate(()=>{
++        document.getElementById('speed').click();
++        document.getElementById('loop').click();
++        document.getElementById('solo').click();
++        const state=window.__state();
++        return { speed:window.__speed().speed, loop:window.__loop(), state };
++      });
++      assert.equal(options.speed,2);
++      assert.equal(options.loop,true);
++      assert.equal(options.state.uniforms.y0,options.state.uniforms.y1);
++      page.once('dialog', dialog=>dialog.accept());
++      await page.locator('#allData').evaluate(el=>el.click());
++      assert.equal(await page.evaluate(()=>window.__state().scope.y0),1935);
++      const loopStart=await page.evaluate(()=>{
++        document.getElementById('solo').click();
++        const year=document.getElementById('year');
++        year.value=Number(year.max)-1;
++        year.dispatchEvent(new Event('input'));
++        document.getElementById('play').click();
++        return Number(year.max);
++      });
++      let wrapped=false;
++      for(let step=0;step<14;step++){
++        await page.clock.fastForward(500);
++        if(await page.evaluate(y=>window.__state().year<y-2,loopStart)){wrapped=true;break;}
++      }
++      assert.ok(wrapped,'loop returns to the first year');
++      assert.deepEqual(errors,[]);
++      console.log('PASS |',width,'full render with stepped clock, exact east/top, M7 and playback during flight, opacity sync, filters, speed, and loop');
++    } finally {await context.close();}
++  }
++} finally {await browser.close();}
