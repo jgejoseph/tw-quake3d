@@ -19,7 +19,7 @@
   :root{--bg:rgba(10,14,22,.88);--fg:#dde3ee;--mute:#8fa0b5;--acc:#ffb347}
   html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
   #app{position:fixed;inset:0}
-  button,select,#eduLinks .et{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
+  button,select{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
   button:hover,select:hover{border-color:#5b6f94}
   .card{position:fixed;background:var(--bg);border-radius:10px;font-size:13px;line-height:1.5;box-shadow:0 2px 12px rgba(0,0,0,.4);z-index:9}
   #grip{display:none;order:9;width:100%;margin-top:10px;padding:10px 0;text-align:center;font-size:14px;color:inherit;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);border-radius:8px;cursor:pointer}
@@ -30,7 +30,10 @@
   .ln{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px}
   .ln.dash{width:16px;height:0;background:none;border-top:2px dashed #8d98a8;vertical-align:4px}
   #legend div,#platesLegend div{font-size:12px}
-  .grad{height:10px;border-radius:3px}
+  .grad{display:flex;height:10px;overflow:hidden;border-radius:3px}
+  .grad span{flex:1}
+  .sw.split{overflow:hidden;display:inline-flex}
+  .sw.split span{flex:1}
   .gl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
   hr{border:0;border-top:1px solid #2a3446;margin:10px 0 4px}
   details{font-size:11.5px;color:var(--mute);margin-top:8px}
@@ -110,20 +113,30 @@
   .ei.wide{width:auto;padding:0 7px 0 5px;border-radius:9px;gap:3px;display:inline-flex;align-items:center;font:12px/16px system-ui,sans-serif;margin:4px 0 0}
   .ei.wide b{font:700 11px/1 Georgia,serif}
   .ei:hover{background:rgba(255,179,71,.28);border-color:var(--acc)}
-  :is(#eduList,#eduLinks) .eh{color:var(--acc);font-size:12px;margin:8px 0 3px}
-  :is(#eduList,#eduLinks) .et{display:flex;align-items:center;gap:7px;width:100%;text-align:left;margin:3px 0;padding:5px 8px;font-size:12.5px;background:#1c2433}
-  :is(#eduList,#eduLinks) .et{position:relative;transition:border-color .18s,background-color .18s}
-  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{border-color:var(--acc);background:rgba(255,179,71,.08)}
-  :is(#eduList,#eduLinks) .et:focus-visible{outline:1px solid var(--acc);outline-offset:1px}
-  #eduList .et b{display:inline-grid;place-items:center;width:16px;height:16px;flex:none;border-radius:50%;border:1px solid var(--acc);color:var(--acc);font:700 10px/1 Georgia,serif}
-  #eduList .eh:first-child{display:flex;align-items:center;justify-content:space-between}
-  #eduList .snd{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;font-size:11px;line-height:16px;color:var(--mute);background:transparent;border-color:#2e3a50}
+  #edu .knowledge-label{font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.08em;margin:8px 0}
+  #edu .external-label{margin-top:24px}
+  :is(#eduList,#eduLinks) .et{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:8px 16px;text-align:left;font-size:15px;line-height:1.4;color:#eee6da;background:#171a21;border:0;border-left:1px solid var(--acc);border-radius:0;text-decoration:none;cursor:pointer}
+  :is(#eduList,#eduLinks) .et:hover,:is(#eduList,#eduLinks) .et:focus-visible{background:#29251f}
+  #eduLinks .et:hover :is(span:first-child,small){text-decoration:underline}
+  #eduLinks small{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
+  #edu .link-arrow{color:var(--mute);font-size:18px}
+  #eduList .eh{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:8px 0;color:var(--mute);font-size:13px}
+  #eduList .snd{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 8px;font-size:12px;color:var(--mute);background:transparent;border:0}
   #eduList .snd .m{display:none}
   #eduList .snd.off .w{display:none}
   #eduList .snd.off .m{display:inline}
-  #eduList .snd:not(.off){color:#9fdcff}
-  @media (hover:none){ #eduList .snd{display:none} }
-  #eduList .en{font-size:11px}
+  #eduList .snd[aria-pressed="true"]{color:var(--acc)}
+  @media (hover:none){#eduList .snd{display:none}}
+  .edu-segments{display:grid;grid-template-columns:1fr 1fr;padding:0;border:1px solid #4a4742;border-radius:6px}
+  .edu-segments button{border:0;border-radius:0;min-height:44px;padding:8px;background:transparent;color:#eee6da;font-size:13px}
+  .edu-segments button+button{border-left:1px solid #4a4742}
+  .edu-segments button:hover,.edu-segments button[aria-expanded="true"]{background:#29251f;color:var(--acc)}
+  .resource-list{list-style:none;margin:8px 0 0;padding:0}
+  .resource-list a{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;min-height:44px;padding:8px 0;font-size:14px;box-sizing:border-box}
+  .resource-list a small{display:block;font-size:12px;color:var(--mute)}
+  .resource-list .external-note{color:var(--mute);font-size:11px;white-space:nowrap}
+  #panel a,#eduPop .ef a,#eduPop .ef span.more a{color:#eee6da;text-decoration:none;overflow-wrap:anywhere}
+  #panel a:hover,#eduPop .ef a:hover,#eduPop .ef span.more a:hover{text-decoration:underline;text-underline-offset:.18em}
   #eduPop{position:fixed;inset:0;z-index:11;background:rgba(5,8,14,.45);display:grid;place-items:center;padding:12px;box-sizing:border-box}
   #eduPop[hidden]{display:none}
   #eduPop .box{position:relative;width:min(360px,100%);max-height:calc(100% - 24px);overflow:auto;box-sizing:border-box;background:rgba(14,19,29,.97);border:1px solid var(--acc);border-radius:12px;padding:14px 16px 12px;box-shadow:0 6px 24px rgba(0,0,0,.6);font-size:14.5px;line-height:1.65}
@@ -131,7 +144,7 @@
   #eduPop p{margin:0 0 7px}
   #eduPop .x{position:absolute;top:8px;right:8px;padding:0 8px;line-height:24px}
   #eduPop .ef{border-top:1px solid #2a3446;margin-top:8px;padding-top:8px;font-size:12px;color:var(--mute)}
-  #eduPop .ef a{display:inline-block;color:#1a1206;background:var(--acc);font-weight:700;font-size:13.5px;text-decoration:none;padding:5px 12px;border-radius:7px;margin:0 0 5px}
+  #eduPop .ef a{display:inline-block;font-size:13.5px;margin:0 0 8px}
   #eduPop .ef span{display:block}
   #platesLegend .ei{margin-left:5px}
   #platesLegend .ei.wide{margin:0 0 0 5px;vertical-align:1px}
@@ -145,7 +158,7 @@
   #fcard .fs{margin-top:4px}
   #fcard a{color:#9cc3ff}
   #eduPop .ef span.more{margin-top:3px}
-  #eduPop .ef span.more a{display:inline;background:none;color:var(--acc);font-weight:400;font-size:12px;padding:0;text-decoration:underline}
+  #eduPop .ef span.more a{display:inline;font-size:12px}
   #eduPop .ef span.src{margin-top:6px;font-size:11px}
 
   /* ---- 控制面板：單一抽屜＋可收合段落 ---- */
@@ -156,20 +169,24 @@
   #collapse{flex:none;font-size:12.5px;padding:4px 10px}
   #panel.collapsed #body{display:none}
   #panel.collapsed #phead{border-bottom:0}
-  #body{padding:0 12px 10px}
+  #body{padding:8px 16px 16px}
+  #panel{background:#21242b;box-shadow:none}
+  #phead{background:#21242b;padding:8px 16px}
+  #collapse{min-height:44px}
   .acc{margin:0;font-size:inherit;color:inherit}
-  .acc+.acc{border-top:1px solid rgba(255,255,255,.08)}
-  .acc>summary{list-style:none;display:flex;align-items:center;gap:7px;padding:9px 0;cursor:pointer;font-size:13px;font-weight:600;color:var(--fg);user-select:none}
-  .acc>summary::-webkit-details-marker{display:none}
-  .acc>summary::before{content:"";width:6px;height:6px;border-right:1.6px solid var(--mute);border-bottom:1.6px solid var(--mute);transform:rotate(-45deg);transition:transform .15s;margin:0 3px 0 1px}
-  .acc[open]>summary::before{transform:rotate(45deg) translate(-2px,-1px)}
-  .acc>summary:hover{color:#fff}
-  .acc[open]{padding-bottom:10px}
-  .acc .lbl{display:flex;align-items:center;margin:0 0 4px}
-  .acc .lbl.sl{margin-top:6px;margin-bottom:0}
+  .acc+.acc{margin-top:24px}
+  .acc>summary,#sources>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.08em;user-select:none}
+  .acc>summary::-webkit-details-marker,#sources>summary::-webkit-details-marker{display:none}
+  .acc>summary::after,#sources>summary::after{content:"";width:6px;height:6px;margin-inline-end:4px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(-45deg)}
+  .acc[open]>summary::after,#sources[open]>summary::after{transform:rotate(45deg)}
+  .acc>summary:hover,#sources>summary:hover{color:#eee6da}
+  .acc .lbl{display:flex;align-items:center}
   .acc .lbl .val{margin-left:auto;color:var(--fg);font-variant-numeric:tabular-nums}
-  .acc select{width:100%}
-  .note{font-size:11.5px;color:var(--mute);line-height:1.45;margin-top:5px;display:flex;align-items:center;flex-wrap:wrap}
+  .acc select{width:100%;min-height:44px}
+  .setting-caption{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-size:15px}
+  .quake-filter,#panelViews:not([hidden]){margin-top:16px}
+  #panelViews[hidden]{display:none}
+  .note{font-size:12px;color:var(--mute);line-height:1.5;margin-top:8px;display:flex;align-items:center;flex-wrap:wrap}
   #legend{display:grid;grid-template-columns:1fr 1fr;gap:1px 6px;margin:6px 0 2px}
   #legend .grad,#legend .gl{grid-column:1/-1}
   #platesLegend{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.1)}
@@ -182,17 +199,33 @@
   #magMin{margin:4px 0 0}
   .ticks{display:flex;justify-content:space-between;font-size:10.5px;color:var(--mute);padding:0 3px;font-variant-numeric:tabular-nums}
   #magVal{color:var(--acc);font-weight:700}
-  .opt{display:flex;align-items:center;min-height:28px;margin-top:2px}
-  .tg{display:flex;align-items:center;gap:9px;cursor:pointer;line-height:1.3}
-  .tg small{display:block;font-size:11px;color:var(--mute)}
-  .tg input{appearance:none;-webkit-appearance:none;flex:none;width:30px;height:17px;margin:0;border-radius:9px;background:#33405a;position:relative;cursor:pointer;transition:background .15s;vertical-align:middle}
-  .tg input::before{content:"";position:absolute;top:2px;left:2px;width:13px;height:13px;border-radius:50%;background:#cfd8e6;transition:transform .15s}
-  .tg input:checked{background:var(--acc)}
-  .tg input:checked::before{transform:translateX(13px);background:#fff}
-  .tg input:focus-visible{outline:2px solid #9cc3ff;outline-offset:2px}
-  .opt .ei{margin-left:6px}
-  .opt .hint{margin-left:4px}
+  .opt{display:flex;align-items:center;min-height:44px;gap:8px}
+  .tg{display:flex;flex:1;align-items:center;gap:8px;min-height:44px;cursor:pointer;font-size:15px;line-height:1.4}
+  .tg small{display:block;font-size:12px;color:var(--mute)}
+  .tg input{appearance:none;-webkit-appearance:none;flex:none;width:32px;height:18px;margin:0;border:1px solid #737781;border-radius:10px;background:#393c44;position:relative;cursor:pointer;transition:background .15s}
+  .tg input::before{content:"";position:absolute;top:2px;left:2px;width:12px;height:12px;border-radius:50%;background:#ddd8cf;transition:transform .15s}
+  .tg input:checked{background:var(--acc);border-color:var(--acc)}
+  .tg input:checked::before{transform:translateX(14px);background:#272018}
+  #panel .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
+  #panel .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
+  #terrainInfo{font-size:12px;color:var(--mute);line-height:1.5;margin:8px 0}
+  .opacity-setting{display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 8px;font-size:15px}
+  .opacity-setting input{grid-column:1/-1;box-sizing:border-box;min-height:44px;margin:0}
+  #opacityValue,#mapOpacityValue{color:var(--mute);font-size:12px;font-variant-numeric:tabular-nums}
+  #terrainOpacityBtn{position:fixed;z-index:5;top:96px;right:30px;display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;padding:0;border:1px solid rgba(255,255,255,.3);border-radius:8px;color:#eee6da;background:rgba(15,20,30,.84)}
+  #terrainOpacityBtn:hover,#terrainOpacityBtn[aria-expanded="true"]{border-color:var(--acc)}
+  #terrainOpacityPopover{position:fixed;z-index:8;display:flex;align-items:center;gap:8px;padding:8px;background:#21242b;border:1px solid #5a5650;border-radius:8px;box-sizing:border-box}
+  #terrainOpacityPopover[hidden]{display:none}
+  #mapOpacity{writing-mode:vertical-lr;direction:rtl;width:44px;height:var(--map-opacity-height,140px);margin:0}
+  #panel :focus-visible,#terrainOpacityBtn:focus-visible,#mapOpacity:focus-visible{outline-color:var(--acc)}
+  #mapOpacityValue{min-width:4ch;text-align:right}
+  @media (min-width:1001px){body:has(#rank.open) #terrainOpacityBtn{right:348px}}
+  @media (max-width:640px){
+    #terrainOpacityBtn{top:max(calc(187px + env(safe-area-inset-top)),calc(var(--mobile-panel-bottom,68px) + 8px));right:calc(12px + env(safe-area-inset-right))}
+  }
   button.wide{width:100%;margin-top:8px;padding:6px 0;border-radius:8px}
+  #sources{margin-top:16px}
+  #sources a{font-weight:600}
   #sources p{font-size:11.5px;color:var(--mute);margin:0 0 6px;line-height:1.5}
   #sources p b{color:var(--fg);font-weight:600}
   #sources .about{border-left:2px solid rgba(255,255,255,.18);padding-left:8px;margin-bottom:8px}
@@ -202,12 +235,7 @@
   @media (max-width:640px){
     #grip{display:block;width:100%;margin:8px 0 0}
     #panel{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:auto;right:calc(8px + env(safe-area-inset-right));max-height:40%}
-    /* v0.5.11 手機：下拉設定面板改用較亮的藍灰底＋邊框與陰影，跟地圖背景區隔 */
-    #panel{background:#202b40;border:1px solid rgba(156,195,255,.32);box-shadow:0 8px 24px rgba(0,0,0,.65),0 0 0 1px rgba(0,0,0,.35)}
-    #phead{background:#283650;border-bottom-color:rgba(156,195,255,.22)}
-    #panel .acc+.acc{border-top-color:rgba(255,255,255,.12)}
-    #phead{padding:8px 10px}
-    #body{padding:0 10px 10px}
+    #panel{border:1px solid #49464a}
     #phead .sub{font-size:10.5px}
     #panel header{touch-action:none}
     #rank{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(var(--timebar-height,128px) + 16px + env(safe-area-inset-bottom));width:auto;max-height:30%;padding:6px 8px 8px}
@@ -232,9 +260,6 @@
     #yearBars button{min-height:0}
     #panel :is(button,select), #timebar button, #rankClose, #homeBtn, #qcard .x, #eduPop .x{min-width:44px;box-sizing:border-box}
     #yearBars button{min-width:0}
-    #panel .tg{min-height:44px}
-    #panel .ei{width:44px;height:44px;display:inline-grid;place-items:center;border:0;background:none;flex:none;margin:0}
-    #panel .ei b{display:grid;place-items:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--acc)}
     #qcard .ei{min-height:44px}
     .cityTag{font-size:10px}
     #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
@@ -260,7 +285,6 @@
     #mapbar .vb{flex-direction:row;gap:6px;padding:5px 10px;border-radius:8px;font-size:12.5px;white-space:nowrap}
     #mapbar .vb svg{margin:0;width:16px;height:16px}
     #mapbar .vb small{display:none}
-    #body>.acc[hidden]+.acc{border-top:0}
     /* 大年份：畫面水平置中、工具列下方，放大；M7／前 10 名紅色提示放在年份下方，兩者都看得到 */
     #bigYear{left:50%;transform:translateX(-50%);top:calc(var(--barB,66px) + 4px);font-size:60px;line-height:1.1;letter-spacing:2px}
     #m7toast{top:calc(var(--barB,66px) + 82px)}
@@ -329,10 +353,11 @@
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-F1CInVqA.js"></script>
+  <script type="module" crossorigin src="./assets/index-BKD6-ehb.js"></script>
 </head>
 <body>
 <div id="app"></div>
+<template id="atlasIntro">
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <canvas id="ecg" aria-hidden="true"></canvas>
   <div class="intro-content">
@@ -345,8 +370,21 @@
   </div>
   <p id="introSiteName" aria-hidden="true">3D 台灣地震時空圖譜</p>
 </div>
+</template>
 <script>
-{
+(() => {
+  const introKey = 'tq3d.introEntered';
+  const rememberEntry = () => { try { sessionStorage.setItem(introKey, '1'); } catch {} };
+  const directToMap = new URLSearchParams(location.search).get('view') === 'map';
+  let entered = false;
+  try { entered = sessionStorage.getItem(introKey) === '1'; } catch {}
+  if (directToMap || entered) {
+    rememberEntry();
+    return;
+  }
+  const template = document.getElementById('atlasIntro');
+  template.before(template.content);
+
   const intro = document.getElementById('intro');
   const canvas = document.getElementById('ecg');
   const context = canvas.getContext('2d');
@@ -431,6 +469,7 @@
   start.addEventListener('click', event => {
     if (closing || start.disabled) return;
     closing = true;
+    rememberEntry();
     if (event.isTrusted) dispatchEvent(new Event('atlasstart'));
     startRipple = performance.now();
     if (motion.matches) { finish(); return; }
@@ -454,7 +493,7 @@
   motion.addEventListener('change', syncMotion);
   addEventListener('resize', fit);
   syncMotion();
-}
+})();
 </script>
 
 <div id="panel" class="card">
@@ -464,87 +503,90 @@
   </header>
   <div id="body">
     <details class="acc" open>
-      <summary>視角</summary>
-      <div class="views" role="group" aria-label="視角">
-        <button type="button" class="vb" data-view="top" title="從正上方看整個台灣，北方朝上"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 2 10-1 4-3 6-4 8"/><path d="M4 12h3M17 12h3M12 1v1"/></svg><span>台灣鳥瞰</span></button>
-        <button type="button" class="vb" data-view="south" title="由南往北看地底，觀察震源的深度分布"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><circle cx="8" cy="11" r="1"/><circle cx="13" cy="14" r="1"/><circle cx="16" cy="18" r="1"/><circle cx="10" cy="17" r="1"/></svg><span>地底剖面</span><small>由南往北</small></button>
-        <button type="button" class="vb" data-view="east" title="由東往西看，觀察琉球隱沒帶往北斜插的震源"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M5 8l12 12"/></svg><span>琉球隱沒帶</span><small>由東往西</small></button>
-      </div>
-    </details>
-    <details class="acc" open>
-      <summary>規模與資料</summary>
-      <div class="lbl sl">最小規模<span class="val" id="magVal">M3.0 以上</span></div>
-      <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
-      <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-      <div class="note" id="magNote">目前顯示 75,147 筆</div>
-      <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
-    </details>
-    <details class="acc" open>
-      <summary>地圖圖層</summary>
+      <summary>顯示</summary>
       <div class="opt"><label class="tg"><input id="cities" type="checkbox" checked /><span>縣市名稱</span></label></div>
       <div class="opt"><label class="tg"><input id="county" type="checkbox" checked /><span>縣市邊界</span></label></div>
       <div class="opt"><label class="tg"><input id="plates" type="checkbox" /><span>板塊</span></label><button type="button" class="ei" data-edu="3" aria-label="小知識：為什麼台灣這麼多地震？" title="為什麼台灣這麼多地震？"><b>i</b></button></div>
-      <div class="opt"><label class="tg"><input id="faults" type="checkbox" /><span>活動斷層</span></label><span class="hint">（示意位置）</span><button type="button" class="ei" data-edu="fault" aria-label="小知識：活動斷層" title="活動斷層"><b>i</b></button></div>
+      <div class="opt"><label class="tg"><input id="faults" aria-label="活動斷層" aria-describedby="faultNote" type="checkbox" /><span>活動斷層<small id="faultNote">示意位置</small></span></label><button type="button" class="ei" data-edu="fault" aria-label="小知識：活動斷層" title="活動斷層"><b>i</b></button></div>
       <div class="opt"><label class="tg"><input id="ruler" type="checkbox" checked /><span>深度尺</span></label></div>
       <div class="opt"><label class="tg"><input id="frameBox" type="checkbox" checked /><span>方框格線</span></label></div>
+      <div id="panelViews">
+        <div class="views" role="group" aria-label="視角">
+          <button type="button" class="vb" data-view="top" title="從正上方看整個台灣，北方朝上"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 2 10-1 4-3 6-4 8"/><path d="M4 12h3M17 12h3M12 1v1"/></svg><span>台灣鳥瞰</span></button>
+          <button type="button" class="vb" data-view="south" title="由南往北看地底，觀察震源的深度分布"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><circle cx="8" cy="11" r="1"/><circle cx="13" cy="14" r="1"/><circle cx="16" cy="18" r="1"/><circle cx="10" cy="17" r="1"/></svg><span>地底剖面</span><small>由南往北</small></button>
+          <button type="button" class="vb" data-view="east" title="由東往西看，觀察琉球隱沒帶往北斜插的震源"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M5 8l12 12"/></svg><span>琉球隱沒帶</span><small>由東往西</small></button>
+        </div>
+      </div>
     </details>
     <details class="acc" open>
       <summary>圖例</summary>
-      <div class="lbl">點的顏色<button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
+      <div class="setting-caption"><label for="colorMode">點的顏色</label><button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
       <select id="colorMode" aria-label="點的顏色">
         <option value="depth">依深度</option>
         <option value="depthCB">依深度（色弱友善）</option>
         <option value="year">依年份</option>
       </select>
       <div id="legend"></div>
-      <div class="note">點越大＝規模越大<button type="button" class="ei" data-edu="1" aria-label="小知識：點有大有小，是什麼意思？" title="點有大有小，是什麼意思？"><b>i</b></button></div>
+      <div class="setting-caption">點越大＝規模越大<button type="button" class="ei" data-edu="1" aria-label="小知識：點有大有小，是什麼意思？" title="點有大有小，是什麼意思？"><b>i</b></button></div>
       <div id="platesLegend" style="display:none"></div>
+      <div class="quake-filter">
+        <div class="lbl sl">最小規模<span class="val" id="magVal">M3.0 以上</span></div>
+        <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
+        <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+        <div class="note" id="magNote">目前顯示 75,147 筆</div>
+        <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
+      </div>
     </details>
-    <details class="acc">
-      <summary>地形</summary>
-      <div class="note" style="margin-top:0">為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大</div>
-      <div class="lbl sl">地形透明度</div>
-      <input id="opacity" aria-label="地形透明度" type="range" min="0" max="1" step="0.05" value="0.6" />
-      <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
-      <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
+    <details class="acc" open>
+      <summary>地圖圖層</summary>
+      <div class="opacity-setting">
+        <label for="opacity">地形透明度</label>
+        <output id="opacityValue" for="opacity">60%</output>
+        <input id="opacity" type="range" min="0" max="1" step="0.05" value="0.6" />
+      </div>
+      <div id="terrainPeel" hidden>
+        <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
+        <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
+      </div>
       <div class="opt"><label class="tg"><input id="ocean" type="checkbox" checked /><span>海底地形</span></label></div>
-      <div class="opt"><label class="tg"><input id="realH" type="checkbox" /><span>原始高度（地形不放大）</span></label><button type="button" class="ei" data-edu="8" aria-label="小知識：山怎麼這麼高？" title="山怎麼這麼高？"><b>i</b></button></div>
+      <div class="opt"><label class="tg"><input id="realH" aria-label="原始高度" aria-describedby="realHNote" type="checkbox" /><span>原始高度<small id="realHNote">地形不放大</small></span></label><button type="button" class="ei" id="terrainInfoBtn" aria-label="地形高度說明" aria-expanded="false" aria-controls="terrainInfo"><b aria-hidden="true">i</b></button></div>
+      <p id="terrainInfo" hidden>為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大。</p>
     </details>
-    <details class="acc" id="edu">
+    <details class="acc" id="edu" open>
       <summary>地震小知識</summary>
+      <h2 class="knowledge-label">本站製作</h2>
       <div id="eduLinks">
-        <p class="eh">延伸閱讀</p>
         <a class="et" href="./depth-compare.html" target="_blank" rel="noopener">
-          <span class="link-icon" aria-hidden="true">📏</span>
-          <span class="link-copy">312 公里有多深？<small>用台北 101 比一比</small></span>
+          <span>312 公里有多深？<small>用台北 101 比一比</small></span>
           <span class="link-arrow" aria-hidden="true">›</span>
         </a>
         <a class="et" href="./tectonics.html" target="_blank" rel="noopener">
-          <span class="link-icon" aria-hidden="true">🌏</span>
-          <span class="link-copy">臺灣板塊構造<small>影片＋圖解，看懂臺灣為什麼多地震</small></span>
+          <span>臺灣板塊構造<small>影片＋圖解，看懂臺灣為什麼多地震</small></span>
           <span class="link-arrow" aria-hidden="true">›</span>
         </a>
       </div>
       <div id="eduList"></div>
-    </details>
-    <details class="acc" id="sources">
-      <summary>關於與資料來源</summary>
-      <div class="about">
-        <p>本站為個人獨立製作的教育用視覺化，非官方服務，不提供即時地震資訊或預警；即時資訊請見<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署地震測報中心</a>。</p>
-        <p>靈感來自 101事務所的<a href="https://www.youtube.com/watch?v=AB3mBFUOFk4" target="_blank" rel="noopener">影片</a>，本站為獨立開發，與其無合作或背書。</p>
-      </div>
-      <p><b>地震目錄（1935-02-10 至 2025-03-01 06:36）</b>：交通部中央氣象署地震測報中心「地震活動彙整」網頁（<a href="https://scweb.cwa.gov.tw/zh-tw/history" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/zh-tw/history</a>，取得日期 2026-11-10），依中央氣象署<a href="https://scweb.cwa.gov.tw/zh-tw/page/intro/79" target="_blank" rel="noopener">政府網站資料開放宣告</a>利用（查核日期 2026-11-11）。</p>
-      <p><b>地震目錄（2025-03-01 06:36 之後至 2026-09-30，僅規模 3 以上）</b>：提供機關／交通部中央氣象署 地震目錄-本年度地震目錄（E-A0073-001）、地震目錄-歷史地震目錄（E-A0073-002）（<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">氣象資料開放平臺</a>，取得日期 2026-11-11）。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。授權依據：<a href="https://opendata.cwa.gov.tw/about/rules" target="_blank" rel="noopener">氣象資料開放平臺使用規範</a>、<a href="https://data.gov.tw/license" target="_blank" rel="noopener">政府資料開放授權條款</a>（查核日期 2026-11-11）。</p>
-      <p>以上地震資料經本站重新整理、篩選、合併並轉換格式，可能與氣象署公布內容有差異，正式資料以中央氣象署公布者為準；本站內容未經中央氣象署審閱，不代表其建議、認可或贊同。</p>
-      <p>早年測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。預設只顯示 1990 年以後、規模 3 以上的地震。早年深度常記成整數，畫面會出現一層層橫條，這是原始資料本來的樣子。</p>
-      <p><b>縣市界</b>：內政部國土測繪中心 2025 <a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">直轄市、縣市界線(TWD97經緯度)</a>（2025-03-18 版），經 <a href="https://github.com/plotdb/pdmaptw" target="_blank" rel="noopener">plotdb/pdmaptw</a>（MIT）整理並簡化線條。</p>
-      <p><b>活動斷層</b>：經濟部地質調查及礦業管理中心 2021 <a href="https://data.gov.tw/dataset/6697" target="_blank" rel="noopener">活動斷層分布圖</a>（WMS 圖層「1/25,000_臺灣活動斷層分布圖(含名稱)_2021」），本站依其影像描繪簡化示意，非精確位置。</p>
-      <p>以上縣市界與活動斷層資料，依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：<a href="https://data.gov.tw/license" target="_blank" rel="noopener">https://data.gov.tw/license</a></p>
-      <p><b>地形</b>：NOAA NCEI (2022) ETOPO 2022 15 Arc-Second Global Relief Model，<a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">doi:10.25921/fd45-gt74</a>（CC0；不可用於導航）。約 1.85 公里一格；陸地高度放大 15 倍、海底放大 5 倍，地震深度不放大，所以一部分海域地震會看起來浮在海床上方。</p>
-      <p><b>隱沒板塊</b>：USGS Slab2（Hayes et al., 2018, <a href="https://doi.org/10.5066/F7PV6JNV" target="_blank" rel="noopener">doi:10.5066/F7PV6JNV</a>），公有領域。</p>
-      <p><b>板塊邊界</b>：PB2002（Bird, 2003, doi:10.1029/2001GC000252），GeoJSON 由 Hugo Ahlenius、Nordpil 與 Peter Bird 提供，<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen/tectonicplates</a>，授權 ODC-BY 1.0。全球尺度，台灣附近僅供示意。</p>
-      <p><b>程式庫</b>：three.js（MIT）。</p>
-      <p>本站資料為個人整理自中央氣象署等官方與學術機構的公開資料，經程式轉換與視覺化處理，可能有擷取、轉換或更新延遲上的誤差，並非官方正式發布。內容僅供學習與參考，請勿作為防災決策、工程設計、學術引用或任何正式用途的依據；正式資訊請以中央氣象署（<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/</a>）公告為準。</p>
+      <h2 class="knowledge-label external-label">站外資源</h2>
+      <div id="eduResources"></div>
+      <details id="sources">
+        <summary>關於與資料來源</summary>
+        <div class="about">
+          <p>本站為個人獨立製作的教育用視覺化，非官方服務，不提供即時地震資訊或預警；即時資訊請見<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署地震測報中心</a>。</p>
+          <p>靈感來自 101事務所的<a href="https://www.youtube.com/watch?v=AB3mBFUOFk4" target="_blank" rel="noopener">影片</a>，本站為獨立開發，與其無合作或背書。</p>
+        </div>
+        <p><b>地震目錄（1935-02-10 至 2025-03-01 06:36）</b>：交通部中央氣象署地震測報中心「地震活動彙整」網頁（<a href="https://scweb.cwa.gov.tw/zh-tw/history" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/zh-tw/history</a>，取得日期 2026-11-10），依中央氣象署<a href="https://scweb.cwa.gov.tw/zh-tw/page/intro/79" target="_blank" rel="noopener">政府網站資料開放宣告</a>利用（查核日期 2026-11-11）。</p>
+        <p><b>地震目錄（2025-03-01 06:36 之後至 2026-09-30，僅規模 3 以上）</b>：提供機關／交通部中央氣象署 地震目錄-本年度地震目錄（E-A0073-001）、地震目錄-歷史地震目錄（E-A0073-002）（<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">氣象資料開放平臺</a>，取得日期 2026-11-11）。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。授權依據：<a href="https://opendata.cwa.gov.tw/about/rules" target="_blank" rel="noopener">氣象資料開放平臺使用規範</a>、<a href="https://data.gov.tw/license" target="_blank" rel="noopener">政府資料開放授權條款</a>（查核日期 2026-11-11）。</p>
+        <p>以上地震資料經本站重新整理、篩選、合併並轉換格式，可能與氣象署公布內容有差異，正式資料以中央氣象署公布者為準；本站內容未經中央氣象署審閱，不代表其建議、認可或贊同。</p>
+        <p>早年測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。預設只顯示 1990 年以後、規模 3 以上的地震。早年深度常記成整數，畫面會出現一層層橫條，這是原始資料本來的樣子。</p>
+        <p><b>縣市界</b>：內政部國土測繪中心 2025 <a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">直轄市、縣市界線(TWD97經緯度)</a>（2025-03-18 版），經 <a href="https://github.com/plotdb/pdmaptw" target="_blank" rel="noopener">plotdb/pdmaptw</a>（MIT）整理並簡化線條。</p>
+        <p><b>活動斷層</b>：經濟部地質調查及礦業管理中心 2021 <a href="https://data.gov.tw/dataset/6697" target="_blank" rel="noopener">活動斷層分布圖</a>（WMS 圖層「1/25,000_臺灣活動斷層分布圖(含名稱)_2021」），本站依其影像描繪簡化示意，非精確位置。</p>
+        <p>以上縣市界與活動斷層資料，依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。政府資料開放授權條款：<a href="https://data.gov.tw/license" target="_blank" rel="noopener">https://data.gov.tw/license</a></p>
+        <p><b>地形</b>：NOAA NCEI (2022) ETOPO 2022 15 Arc-Second Global Relief Model，<a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">doi:10.25921/fd45-gt74</a>（CC0；不可用於導航）。約 1.85 公里一格；陸地高度放大 15 倍、海底放大 5 倍，地震深度不放大，所以一部分海域地震會看起來浮在海床上方。</p>
+        <p><b>隱沒板塊</b>：USGS Slab2（Hayes et al., 2018, <a href="https://doi.org/10.5066/F7PV6JNV" target="_blank" rel="noopener">doi:10.5066/F7PV6JNV</a>），公有領域。</p>
+        <p><b>板塊邊界</b>：PB2002（Bird, 2003, doi:10.1029/2001GC000252），GeoJSON 由 Hugo Ahlenius、Nordpil 與 Peter Bird 提供，<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen/tectonicplates</a>，授權 ODC-BY 1.0。全球尺度，台灣附近僅供示意。</p>
+        <p><b>程式庫</b>：three.js（MIT）。</p>
+        <p>本站資料為個人整理自中央氣象署等官方與學術機構的公開資料，經程式轉換與視覺化處理，可能有擷取、轉換或更新延遲上的誤差，並非官方正式發布。內容僅供學習與參考，請勿作為防災決策、工程設計、學術引用或任何正式用途的依據；正式資訊請以中央氣象署（<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/</a>）公告為準。</p>
+      </details>
     </details>
     <div id="status"></div>
     <footer class="foot">個人教育作品・非官方・不提供即時地震資訊</footer>
@@ -558,6 +600,13 @@
   <ol id="rankList"></ol>
 </div>
 
+<button type="button" id="terrainOpacityBtn" aria-label="地形透明度" aria-expanded="false" aria-controls="terrainOpacityPopover" title="地形透明度">
+  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5zM3 14l9 5 9-5"/></svg>
+</button>
+<div id="terrainOpacityPopover" role="group" aria-label="地形透明度" hidden>
+  <input id="mapOpacity" aria-label="地形透明度" aria-orientation="vertical" type="range" min="0" max="1" step="0.05" value="0.6" />
+  <output id="mapOpacityValue" for="mapOpacity">60%</output>
+</div>
 <div id="mapbar" role="toolbar" aria-label="地圖工具列"><div class="in"></div></div>
 <div id="bigYear"></div>
 <div id="m7toast"><span id="m7toastText"></span></div>
@@ -594,7 +643,7 @@
     <div id="yearBars" role="group" aria-label="每年地震數，使用方向鍵切換年份"></div>
     <input id="year" aria-label="年份" type="range" min="1990" max="2026" step="1" value="2026" />
   </div>
-  <button id="speed" aria-label="播放速度 1 倍" title="播放速度">1x</button>
+  <button id="speed" aria-label="播放速度 1x" title="播放速度">1x</button>
   <button id="loop" aria-label="循環播放" aria-pressed="false" title="循環播放：播到最後一年自動從頭開始"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
 </div>
 
