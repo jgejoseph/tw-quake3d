@@ -2,7 +2,7 @@
 <html lang="zh-Hant-TW">
 <head>
 <meta charset="utf-8">
-<link rel="icon" href="data:,">
+<link rel="icon" type="image/png" href="./assets/favicon.png">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>312 公里有多深？震源深度高度比較（示意）</title>
 <link rel="stylesheet" href="./reference-pages.css">
@@ -37,9 +37,14 @@ td.big{color:var(--accent);font-weight:700}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="site-header">
+  <a href="./index.html?view=map">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M3 11 12 4l9 7M6 10v9h12v-9"/></svg>
+    <span>3D 台灣地震時空圖譜</span>
+  </a>
+</header>
+<main class="wrap">
 <header>
-  <a class="home-link" href="./index.html">← 回到首頁</a>
   <h1>312 公里有多深？</h1>
   <section class="card event-summary" aria-label="本站資料範圍內最深的地震">
     <p class="summary">本站資料（中央氣象署地震目錄，1935-02-10 至 2026-09-30；2025 年 3 月起僅收規模 3 以上）中最深的地震：2012-12-08 22:26:54（臺灣時間），震源深度 <strong class="hero">312.0 km</strong>，ML 6.2。</p>
@@ -82,22 +87,24 @@ td.big{color:var(--accent);font-weight:700}
   ・成年人身高、民航機巡航高度是<b>示意取值</b>：成年人取 1.7 公尺（示意用的整數，不是調查平均值；國健署委託研究的臺灣 19 歲以上成人實際平均身高：合計 163.0、男 169.3、女 157.0 cm）；民航機巡航高度約 9～12 公里（約略值），這裡取 10,000 公尺。</p>
 </section>
 
-<section class="card" id="sources">
-  <h2>資料出處（核對日期：2026-11-18）</h2>
+<details class="card" id="sources">
+  <summary>資料出處（8 筆，核對日期 2026-11-18）</summary>
   <ol class="src">
-    <li>震源（312.0 公里，M6.2，基隆市政府東北方 92.3 公里 (位於台灣東北部海域)）：中央氣象署地震測報中心 地震資訊頁<br><a href="https://scweb.cwa.gov.tw/zh-tw/earthquake/details/2012120822265462">https://scweb.cwa.gov.tw/zh-tw/earthquake/details/2012120822265462</a></li>
-    <li>成年人（1.7 公尺，示意用的整數，不是調查平均值）：實際平均身高見衛生福利部國民健康署委託研究計畫《國民營養健康狀況變遷調查（106–109 年）成果報告》表 3.5.1，19 歲以上身高加權平均：合計 163.0、男 169.3、女 157.0 cm；報告註明內容不代表國健署立場<br><a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=3999&amp;pid=15562">https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=3999&amp;pid=15562</a></li>
-    <li>台北 101（508 公尺）：台北 101 官網「關於台北101」<br><a href="https://www.taipei-101.com.tw/tw/corporate/about">https://www.taipei-101.com.tw/tw/corporate/about</a></li>
-    <li>杜拜塔 Burj Khalifa（828 公尺）：Council on Vertical Urbanism（CVU，2025 年 10 月由 CTBUH 改名）世界高樓資料庫 The Skyscraper Center<br><a href="https://www.skyscrapercenter.com/building/burj-khalifa/3">https://www.skyscrapercenter.com/building/burj-khalifa/3</a></li>
-    <li>玉山（3,952 公尺）：內政部國家公園署「玉山有多高 最新測量數據出爐」（官方維持以 3,952 公尺代表）；內政部國土測繪中心「玉山高度測量」最新成果 3,952.433 ± 0.046 公尺<br><a href="https://www.nps.gov.tw/ch/titlelist/parknews/1270">https://www.nps.gov.tw/ch/titlelist/parknews/1270</a><br><a href="https://www.nlsc.gov.tw/cp.aspx?n=1486">https://www.nlsc.gov.tw/cp.aspx?n=1486</a></li>
-    <li>聖母峰（8,848.86 公尺）：中國與尼泊爾於 2020-12-08 共同宣布的雪面高程（中華人民共和國外交部發布之兩國元首互致信函新聞稿）<br><a href="https://www.mfa.gov.cn/eng/gjhdq_665435/2675_665437/2752_663508/2754_663512/202406/t20240607_11411566.html">https://www.mfa.gov.cn/eng/gjhdq_665435/2675_665437/2752_663508/2754_663512/202406/t20240607_11411566.html</a></li>
-    <li>民航機巡航高度（約 9～12 公里（約略值）；代表值 10,000 公尺）：交通部民用航空局《飛航規則》附表二 巡航空層表（飛航空層 FL290 至 FL410 實施 1,000 呎垂直隔離）。依《飛航規則》第 2 條，飛航空層（FL）是以 1,013.2 百帕標準氣壓為基準的空層，屬<b>氣壓高度</b>，不是離地或海拔的幾何高度；「約 9～12 公里」是概略換算的約略值，不是民航局公布的典型巡航高度<br><a href="https://www.caa.gov.tw/FileAtt.ashx?id=5941&amp;lang=1">https://www.caa.gov.tw/FileAtt.ashx?id=5941&amp;lang=1</a><br><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090014">https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090014</a></li>
-    <li>零點定義：中央氣象署數位科普網「震源、震央，傻傻分不清！」（地震深度指震央與震源之間的距離）；CVU 高度定義（從最低的主要戶外行人入口量起）<br><a href="https://pweb.cwa.gov.tw/PopularScience/ec/ec_9.html">https://pweb.cwa.gov.tw/PopularScience/ec/ec_9.html</a><br><a href="https://www.skyscrapercenter.com/building/burj-khalifa/3">https://www.skyscrapercenter.com/building/burj-khalifa/3</a></li>
+    <li>震源（312.0 公里，M6.2，基隆市政府東北方 92.3 公里 (位於台灣東北部海域)）：中央氣象署地震測報中心 地震資訊頁<br><a href="https://scweb.cwa.gov.tw/zh-tw/earthquake/details/2012120822265462">中央氣象署 地震資訊頁</a></li>
+    <li>成年人（1.7 公尺，示意用的整數，不是調查平均值）：實際平均身高見衛生福利部國民健康署委託研究計畫《國民營養健康狀況變遷調查（106–109 年）成果報告》表 3.5.1，19 歲以上身高加權平均：合計 163.0、男 169.3、女 157.0 cm；報告註明內容不代表國健署立場<br><a href="https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=3999&amp;pid=15562">國民健康署 調查成果報告</a></li>
+    <li>台北 101（508 公尺）：台北 101 官網「關於台北101」<br><a href="https://www.taipei-101.com.tw/tw/corporate/about">台北 101 官網</a></li>
+    <li>杜拜塔 Burj Khalifa（828 公尺）：Council on Vertical Urbanism（CVU，2025 年 10 月由 CTBUH 改名）世界高樓資料庫 The Skyscraper Center<br><a href="https://www.skyscrapercenter.com/building/burj-khalifa/3">世界高樓資料庫 杜拜塔</a></li>
+    <li>玉山（3,952 公尺）：內政部國家公園署「玉山有多高 最新測量數據出爐」（官方維持以 3,952 公尺代表）；內政部國土測繪中心「玉山高度測量」最新成果 3,952.433 ± 0.046 公尺<br><a href="https://www.nps.gov.tw/ch/titlelist/parknews/1270">國家公園署 玉山高度</a><br><a href="https://www.nlsc.gov.tw/cp.aspx?n=1486">國土測繪中心 玉山高度測量</a></li>
+    <li>聖母峰（8,848.86 公尺）：中國與尼泊爾於 2020-12-08 共同宣布的雪面高程（中華人民共和國外交部發布之兩國元首互致信函新聞稿）<br><a href="https://www.mfa.gov.cn/eng/gjhdq_665435/2675_665437/2752_663508/2754_663512/202406/t20240607_11411566.html">中國外交部 聖母峰雪面高程</a></li>
+    <li>民航機巡航高度（約 9～12 公里（約略值）；代表值 10,000 公尺）：交通部民用航空局《飛航規則》附表二 巡航空層表（飛航空層 FL290 至 FL410 實施 1,000 呎垂直隔離）。依《飛航規則》第 2 條，飛航空層（FL）是以 1,013.2 百帕標準氣壓為基準的空層，屬<b>氣壓高度</b>，不是離地或海拔的幾何高度；「約 9～12 公里」是概略換算的約略值，不是民航局公布的典型巡航高度<br><a href="https://www.caa.gov.tw/FileAtt.ashx?id=5941&amp;lang=1">民用航空局 巡航空層表</a><br><a href="https://law.moj.gov.tw/LawClass/LawAll.aspx?pcode=K0090014">全國法規資料庫 飛航規則</a></li>
+    <li>零點定義：中央氣象署數位科普網「震源、震央，傻傻分不清！」（地震深度指震央與震源之間的距離）；CVU 高度定義（從最低的主要戶外行人入口量起）<br><a href="https://pweb.cwa.gov.tw/PopularScience/ec/ec_9.html">中央氣象署 震源與震央</a><br><a href="https://www.skyscrapercenter.com/building/burj-khalifa/3">世界高樓資料庫 高度定義</a></li>
   </ol>
   <p class="note">地震另以 tw-quake3d 專案資料（氣象署地震目錄整理）交叉核對同一筆：深度 312.01 公里、規模 6.23。本頁為獨立示意原型，數值以上列來源為準。</p>
-  <p class="note">本站資料為個人整理自中央氣象署等官方與學術機構的公開資料，經程式轉換與視覺化處理，可能有擷取、轉換或更新延遲上的誤差，並非官方正式發布。內容僅供學習與參考，請勿作為防災決策、工程設計、學術引用或任何正式用途的依據；正式資訊請以中央氣象署（<a href="https://scweb.cwa.gov.tw/">https://scweb.cwa.gov.tw/</a>）公告為準。</p>
-</section>
-</div>
+</details>
+<footer class="reference-note">
+  <p class="note">本站資料為個人整理自中央氣象署等官方與學術機構的公開資料，經程式轉換與視覺化處理，可能有擷取、轉換或更新延遲上的誤差，並非官方正式發布。內容僅供學習與參考，請勿作為防災決策、工程設計、學術引用或任何正式用途的依據；正式資訊請以中央氣象署（<a href="https://scweb.cwa.gov.tw/">地震測報中心</a>）公告為準。</p>
+</footer>
+</main>
 
 <script>
 (() => {
