@@ -76,10 +76,12 @@
      #qcard .ei{min-height:44px}
      .cityTag{font-size:10px}
      #bigYear{left:calc(14px + env(safe-area-inset-left));top:calc(var(--mobile-panel-bottom,68px) + 12px);font-size:34px}
-@@ -285,13 +281,15 @@
+@@ -283,16 +279,25 @@
+   }
+   #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;transition:opacity 1.2s ease;padding:16px}
    #intro.hide{opacity:0}
-   #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
-   #intro .intro-content{position:relative;text-align:center}
+-  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
+-  #intro .intro-content{position:relative;text-align:center}
 -  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;text-shadow:0 0 18px rgba(120,170,255,.35)}
 -  #introTitle{font-size:clamp(26px,5.2vw,48px);letter-spacing:.08em}
 -  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,40px);letter-spacing:.18em;font-weight:300}
@@ -87,47 +89,135 @@
 -  #intro .intro-actions{display:flex;justify-content:center;gap:8px}
 -  #intro button,#mapGuide button{min-width:44px;min-height:44px}
 -  #intro button:disabled{opacity:.5;cursor:default}
-+  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
-+  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em}
-+  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,38px);letter-spacing:.05em}
-+  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px;min-height:1.5em}
-+  #enterMap{min-width:108px;min-height:44px}
+-  @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
++  #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
++  #intro .intro-content{position:relative;text-align:center;max-width:100%}
++  .intro-copy{display:grid;place-items:center;min-height:1.6em}
++  #introTitle,#introTxt,#introSiteName{margin:0;color:#e8eef7;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
++  #introTitle,#introTxt{grid-area:1 / 1}
++  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em;animation:introFadeIn .8s ease both,introFadeOut .8s ease 2.2s forwards}
++  #introTxt{font-size:clamp(23px,4.5vw,42px);letter-spacing:.05em;animation:introFadeIn .8s ease 3s both}
++  #introSiteName{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;letter-spacing:.06em;color:#758195;animation:introFadeIn .8s ease 3s both}
++  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0 6px;min-height:1.5em}
++  #enterMap{min-width:108px;min-height:44px;border:0;background:transparent;color:#e8e2d6;letter-spacing:.14em;font-size:16px;visibility:hidden;opacity:0}
++  #enterMap.ready{visibility:visible;animation:introFadeIn .8s ease both}
++  #enterMap span{padding:0 2px 4px;border-bottom:1px dotted rgba(232,226,214,.42)}
++  #enterMap:enabled:hover,#enterMap:enabled:focus-visible{color:#fff9ed}
++  #enterMap:enabled:hover span,#enterMap:enabled:focus-visible span{border-bottom-style:solid;border-bottom-color:#fff9ed}
++  button#enterMap:focus-visible{outline:none}
++  #enterMap:disabled{color:#8290a3;cursor:default}
 +  #mapGuide button{min-width:44px;min-height:44px}
-+  #enterMap:disabled{opacity:.6;cursor:default}
-+  #enterMap:enabled{border-color:var(--acc);background:#211b16;color:#fff1db}
-+  button#enterMap:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
-   @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
++  @keyframes introFadeIn{from{opacity:0}to{opacity:1}}
++  @keyframes introFadeOut{from{opacity:1}to{opacity:0}}
    #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
    #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
-@@ -329,10 +327,7 @@
-     <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
-     <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
-     <p id="introStatus" role="status">載入中… 0%</p>
+   #quakeHint button{min-height:44px;border:0;background:none}
+@@ -314,8 +319,8 @@
+   }
+   @media (prefers-reduced-motion:reduce){
+     #intro{transition:none}
+-    #intro canvas{display:none}
+-    #introTitle,#introTxt{animation:none;opacity:1}
++    #introTitle{animation:none;opacity:0}
++    #introTxt,#introSiteName,#enterMap.ready{animation:none;opacity:1}
+     #m7toast,#m7toastText{transition:none}
+   }
+ </style>
+@@ -326,14 +331,14 @@
+ <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+   <canvas id="ecg" aria-hidden="true"></canvas>
+   <div class="intro-content">
+-    <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
+-    <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+-    <p id="introStatus" role="status">載入中… 0%</p>
 -    <div class="intro-actions">
 -      <button id="enterMap" type="button" disabled>開始</button>
 -      <button id="skipIntro" type="button">略過</button>
--    </div>
-+    <button id="enterMap" type="button" disabled>載入中…</button>
++    <div class="intro-copy">
++      <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
++      <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+     </div>
++    <p id="introStatus" role="status">載入中… 0%</p>
++    <button id="enterMap" type="button" disabled><span>載入中…</span></button>
    </div>
++  <p id="introSiteName" aria-hidden="true">3D 台灣地震時空圖譜</p>
  </div>
  <script>
-@@ -343,11 +338,10 @@
+ {
+@@ -342,45 +347,46 @@
+   const context = canvas.getContext('2d');
    const pulse = document.getElementById('introPulse');
    const status = document.getElementById('introStatus');
++  const slogan = document.getElementById('introTxt');
    const start = document.getElementById('enterMap');
 -  const skip = document.getElementById('skipIntro');
++  const startLabel = start.querySelector('span');
    const motion = matchMedia('(prefers-reduced-motion: reduce)');
    const openedAt = performance.now();
-   const interval = 2400, lifetime = 7200, minimum = 3200;
+-  const interval = 2400, lifetime = 7200, minimum = 3200;
 -  let frame = 0, dataReady = false, failed = false, requested = false, closing = false;
-+  let frame = 0, dataReady = false, closing = false;
++  const interval = 3600, lifetime = 9000;
++  let frame = 0, dataReady = false, textReady = false, closing = false, startRipple = null;
 
    function fit() {
-     if (!context || motion.matches) return;
-@@ -395,42 +389,38 @@
+-    if (!context || motion.matches) return;
++    if (!context) return;
+     const ratio = Math.min(2, devicePixelRatio || 1);
+     canvas.width = innerWidth * ratio;
+     canvas.height = innerHeight * ratio;
+     context.setTransform(ratio, 0, 0, ratio, 0, 0);
++    if (motion.matches) paint(4200);
+   }
+-  function draw(now) {
++  function rings(x, y, radius, opacity) {
++    for (let ring = 0; ring < 3; ring++) {
++      const r = radius - ring * 14;
++      if (r <= 2) continue;
++      context.beginPath();
++      context.ellipse(x, y, r, r * .62, 0, 0, 7);
++      context.lineWidth = ring ? 1 : 1.3;
++      context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
++      context.stroke();
++    }
++  }
++  function paint(elapsed, rippleAge) {
+     const bounds = pulse.getBoundingClientRect();
+     const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
+     const extent = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
+-    const elapsed = now - openedAt;
+     context.clearRect(0, 0, innerWidth, innerHeight);
+     for (let tick = Math.max(0, Math.floor((elapsed - lifetime) / interval) + 1); tick * interval <= elapsed; tick++) {
+       const age = (elapsed - tick * interval) / lifetime;
+-      const radius = 8 + (1 - (1 - age) ** 2.2) * extent * .9;
+-      const opacity = (1 - age) ** 1.6 * .32;
+-      for (let ring = 0; ring < 3; ring++) {
+-        const r = radius - ring * 14;
+-        if (r <= 2) continue;
+-        context.beginPath();
+-        context.ellipse(x, y, r, r * .62, 0, 0, 7);
+-        context.lineWidth = ring ? 1 : 1.6;
+-        context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
+-        context.stroke();
+-      }
++      rings(x, y, 8 + (1 - (1 - age) ** 2.2) * extent * .9, (1 - age) ** 1.6 * .23);
+     }
+-    const glow = context.createRadialGradient(x, y, 0, x, y, 60);
+-    glow.addColorStop(0, 'rgba(120,170,255,' + (.1 * (1 - (elapsed % interval) / interval)).toFixed(3) + ')');
+-    glow.addColorStop(1, 'rgba(120,170,255,0)');
+-    context.fillStyle = glow;
+-    context.fillRect(x - 60, y - 60, 120, 120);
++    if (rippleAge >= 0 && rippleAge < 1) rings(x, y, 8 + rippleAge * extent, (1 - rippleAge) * .45);
++  }
++  function draw(now) {
++    paint(2600 + now - openedAt, startRipple === null ? -1 : (now - startRipple) / 1100);
+     frame = requestAnimationFrame(draw);
+   }
+   function finish() {
+@@ -394,47 +400,49 @@
+     dispatchEvent(new Event('atlasenter'));
    }
    function update() {
-     const animationDone = motion.matches || performance.now() - openedAt >= minimum;
+-    const animationDone = motion.matches || performance.now() - openedAt >= minimum;
 -    start.disabled = closing || !dataReady || failed || !animationDone;
 -    if (closing || !animationDone || !requested || (!dataReady && !failed)) return;
 -    closing = true;
@@ -135,29 +225,36 @@
 -    intro.classList.add('hide');
 -    intro.addEventListener('transitionend', finish, { once: true });
 -    setTimeout(finish, 1300);
-+    if (closing || !dataReady || !animationDone || !start.disabled) return;
-+    status.textContent = '';
-+    start.textContent = '開始';
++    if (closing || !dataReady || (!motion.matches && !textReady) || !start.disabled) return;
++    startLabel.textContent = '開始';
++    start.classList.add('ready');
 +    start.disabled = false;
 +    start.focus({ preventScroll: true });
    }
    function syncMotion() {
      cancelAnimationFrame(frame);
 -    if (!motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
--    update();
--  }
--  function enter() {
--    requested = true;
-+    if (!closing && !motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
++    fit();
++    if (!motion.matches && context) frame = requestAnimationFrame(draw);
      update();
    }
+-  function enter() {
+-    requested = true;
++  slogan.addEventListener('animationend', event => {
++    if (event.animationName !== 'introFadeIn') return;
++    textReady = true;
+     update();
+-  }
 -
 -  start.addEventListener('click', enter);
 -  skip.addEventListener('click', enter);
 -  // Keep keyboard navigation inside the welcome screen until the map is revealed.
-+  start.addEventListener('click', () => {
++  });
++  start.addEventListener('click', event => {
 +    if (closing || start.disabled) return;
 +    closing = true;
++    if (event.isTrusted) dispatchEvent(new Event('atlasstart'));
++    startRipple = performance.now();
 +    if (motion.matches) { finish(); return; }
 +    intro.classList.add('hide');
 +    intro.addEventListener('transitionend', finish, { once: true });
@@ -178,16 +275,20 @@
 -    status.textContent = failed ? '載入失敗，請重新整理' : '載入完成';
 +    if (error) {
 +      status.textContent = '載入失敗，請重新整理';
-+      start.textContent = '開始';
 +      return;
 +    }
 +    dataReady = true;
++    status.textContent = '';
      update();
    };
 -  skip.focus({ preventScroll: true, focusVisible: false });
    motion.addEventListener('change', syncMotion);
    addEventListener('resize', fit);
    syncMotion();
+-  setTimeout(update, minimum);
+ }
+ </script>
+
 --- a/src/main.js
 +++ b/src/main.js
 @@ -374,41 +374,38 @@
@@ -277,6 +378,76 @@
      .map(el => el.getBoundingClientRect())
      .filter(box => box.width && box.height);
    blockers.push(...m7MapBounds());
+@@ -775,7 +773,45 @@
+ window.__alerts = () => alerts.map(a => ({ text: a.label.textContent, shown: a.label.style.display !== 'none' }));
+
+ // ---- 低頻音效（WebAudio，預設靜音）----
+-const audio = { ctx: null, on: false, tones: 0 };
++const soundToggle = $('sound');
++const soundPreference = 'tq3d.sound';
++try { soundToggle.checked = localStorage.getItem(soundPreference) === '1'; } catch {}
++const audio = { ctx: null, on: soundToggle.checked, tones: 0 };
++
++function getAudioContext() {
++  const AudioContext = window.AudioContext || window.webkitAudioContext;
++  if (!audio.ctx && AudioContext) audio.ctx = new AudioContext();
++  return audio.ctx;
++}
++
++function playIntroRumble(ctx) {
++  const oscillator = ctx.createOscillator();
++  const envelope = ctx.createGain();
++  const now = ctx.currentTime;
++  oscillator.type = 'sine';
++  oscillator.frequency.value = 58;
++  envelope.gain.setValueAtTime(0, now);
++  envelope.gain.linearRampToValueAtTime(.15, now + .025);
++  envelope.gain.exponentialRampToValueAtTime(.0001, now + .925);
++  envelope.gain.linearRampToValueAtTime(0, now + .935);
++  oscillator.connect(envelope).connect(ctx.destination);
++  oscillator.onended = () => { oscillator.disconnect(); envelope.disconnect(); };
++  oscillator.start(now);
++  oscillator.stop(now + .94);
++}
++
++addEventListener('atlasstart', () => {
++  if (!audio.on) return;
++  // Open or resume Web Audio inside the Start gesture. Leave the iOS audio
++  // session and media channel alone so the system silent switch can apply.
++  try {
++    const ctx = getAudioContext();
++    if (!ctx) return;
++    if (ctx.state === 'running') playIntroRumble(ctx);
++    else ctx.resume().then(() => { if (audio.on) playIntroRumble(ctx); }).catch(() => {});
++  } catch {}
++});
++
+ // 地鳴聲：低通濾波的棕色噪音（隆隆）＋次低音正弦＋緩慢起伏，規模越大越低、越長、越大聲
+ const noiseBufs = new WeakMap();
+ function brownNoise(ctx) {
+@@ -831,9 +867,7 @@
+   try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch {} // iOS 17+：靜音鍵開著也能出聲
+   if (!keepAlive) { keepAlive = new Audio(silentWav()); keepAlive.loop = true; keepAlive.setAttribute('playsinline', ''); } // 較舊 iOS：用媒體聲道避開靜音鍵
+   keepAlive.play().catch(() => {});
+-  const C = window.AudioContext || window.webkitAudioContext;
+-  if (!audio.ctx) audio.ctx = new C();
+-  const ctx = audio.ctx;
++  const ctx = getAudioContext();
+   const sb = ctx.createBufferSource(); sb.buffer = ctx.createBuffer(1, 1, 22050); sb.connect(ctx.destination); sb.start(0); // 經典 iOS 解鎖
+   return ctx.state === 'running' ? Promise.resolve() : ctx.resume();
+ }
+@@ -855,8 +889,9 @@
+   } catch (e) { console.warn('blip', e); }
+ }
+ window.__blip = uiBlip;
+-$('sound').addEventListener('click', e => {
+-  audio.on = e.target.checked;
++soundToggle.addEventListener('click', () => {
++  audio.on = soundToggle.checked;
++  try { localStorage.setItem(soundPreference, audio.on ? '1' : '0'); } catch {}
+   if (audio.on) unlockAudio().then(() => tone(5.2, 0)).catch(err => console.warn('audio', err)); // 打開時先響一聲
+   else keepAlive?.pause();
+ });
 --- a/src/edu.js
 +++ b/src/edu.js
 @@ -44,7 +44,7 @@
@@ -301,11 +472,12 @@
    if (u === '/tw-quake3d') { res.writeHead(301, { Location: PREFIX }); return res.end(); }
 --- a/scripts/run-tests.mjs
 +++ b/scripts/run-tests.mjs
-@@ -22,6 +22,7 @@
+@@ -22,6 +22,8 @@
    results.push(await run('scripts/test_quake_card_touch.mjs'));
    results.push(await run('scripts/test_welcome_timebar_hint.mjs'));
    results.push(await run('scripts/test_city_labels.mjs'));
 +  results.push(await run('scripts/test_ui_polish.mjs'));
++  results.push(await run('scripts/test_intro_cycle.mjs'));
  }
  results.push(await run('reg56.mjs'));
  results.push(await run('v0510_check.mjs'));
@@ -317,17 +489,19 @@
        assert.equal(await checkPaused(page), true);
 -      assert.equal(await welcome.locator('[role=status]').innerText(), '載入完成');
 +      assert.equal(await welcome.locator('[role=status]').innerText(), '');
-+      assert.deepEqual(await welcome.getByRole('button').allTextContents(), ['開始']);
++      assert.deepEqual(await welcome.locator('button').allTextContents(), ['開始']);
 +      assert.equal(await page.evaluate(() => document.activeElement.id), 'enterMap');
        assert.equal(await welcome.isVisible(), true);
        await capture(page, 'intro-' + device);
        await enterAtlas(page);
-@@ -99,13 +101,16 @@
+@@ -98,14 +100,17 @@
+     const welcome = page.locator('#intro');
      const before = await welcome.locator('#introTitle').evaluate(el => getComputedStyle(el).animationName);
      assert.equal(before, 'none');
-     assert.equal(await welcome.locator('canvas').isHidden(), true);
+-    assert.equal(await welcome.locator('canvas').isHidden(), true);
 -    await welcome.getByRole('button', { name: '略過' }).click();
-+    assert.deepEqual(await welcome.getByRole('button').allTextContents(), ['載入中…']);
++    assert.equal(await welcome.locator('canvas').isVisible(), true);
++    assert.deepEqual(await welcome.locator('button').allTextContents(), ['載入中…']);
 +    await page.keyboard.press('Space');
      assert.equal(await welcome.isVisible(), true);
      assert.equal(await welcome.locator('#enterMap').isDisabled(), true);
@@ -367,7 +541,7 @@
            report.plate ||= canvas.some(box => box.kind === 'plate');
 --- /dev/null
 +++ b/scripts/test_ui_polish.mjs
-@@ -0,0 +1,122 @@
+@@ -0,0 +1,124 @@
 +import assert from 'node:assert/strict';
 +import path from 'node:path';
 +import { chromium } from 'playwright-core';
@@ -405,16 +579,16 @@
 +      const fontResponse = page.waitForResponse(response => response.url() === new URL('./assets/fonts/iansui-intro.woff2', base).href);
 +      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
 +      const welcome = page.locator('#intro');
-+      const start = welcome.getByRole('button');
++      const start = welcome.locator('button');
 +      assert.equal(await start.count(), 1);
-+      assert.equal(await start.innerText(), '載入中…');
++      assert.equal(await start.textContent(), '載入中…');
 +      assert.equal(await start.isDisabled(), true);
 +      const font = await fontResponse;
 +      assert.ok(font.ok());
 +      const fontBytes = (await font.body()).length;
 +      assert.ok(fontBytes < 50000);
 +      await page.evaluate(() => document.fonts.ready);
-+      await page.waitForFunction(() => Number(getComputedStyle(document.getElementById('introTitle')).opacity) === 1);
++      await page.waitForFunction(() => Number(getComputedStyle(document.getElementById('introTxt')).opacity) === 1);
 +      assert.equal(await page.evaluate(() => [...document.fonts].some(face => face.family === 'Iansui Intro' && face.status === 'loaded')), true);
 +      assert.equal(await page.locator('#introTitle, #introTxt').evaluateAll(titles =>
 +        titles.every(title => getComputedStyle(title).fontFamily.startsWith('"Iansui Intro"') && getComputedStyle(title).textShadow === 'none')), true);
@@ -427,10 +601,12 @@
 +      assert.equal(await welcome.locator('[role=status]').innerText(), '');
 +      const button = await start.evaluate(el => {
 +        const r = el.getBoundingClientRect(), style = getComputedStyle(el);
-+        return { width: r.width, height: r.height, border: style.borderTopColor, outline: style.outlineColor, shadow: style.boxShadow, image: style.backgroundImage };
++        return { width: r.width, height: r.height, border: style.borderTopWidth, shadow: style.boxShadow,
++          background: style.backgroundColor, underline: getComputedStyle(el.querySelector('span')).borderBottomStyle };
 +      });
 +      assert.ok(button.width >= 44 && button.height >= 44);
-+      assert.deepEqual([button.border, button.outline, button.shadow, button.image], [amber, amber, 'none', 'none']);
++      assert.deepEqual([button.border, button.shadow, button.background, button.underline], ['0px', 'none', 'rgba(0, 0, 0, 0)', 'solid']);
++      await page.waitForFunction(() => Number(getComputedStyle(document.getElementById('enterMap')).opacity) === 1);
 +      await capture(page, device + '-ready');
 +      await page.keyboard.press(mobile ? 'Space' : 'Enter');
 +      await welcome.waitFor({ state: 'detached' });
@@ -489,4 +665,174 @@
 +      await context.close();
 +    }
 +  }
++} finally { await browser.close(); }
+--- /dev/null
++++ b/scripts/test_intro_cycle.mjs
+@@ -0,0 +1,167 @@
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { chromium } from 'playwright-core';
++
++const base = process.argv[2], evidence = process.env.EVIDENCE_DIR;
++const browser = await chromium.launch({
++  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
++});
++const capture = (page, name) => evidence && page.screenshot({ path: path.join(evidence, name + '.png'), scale: 'css' });
++const atlasReady = page => page.waitForFunction(() => document.activeElement?.id === 'enterMap' && !document.activeElement.disabled, null, { timeout: 60000 });
++const introAudio = page => page.evaluate(() => window.audioStarts);
++const waitForEnter = page => page.locator('#intro').waitFor({ state: 'detached' });
++
++async function createContext(options) {
++  const context = await browser.newContext(options);
++  await context.addInitScript(() => {
++    window.audioStarts = [];
++    window.gainRamps = [];
++    const originalOscillator = AudioContext.prototype.createOscillator;
++    AudioContext.prototype.createOscillator = function (...args) {
++      const oscillator = originalOscillator.apply(this, args);
++      const start = oscillator.start;
++      oscillator.start = function (at) {
++        window.audioStarts.push({ frequency: this.frequency.value, type: this.type, at, activation: navigator.userActivation.hasBeenActive });
++        return start.call(this, at);
++      };
++      return oscillator;
++    };
++    const originalGain = AudioContext.prototype.createGain;
++    AudioContext.prototype.createGain = function (...args) {
++      const gain = originalGain.apply(this, args);
++      for (const method of ['linearRampToValueAtTime', 'exponentialRampToValueAtTime']) {
++        const ramp = gain.gain[method];
++        gain.gain[method] = function (value, time) {
++          window.gainRamps.push({ method, value, time });
++          return ramp.call(this, value, time);
++        };
++      }
++      return gain;
++    };
++  });
++  return context;
++}
++
++async function seek(page, ms) {
++  return page.evaluate(ms => {
++    for (const animation of document.querySelector('#intro').getAnimations({ subtree: true })) {
++      animation.pause();
++      animation.currentTime = ms;
++    }
++    return ['introTitle', 'introTxt', 'introSiteName'].map(id => {
++      const style = getComputedStyle(document.getElementById(id));
++      return [Number(style.opacity), style.transform];
++    });
++  }, ms);
++}
++
++try {
++  for (const [width, height, device] of [[390, 844, 'iphone'], [1280, 800, 'desktop']]) {
++    const mobile = device === 'iphone';
++    const context = await createContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 2 : 1 });
++    let release;
++    const gate = new Promise(resolve => { release = resolve; });
++    try {
++      const page = await context.newPage();
++      await page.route('**/earthquakes.bin', async route => { await gate; await route.continue(); });
++      await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
++      await page.evaluate(() => document.fonts.ready);
++      const button = page.locator('#enterMap');
++      assert.equal(await button.textContent(), '載入中…');
++      assert.equal(await button.isDisabled(), true);
++      assert.equal(await button.isHidden(), true);
++      const initial = await seek(page, 0);
++      assert.deepEqual(initial, [[0,'none'],[0,'none'],[0,'none']]);
++      await capture(page, device + '-0s');
++
++      const title = await seek(page, 1500);
++      assert.deepEqual(title, [[1,'none'],[0,'none'],[0,'none']]);
++      await capture(page, device + '-1.5s');
++      const out = await seek(page, 2600);
++      assert.ok(out[0][0] > 0 && out[0][0] < 1 && out[1][0] === 0, JSON.stringify(out));
++      const slogan = await seek(page, 3500);
++      assert.equal(slogan[0][0],0);
++      assert.ok(slogan[1][0] > 0 && slogan[1][0] < 1 && slogan[1][1] === 'none', JSON.stringify(slogan));
++      await capture(page, device + '-3.5s');
++
++      release();
++      await page.waitForFunction(() => window.__QUAKE_READY__?.quakes, null, { timeout: 60000 });
++      assert.equal(await button.isHidden(), true);
++      assert.equal(await button.isDisabled(), true);
++      await page.evaluate(() => {
++        document.querySelector('#introTxt').getAnimations().forEach(animation => animation.play());
++      });
++      await atlasReady(page);
++      await page.evaluate(() => {
++        for (const animation of document.querySelector('#intro').getAnimations({ subtree: true })) animation.finish();
++      });
++      assert.deepEqual(await page.evaluate(() => {
++        const start = document.getElementById('enterMap'), style = getComputedStyle(start), r = start.getBoundingClientRect();
++        return [start.textContent, style.opacity, style.borderTopWidth, style.boxShadow, style.backgroundColor, r.width >= 44, r.height >= 44,
++          document.getElementById('introSiteName').getAttribute('aria-hidden')];
++      }), ['開始','1','0px','none','rgba(0, 0, 0, 0)',true,true,'true']);
++      assert.equal(await page.locator('#intro h1').innerText(), '3D 台灣地震時空圖譜');
++      await capture(page, device + '-start');
++
++      assert.deepEqual(await introAudio(page), []);
++      await page.keyboard.press(mobile ? 'Space' : 'Enter');
++      await waitForEnter(page);
++      assert.deepEqual(await introAudio(page), []);
++      assert.equal(await page.locator('#sound').isChecked(), false);
++      assert.equal(await page.evaluate(() => window.__state().playing), false);
++      console.log('PASS |', device, 'opacity-only timing, start waits for text and data, keyboard start remains silent');
++
++      if (!mobile) {
++        await page.locator('#sound').click();
++        assert.equal(await page.evaluate(() => localStorage.getItem('tq3d.sound')), '1');
++        await page.reload({ waitUntil: 'domcontentloaded' });
++        await atlasReady(page);
++        assert.deepEqual(await introAudio(page), [], 'sound preference must not cause autoplay');
++        await page.keyboard.press('Enter');
++        await page.waitForFunction(() => window.audioStarts.length === 1);
++        const [clip] = await introAudio(page);
++        assert.equal(clip.frequency, 58);
++        assert.equal(clip.type, 'sine');
++        assert.equal(clip.activation, true);
++        const ramps = await page.evaluate(() => window.gainRamps);
++        assert.ok(ramps.some(ramp => ramp.value === .15 && Math.abs(ramp.time - clip.at - .025) < .001));
++        assert.ok(ramps.some(ramp => ramp.method === 'exponentialRampToValueAtTime' && Math.abs(ramp.time - clip.at - .925) < .001));
++        await waitForEnter(page);
++        await page.locator('#sound').click();
++        assert.equal(await page.evaluate(() => localStorage.getItem('tq3d.sound')), '0');
++        await page.reload({ waitUntil: 'domcontentloaded' });
++        await atlasReady(page);
++        await page.keyboard.press('Enter');
++        await waitForEnter(page);
++        assert.deepEqual(await introAudio(page), []);
++        console.log('PASS | saved sound choice gates a single 58 Hz sine with a 0.15 peak and 0.9 s decay after Start');
++      }
++    } finally {
++      release();
++      await context.close();
++    }
++  }
++
++  const context = await createContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
++  try {
++    const page = await context.newPage();
++    await page.goto(base, { waitUntil: 'domcontentloaded', timeout: 120000 });
++    await page.evaluate(() => document.fonts.ready);
++    await atlasReady(page);
++    const staticState = () => page.evaluate(() => {
++      const opacity = id => getComputedStyle(document.getElementById(id)).opacity;
++      return { title: opacity('introTitle'), text: opacity('introTxt'), site: opacity('introSiteName'),
++        frames: document.getElementById('intro').getAnimations({ subtree: true }).length,
++        wave: document.getElementById('ecg').toDataURL() };
++    });
++    const before = await staticState();
++    assert.deepEqual([before.title,before.text,before.site,before.frames], ['0','1','1',0]);
++    assert.ok(before.wave.startsWith('data:image/png'));
++    assert.ok(await page.locator('#ecg').evaluate(canvas => canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data.some(value => value > 0)));
++    await page.waitForTimeout(300);
++    assert.deepEqual(await staticState(), before);
++    await capture(page, 'iphone-reduced-motion');
++    console.log('PASS | reduced motion keeps the slogan, bottom site name and static rings');
++  } finally { await context.close(); }
 +} finally { await browser.close(); }

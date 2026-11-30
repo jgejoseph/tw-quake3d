@@ -279,18 +279,25 @@
   }
   #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;transition:opacity 1.2s ease;padding:16px}
   #intro.hide{opacity:0}
-  #intro canvas{position:absolute;inset:0;width:100%;height:100%;opacity:0;animation:introIn 2s ease .4s forwards;pointer-events:none}
-  #intro .intro-content{position:relative;text-align:center}
-  #introTitle,#introTxt{margin:0;color:#e8eef7;opacity:0;animation:introIn 1.6s ease .2s forwards;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
-  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em}
-  #introTxt{margin-top:8px;font-size:clamp(20px,4.2vw,38px);letter-spacing:.05em}
-  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:26px 0 12px;min-height:1.5em}
-  #enterMap{min-width:108px;min-height:44px}
+  #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  #intro .intro-content{position:relative;text-align:center;max-width:100%}
+  .intro-copy{display:grid;place-items:center;min-height:1.6em}
+  #introTitle,#introTxt,#introSiteName{margin:0;color:#e8eef7;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
+  #introTitle,#introTxt{grid-area:1 / 1}
+  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em;animation:introFadeIn .8s ease both,introFadeOut .8s ease 2.2s forwards}
+  #introTxt{font-size:clamp(23px,4.5vw,42px);letter-spacing:.05em;animation:introFadeIn .8s ease 3s both}
+  #introSiteName{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;letter-spacing:.06em;color:#758195;animation:introFadeIn .8s ease 3s both}
+  #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0 6px;min-height:1.5em}
+  #enterMap{min-width:108px;min-height:44px;border:0;background:transparent;color:#e8e2d6;letter-spacing:.14em;font-size:16px;visibility:hidden;opacity:0}
+  #enterMap.ready{visibility:visible;animation:introFadeIn .8s ease both}
+  #enterMap span{padding:0 2px 4px;border-bottom:1px dotted rgba(232,226,214,.42)}
+  #enterMap:enabled:hover,#enterMap:enabled:focus-visible{color:#fff9ed}
+  #enterMap:enabled:hover span,#enterMap:enabled:focus-visible span{border-bottom-style:solid;border-bottom-color:#fff9ed}
+  button#enterMap:focus-visible{outline:none}
+  #enterMap:disabled{color:#8290a3;cursor:default}
   #mapGuide button{min-width:44px;min-height:44px}
-  #enterMap:disabled{opacity:.6;cursor:default}
-  #enterMap:enabled{border-color:var(--acc);background:#211b16;color:#fff1db}
-  button#enterMap:focus-visible{outline:1px solid var(--acc);outline-offset:3px}
-  @keyframes introIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes introFadeIn{from{opacity:0}to{opacity:1}}
+  @keyframes introFadeOut{from{opacity:1}to{opacity:0}}
   #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
   #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
   #quakeHint button{min-height:44px;border:0;background:none}
@@ -312,23 +319,26 @@
   }
   @media (prefers-reduced-motion:reduce){
     #intro{transition:none}
-    #intro canvas{display:none}
-    #introTitle,#introTxt{animation:none;opacity:1}
+    #introTitle{animation:none;opacity:0}
+    #introTxt,#introSiteName,#enterMap.ready{animation:none;opacity:1}
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-zFWyvfsJ.js"></script>
+  <script type="module" crossorigin src="./assets/index-F1CInVqA.js"></script>
 </head>
 <body>
 <div id="app"></div>
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <canvas id="ecg" aria-hidden="true"></canvas>
   <div class="intro-content">
-    <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
-    <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+    <div class="intro-copy">
+      <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
+      <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+    </div>
     <p id="introStatus" role="status">載入中… 0%</p>
-    <button id="enterMap" type="button" disabled>載入中…</button>
+    <button id="enterMap" type="button" disabled><span>載入中…</span></button>
   </div>
+  <p id="introSiteName" aria-hidden="true">3D 台灣地震時空圖譜</p>
 </div>
 <script>
 {
@@ -337,44 +347,46 @@
   const context = canvas.getContext('2d');
   const pulse = document.getElementById('introPulse');
   const status = document.getElementById('introStatus');
+  const slogan = document.getElementById('introTxt');
   const start = document.getElementById('enterMap');
+  const startLabel = start.querySelector('span');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const openedAt = performance.now();
-  const interval = 2400, lifetime = 7200, minimum = 3200;
-  let frame = 0, dataReady = false, closing = false;
+  const interval = 3600, lifetime = 9000;
+  let frame = 0, dataReady = false, textReady = false, closing = false, startRipple = null;
 
   function fit() {
-    if (!context || motion.matches) return;
+    if (!context) return;
     const ratio = Math.min(2, devicePixelRatio || 1);
     canvas.width = innerWidth * ratio;
     canvas.height = innerHeight * ratio;
     context.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (motion.matches) paint(4200);
   }
-  function draw(now) {
+  function rings(x, y, radius, opacity) {
+    for (let ring = 0; ring < 3; ring++) {
+      const r = radius - ring * 14;
+      if (r <= 2) continue;
+      context.beginPath();
+      context.ellipse(x, y, r, r * .62, 0, 0, 7);
+      context.lineWidth = ring ? 1 : 1.3;
+      context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
+      context.stroke();
+    }
+  }
+  function paint(elapsed, rippleAge) {
     const bounds = pulse.getBoundingClientRect();
     const x = bounds.left + bounds.width / 2, y = bounds.top + bounds.height / 2;
     const extent = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
-    const elapsed = now - openedAt;
     context.clearRect(0, 0, innerWidth, innerHeight);
     for (let tick = Math.max(0, Math.floor((elapsed - lifetime) / interval) + 1); tick * interval <= elapsed; tick++) {
       const age = (elapsed - tick * interval) / lifetime;
-      const radius = 8 + (1 - (1 - age) ** 2.2) * extent * .9;
-      const opacity = (1 - age) ** 1.6 * .32;
-      for (let ring = 0; ring < 3; ring++) {
-        const r = radius - ring * 14;
-        if (r <= 2) continue;
-        context.beginPath();
-        context.ellipse(x, y, r, r * .62, 0, 0, 7);
-        context.lineWidth = ring ? 1 : 1.6;
-        context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
-        context.stroke();
-      }
+      rings(x, y, 8 + (1 - (1 - age) ** 2.2) * extent * .9, (1 - age) ** 1.6 * .23);
     }
-    const glow = context.createRadialGradient(x, y, 0, x, y, 60);
-    glow.addColorStop(0, 'rgba(120,170,255,' + (.1 * (1 - (elapsed % interval) / interval)).toFixed(3) + ')');
-    glow.addColorStop(1, 'rgba(120,170,255,0)');
-    context.fillStyle = glow;
-    context.fillRect(x - 60, y - 60, 120, 120);
+    if (rippleAge >= 0 && rippleAge < 1) rings(x, y, 8 + rippleAge * extent, (1 - rippleAge) * .45);
+  }
+  function draw(now) {
+    paint(2600 + now - openedAt, startRipple === null ? -1 : (now - startRipple) / 1100);
     frame = requestAnimationFrame(draw);
   }
   function finish() {
@@ -388,21 +400,28 @@
     dispatchEvent(new Event('atlasenter'));
   }
   function update() {
-    const animationDone = motion.matches || performance.now() - openedAt >= minimum;
-    if (closing || !dataReady || !animationDone || !start.disabled) return;
-    status.textContent = '';
-    start.textContent = '開始';
+    if (closing || !dataReady || (!motion.matches && !textReady) || !start.disabled) return;
+    startLabel.textContent = '開始';
+    start.classList.add('ready');
     start.disabled = false;
     start.focus({ preventScroll: true });
   }
   function syncMotion() {
     cancelAnimationFrame(frame);
-    if (!closing && !motion.matches && context) { fit(); frame = requestAnimationFrame(draw); }
+    fit();
+    if (!motion.matches && context) frame = requestAnimationFrame(draw);
     update();
   }
-  start.addEventListener('click', () => {
+  slogan.addEventListener('animationend', event => {
+    if (event.animationName !== 'introFadeIn') return;
+    textReady = true;
+    update();
+  });
+  start.addEventListener('click', event => {
     if (closing || start.disabled) return;
     closing = true;
+    if (event.isTrusted) dispatchEvent(new Event('atlasstart'));
+    startRipple = performance.now();
     if (motion.matches) { finish(); return; }
     intro.classList.add('hide');
     intro.addEventListener('transitionend', finish, { once: true });
@@ -415,16 +434,15 @@
   window.__introDone = error => {
     if (error) {
       status.textContent = '載入失敗，請重新整理';
-      start.textContent = '開始';
       return;
     }
     dataReady = true;
+    status.textContent = '';
     update();
   };
   motion.addEventListener('change', syncMotion);
   addEventListener('resize', fit);
   syncMotion();
-  setTimeout(update, minimum);
 }
 </script>
 
