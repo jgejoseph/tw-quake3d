@@ -4,7 +4,7 @@
 
 網站：https://jgejoseph.github.io/tw-quake3d/
 
-版本 v0.5.15。詳見[更新紀錄](./CHANGELOG.md)。
+版本 v0.5.16。詳見[更新紀錄](./CHANGELOG.md)。
 
 > 本站為個人獨立製作的教育用視覺化，**非官方服務**，不提供即時地震資訊或預警。即時資訊請見[中央氣象署地震測報中心](https://scweb.cwa.gov.tw/)。
 
@@ -54,6 +54,8 @@
 ## 第三方程式庫
 
 網站使用 three.js（MIT）。完整授權聲明見 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+開場標題與標語使用芫荽 Iansui v1.020，依 SIL Open Font License 1.1 授權，以站內 WOFF2 子集提供。[字型來源](https://github.com/ButTaiwan/iansui/tree/v1.020) · [字型授權全文](./assets/fonts/OFL-Iansui.txt)
 
 ## 致謝
 
