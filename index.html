@@ -286,6 +286,9 @@
   #introTitle,#introTxt{grid-area:1 / 1}
   #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em;animation:introFadeIn .8s ease both,introFadeOut .8s ease 2.2s forwards}
   #introTxt{font-size:clamp(23px,4.5vw,42px);letter-spacing:.05em;animation:introFadeIn .8s ease 3s both}
+  #introTxt .d{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;opacity:.15;animation:introDot 1.5s ease-in-out infinite}
+  #introTxt .d:nth-child(2){animation-delay:.25s}
+  #introTxt .d:nth-child(3){animation-delay:.5s}
   #introSiteName{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;letter-spacing:.06em;color:#758195;animation:introFadeIn .8s ease 3s both}
   #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0 6px;min-height:1.5em}
   #enterMap{min-width:108px;min-height:44px;border:0;background:transparent;color:#e8e2d6;letter-spacing:.14em;font-size:16px;visibility:hidden;opacity:0}
@@ -298,6 +301,7 @@
   #mapGuide button{min-width:44px;min-height:44px}
   @keyframes introFadeIn{from{opacity:0}to{opacity:1}}
   @keyframes introFadeOut{from{opacity:1}to{opacity:0}}
+  @keyframes introDot{0%,100%{opacity:.15}50%{opacity:1}}
   #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
   #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
   #quakeHint button{min-height:44px;border:0;background:none}
@@ -321,6 +325,7 @@
     #intro{transition:none}
     #introTitle{animation:none;opacity:0}
     #introTxt,#introSiteName,#enterMap.ready{animation:none;opacity:1}
+    #introTxt .d{animation:none;opacity:.65}
     #m7toast,#m7toastText{transition:none}
   }
 </style>
@@ -333,7 +338,7 @@
   <div class="intro-content">
     <div class="intro-copy">
       <h1 id="introTitle">3D 台灣地震時空圖譜</h1>
-      <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span></p>
+      <p id="introTxt">感受台灣大地的<span id="introPulse">脈動</span><span class="d" aria-hidden="true">…</span><span class="d" aria-hidden="true">…</span></p>
     </div>
     <p id="introStatus" role="status">載入中… 0%</p>
     <button id="enterMap" type="button" disabled><span>載入中…</span></button>
@@ -352,7 +357,7 @@
   const startLabel = start.querySelector('span');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const openedAt = performance.now();
-  const interval = 3600, lifetime = 9000;
+  const interval = 2400, lifetime = 7200;
   let frame = 0, dataReady = false, textReady = false, closing = false, startRipple = null;
 
   function fit() {
@@ -369,7 +374,7 @@
       if (r <= 2) continue;
       context.beginPath();
       context.ellipse(x, y, r, r * .62, 0, 0, 7);
-      context.lineWidth = ring ? 1 : 1.3;
+      context.lineWidth = ring ? 1 : 1.6;
       context.strokeStyle = 'rgba(130,180,255,' + (opacity * (1 - ring * .35)).toFixed(3) + ')';
       context.stroke();
     }
@@ -381,12 +386,18 @@
     context.clearRect(0, 0, innerWidth, innerHeight);
     for (let tick = Math.max(0, Math.floor((elapsed - lifetime) / interval) + 1); tick * interval <= elapsed; tick++) {
       const age = (elapsed - tick * interval) / lifetime;
-      rings(x, y, 8 + (1 - (1 - age) ** 2.2) * extent * .9, (1 - age) ** 1.6 * .23);
+      rings(x, y, 8 + (1 - (1 - age) ** 2.2) * extent * .9, (1 - age) ** 1.6 * .32);
     }
+    const glow = context.createRadialGradient(x, y, 0, x, y, 60);
+    const phase = (elapsed % interval) / interval;
+    glow.addColorStop(0, 'rgba(120,170,255,' + (.1 * (1 - phase)).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(120,170,255,0)');
+    context.fillStyle = glow;
+    context.fillRect(x - 60, y - 60, 120, 120);
     if (rippleAge >= 0 && rippleAge < 1) rings(x, y, 8 + rippleAge * extent, (1 - rippleAge) * .45);
   }
   function draw(now) {
-    paint(2600 + now - openedAt, startRipple === null ? -1 : (now - startRipple) / 1100);
+    paint(Math.max(0, now - openedAt), startRipple === null ? -1 : (now - startRipple) / 1100);
     frame = requestAnimationFrame(draw);
   }
   function finish() {
