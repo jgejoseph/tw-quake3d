@@ -12,16 +12,16 @@
 .event-summary{border-left:3px solid var(--accent);margin-bottom:12px;line-height:1.6}
 .event-summary .summary{color:var(--ink);font-size:15px;margin:0}
 .source-links{display:flex;flex-wrap:wrap;gap:4px 16px}
-.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
-#chart{display:block;width:100%;height:min(62vh,560px);min-height:380px}
+.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden}
+#chart{display:block;width:100%;background:#161e2d;height:min(62vh,560px);min-height:380px}
 .hud{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
 .hud b{color:var(--ink);font-weight:600}
 #caption{min-height:44px;padding:8px 12px 2px;font-size:15px;line-height:1.5}
 #caption .n{color:var(--accent);font-weight:700}
 .btns{display:flex;gap:8px}
-button{font:inherit;font-size:14px;color:var(--ink);background:#24324a;border:1px solid #3a4b68;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
-button:hover{background:#2d3e5c}
-button.primary{background:#2f5d8a;border-color:#4a7db0}
+button{font:inherit;font-size:14px;color:var(--ink);background:#21242b;border:1px solid #5a5650;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover{background:#332b21}
+button.primary{border-color:#8f7155;color:#eee6da}
 #ratio{transition:opacity .6s}
 #ratio.hidden{opacity:.25}
 table{width:100%;border-collapse:collapse;font-size:14px}
@@ -226,7 +226,7 @@ function build() {
   const qText = el('text', { x:qi.cx, y:0, 'text-anchor':'end', 'font-size':g.narrow ? 10.5 : 13, fill:'#ffb347', 'font-weight':700 }, qArrow);
   const qText2 = el('text', { x:qi.cx, y:0, 'text-anchor':'end', 'font-size':g.narrow ? 9.5 : 12, fill:'#ffcfa8' }, qArrow);
   qText.textContent = '↓ 這根是「深度」'; qText2.textContent = '實際往地底下 312 公里';
-  const scaleTitle = el('text', { x:g.left, y:g.narrow ? 16 : 20, 'font-size':g.narrow ? 11 : 13, fill:'#9aa7ba' }); scaleTitle.textContent = '刻度單位隨鏡頭縮放改變';
+  const scaleTitle = el('text', { x:g.left, y:g.narrow ? 16 : 20, 'font-size':g.narrow ? 11 : 13, fill:'#c1ccdc' }); scaleTitle.textContent = '刻度單位隨鏡頭縮放改變';
   nodes = { ticks, items, qArrow, qText, qText2 };
 }
 

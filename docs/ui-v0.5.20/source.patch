@@ -1,0 +1,900 @@
+--- a/index.html
++++ b/index.html
+@@ -27,13 +27,9 @@
+   input[type=range]{width:100%;accent-color:var(--acc)}
+   input[type=checkbox]{accent-color:var(--acc);vertical-align:-2px}
+   .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+-  .ln{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px}
+-  .ln.dash{width:16px;height:0;background:none;border-top:2px dashed #8d98a8;vertical-align:4px}
+-  #legendSwatches,#platesLegend div{font-size:12px}
++  #legendSwatches{font-size:12px}
+   .grad{display:flex;height:10px;overflow:hidden;border-radius:3px}
+   .grad span{flex:1}
+-  .sw.split{overflow:hidden;display:inline-flex}
+-  .sw.split span{flex:1}
+   .gl{display:flex;justify-content:space-between;font-size:11px;color:var(--mute)}
+   hr{border:0;border-top:1px solid #2a3446;margin:10px 0 4px}
+   details{font-size:11.5px;color:var(--mute);margin-top:8px}
+@@ -67,6 +63,8 @@
+   #speed{width:48px;flex:none;font-size:13px;padding:4px 0}
+   #loop{width:40px;flex:none;padding:4px 0;display:grid;place-items:center;color:#9aa6b8}
+   #loop[aria-pressed="true"]{color:#ffb547;border-color:#ffb547;background:rgba(255,181,71,.15)}
++  #timebar :is(#play,#speed,#loop),#homeBtn{min-height:44px;box-sizing:border-box}
++  #loop{min-width:44px}
+   #timebar .mid{flex:1;min-width:0}
+   #yearText{font-size:15px;font-weight:600}
+   #countText{color:var(--mute);font-size:12px;margin-inline-start:.5em}
+@@ -199,18 +197,43 @@
+   #mapLegend[data-placement-hidden]{visibility:hidden;pointer-events:none}
+   #mapLegend :focus-visible{outline-color:var(--acc)}
+   #legendToggle{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;min-height:28px;padding:0 2px;background:none;border:0;border-radius:0;font-size:12px;color:var(--mute);text-align:left}
++  #legendToggle[aria-expanded="true"]{position:absolute;top:8px;right:8px;justify-content:center;width:36px;min-height:44px}
++  #legendToggle[aria-expanded="true"] .legend-chevron{transform:rotate(225deg)}
+   #legendToggle .legend-chevron{margin-inline-end:4px;width:6px;height:6px;flex:none;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+   #legendToggle[aria-expanded="false"] .legend-chevron{transform:rotate(-45deg)}
+   #legendStrip,#legendModeName{display:none}
+-  #legendToggle[aria-expanded="false"] .legend-caption{display:none}
+   #legendToggle[aria-expanded="false"] #legendStrip{display:flex;flex:1}
+   #legendToggle[aria-expanded="false"] #legendModeName{display:inline;color:#eee6da;white-space:nowrap}
+-  .legend-modes{display:grid;grid-template-columns:repeat(3,1fr);padding:0;border:1px solid #4a4742;border-radius:5px;background:#181a20}
+-  .legend-modes button{min-height:28px;padding:2px 4px;border:0;border-radius:4px;background:none;color:var(--mute);font-size:12px;white-space:nowrap}
++  .legend-modes{display:grid;grid-template-columns:repeat(3,1fr);margin-inline-end:36px;padding:0;border:1px solid #4a4742;border-radius:5px;background:#181a20}
++  .legend-modes button{min-height:44px;padding:2px 4px;border:0;border-radius:4px;background:none;color:var(--mute);font-size:12px;white-space:nowrap}
+   .legend-modes button:hover,.legend-modes button[aria-pressed="true"]{background:#332b21;color:var(--acc)}
+-  #mapLegend #legendTitle{margin-top:6px}
+-  #mapLegend #legendSwatches{grid-template-columns:1fr;gap:1px;margin:0;line-height:1.5}
+-  @media (min-width:641px){#panelColorMode{display:none}}
++  #mapLegend #legendTitle{margin:3px 0 2px}
++  #mapLegend #legendSwatches{grid-template-columns:1fr;gap:1px;margin:0;line-height:1.4}
++  #mapLegend .size-note{margin-top:4px}
++  .size-note{margin:8px 0 0;color:var(--mute);font-size:12px}
++  .size-note button{display:block;width:100%;padding:0;border:0;background:none;color:inherit;text-align:left;font:inherit}
++  .size-note button:hover{text-decoration:underline;text-underline-offset:.2em}
++  .legend-overview,.plate-action,.trench-actions button{border:0;background:none;color:#eee6da;text-align:left;font:inherit}
++  #platesLegend{font-size:13px}
++  #platesLegend[hidden]{display:none}
++  .legend-overview{display:block;min-height:44px;margin-inline-start:auto;padding:0 2px;color:#c9beaf;font-size:12px}
++  :is(.legend-overview,.plate-action,.trench-actions button):hover{text-decoration:underline;text-underline-offset:.2em}
++  .plate-heading{margin:8px 0 0;color:var(--mute);font-size:12px;font-weight:500;letter-spacing:.06em}
++  .plate-row{display:grid;grid-template-columns:28px minmax(0,1fr);align-items:center;gap:8px;min-height:44px;box-sizing:border-box;padding:0}
++  button.plate-row{width:100%}
++  .plate-key{display:flex;justify-self:center;width:22px;flex:none}
++  .plate-key.block{height:12px;border-radius:2px;background:var(--plate-key);opacity:.8}
++  .plate-key.slab{height:12px;overflow:hidden;border-radius:2px;opacity:.45}
++  .plate-key.slab span{flex:1;background:var(--plate-ps)}
++  .plate-key.slab span+span{background:var(--plate-eu)}
++  .plate-key.segment{height:0;border-top:2px solid var(--plate-key,#fff)}
++  .plate-key.dashed{border-top-style:dashed}
++  .trench-actions{display:flex;align-items:center;gap:12px;margin:-4px 0 0 36px}
++  .trench-actions button{white-space:nowrap;min-height:44px;padding:0}
++  #panel #platesLegend :focus-visible{outline-offset:-2px}
++  @media (min-width:641px){
++    #panelColorMode,#panelLegend:has(#platesLegend[hidden]){display:none}
++  }
+   @media (max-width:640px){#mapLegend{display:none}}
+   #platesLegend{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.1)}
+   #platesLegend div{line-height:1.7}
+@@ -258,7 +281,10 @@
+   @media (max-width:640px){
+     #grip{display:block;width:100%;margin:8px 0 0}
+     #panel{left:calc(8px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top));width:auto;right:calc(8px + env(safe-area-inset-right));max-height:40%}
+-    #panel{border:1px solid #49464a}
++    #panel{border:1px solid #49464a;clip-path:inset(0 round 10px);overscroll-behavior:contain;scroll-padding-bottom:12px}
++    #panel #body{padding-bottom:24px}
++    #panel [data-panel-clipped]{opacity:0;pointer-events:none}
++    #panel [data-panel-clipped]:focus-within{pointer-events:auto}
+     #phead .sub{font-size:10.5px}
+     #panel header{touch-action:none}
+     #rank{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(var(--timebar-height,128px) + 16px + env(safe-area-inset-bottom));width:auto;max-height:30%;padding:6px 8px 8px}
+@@ -350,7 +376,7 @@
+   @keyframes introFadeOut{from{opacity:1}to{opacity:0}}
+   @keyframes introDot{0%,100%{opacity:.15}50%{opacity:1}}
+   #mapGuide[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
+-  #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
++  #quakeHint{display:flex;left:0;top:0;align-items:center;background:#21242b;border:1px solid #5a5650;border-radius:6px;box-shadow:none;white-space:nowrap}
+   #quakeHint button{min-height:44px;border:0;background:none}
+   #quakeHint .hint-open{color:var(--fg)}
+   #quakeHint .hint-close{min-width:44px;padding:0;color:var(--mute)}
+@@ -542,6 +568,13 @@
+         <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
+         <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
+       </div>
++      <div class="quake-filter">
++        <div class="lbl sl">最小規模<span class="val" id="magVal">M3.0 以上</span></div>
++        <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
++        <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
++        <div class="note" id="magNote">目前顯示 75,147 筆</div>
++        <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
++      </div>
+       <div id="panelViews">
+         <div class="views" role="group" aria-label="視角">
+           <button type="button" class="vb" data-view="top" title="從正上方看整個台灣，北方朝上"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 2 10-1 4-3 6-4 8"/><path d="M4 12h3M17 12h3M12 1v1"/></svg><span>台灣鳥瞰</span></button>
+@@ -550,7 +583,7 @@
+         </div>
+       </div>
+     </details>
+-    <details class="acc" open>
++    <details class="acc" id="panelLegend" open>
+       <summary>圖例</summary>
+       <div id="panelColorMode">
+         <div class="setting-caption"><label for="colorMode">點的顏色</label><button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
+@@ -560,17 +593,28 @@
+           <option value="year">依年份</option>
+         </select>
+         <div id="mobileLegend">
+-          <div id="legend"><h3 id="legendTitle">震源深度</h3><div id="legendSwatches"></div></div>
++          <div id="legend">
++            <h3 id="legendTitle">震源深度</h3>
++            <div id="legendSwatches"></div>
++            <p class="size-note"><button type="button" data-edu="1">點的大小＝規模</button></p>
++          </div>
+         </div>
+       </div>
+-      <div class="setting-caption">點越大＝規模越大<button type="button" class="ei" data-edu="1" aria-label="小知識：點有大有小，是什麼意思？" title="點有大有小，是什麼意思？"><b>i</b></button></div>
+-      <div id="platesLegend" style="display:none"></div>
+-      <div class="quake-filter">
+-        <div class="lbl sl">最小規模<span class="val" id="magVal">M3.0 以上</span></div>
+-        <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
+-        <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+-        <div class="note" id="magNote">目前顯示 75,147 筆</div>
+-        <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
++      <div id="platesLegend" hidden>
++        <button type="button" class="legend-overview" data-edu="plate-legend">這些是什麼？</button>
++        <h3 class="plate-heading">板塊</h3>
++        <button type="button" class="plate-row plate-action" data-edu="ps"><span class="plate-key block" style="--plate-key:var(--plate-ps)" aria-hidden="true"></span><span>菲律賓海板塊</span></button>
++        <button type="button" class="plate-row plate-action" data-edu="eu"><span class="plate-key block" style="--plate-key:var(--plate-eu)" aria-hidden="true"></span><span>歐亞板塊</span></button>
++        <button type="button" class="plate-row plate-action" data-edu="slab"><span class="plate-key slab" aria-hidden="true"><span></span><span></span></span><span>往下插的板塊</span></button>
++        <h3 class="plate-heading">邊界</h3>
++        <div class="plate-row"><span class="plate-key segment" aria-hidden="true"></span><span>海溝</span></div>
++        <div class="trench-actions">
++          <button type="button" data-edu="ryu">琉球</button>
++          <button type="button" data-edu="man">馬尼拉</button>
++        </div>
++        <div class="plate-row"><span class="plate-key segment dashed" style="--plate-key:var(--plate-transform)" aria-hidden="true"></span><span>轉形斷層</span></div>
++        <button type="button" class="plate-row plate-action" data-edu="oki"><span class="plate-key segment" style="--plate-key:#b6ff7a" aria-hidden="true"></span><span>沖繩海槽</span></button>
++        <button type="button" class="plate-row plate-action" data-edu="col"><span class="plate-key segment" style="--plate-key:#ffd166" aria-hidden="true"></span><span>碰撞帶（示意）</span></button>
+       </div>
+     </details>
+     <details class="acc" id="edu" open>
+@@ -630,8 +674,7 @@
+ </div>
+ <div id="mapbar" role="toolbar" aria-label="地圖工具列"><div class="in"></div></div>
+ <section id="mapLegend" aria-label="點的顏色圖例" hidden>
+-  <button type="button" id="legendToggle" aria-expanded="true" aria-controls="mapLegendBody">
+-    <span class="legend-caption">點的顏色</span>
++  <button type="button" id="legendToggle" aria-expanded="true" aria-label="收合點色圖例" aria-controls="mapLegendBody">
+     <span id="legendStrip" class="grad" aria-hidden="true"></span>
+     <span id="legendModeName">依深度</span>
+     <span class="legend-chevron" aria-hidden="true"></span>
+--- a/package.json
++++ b/package.json
+@@ -1,7 +1,7 @@
+ {
+   "name": "tw-quake3d",
+   "private": true,
+-  "version": "0.2.0",
++  "version": "0.5.20",
+   "type": "module",
+   "scripts": {
+     "dev": "vite --host 127.0.0.1 --port 5173",
+--- a/package-lock.json
++++ b/package-lock.json
+@@ -1,12 +1,12 @@
+ {
+   "name": "tw-quake3d",
+-  "version": "0.1.0",
++  "version": "0.5.20",
+   "lockfileVersion": 3,
+   "requires": true,
+   "packages": {
+     "": {
+       "name": "tw-quake3d",
+-      "version": "0.1.0",
++      "version": "0.5.20",
+       "dependencies": {
+         "three": "^0.170.0"
+       },
+--- a/src/main.js
++++ b/src/main.js
+@@ -119,6 +119,7 @@
+
+ function setLegendExpanded(expanded) {
+   legendToggle.setAttribute('aria-expanded', String(expanded));
++  legendToggle.setAttribute('aria-label', expanded ? '收合點色圖例' : `展開點色圖例：${$('legendModeName').textContent}`);
+   mapLegendBody.hidden = !expanded;
+ }
+ setLegendExpanded(!legendCollapsed);
+@@ -135,10 +136,10 @@
+   mapLegend.hidden = mobile || !legendSwatches.childElementCount;
+ }
+ moveLegend();
+-addEventListener('resize', moveLegend);
++addEventListener('resize', () => { moveLegend(); observePanelRows(); });
+
+ // ---- 面板收合（窄螢幕預設收合）----
+-let setPanelCollapsed = () => {};
++let setPanelCollapsed = () => {}, observePanelRows = () => {};
+ {
+   const p = $('panel'), b = $('collapse'), header = $('phead');
+   const set = c => {
+@@ -154,6 +155,20 @@
+   new ResizeObserver(() => {
+     p.style.setProperty('--panel-header-height', `${header.getBoundingClientRect().height}px`);
+   }).observe(header, { box: 'border-box' });
++  const panelRows = '.acc > summary, .setting-group-name, .opt, .plate-row, .plate-heading, .trench-actions, .legend-overview, #legendSwatches > div, .size-note';
++  const rowObserver = new IntersectionObserver(entries => {
++    for (const { target, boundingClientRect, rootBounds } of entries) {
++      target.toggleAttribute('data-panel-clipped', !!rootBounds && boundingClientRect.bottom > rootBounds.bottom + .5);
++    }
++  }, { root: p, rootMargin: '0px 0px -8px', threshold: [0, 1] });
++  observePanelRows = () => {
++    rowObserver.disconnect();
++    for (const row of p.querySelectorAll(panelRows)) rowObserver.observe(row);
++  };
++  observePanelRows();
++  p.addEventListener('focusin', ({ target }) => {
++    if (narrow() && target.closest('[data-panel-clipped]')) target.scrollIntoView({ block: 'nearest' });
++  });
+   const revealHeading = heading => {
+     const { top, bottom } = heading.getBoundingClientRect();
+     const visibleTop = header.getBoundingClientRect().bottom;
+@@ -475,9 +490,11 @@
+   return { x: (1 + yushanPoint.x) / 2 * innerWidth, y: (1 - yushanPoint.y) / 2 * innerHeight };
+ }
+
+-function updateYushan(occupied, position) {
+-  yushanEl.style.display = position ? 'block' : 'none';
+-  if (!position) return;
++function updateYushan(occupied, position, labelBarriers) {
++  const marker = position && labelRectangle(position.x - 5, position.y - 5, 10, 10);
++  const visible = marker && labelFits(marker, labelBarriers);
++  yushanEl.style.display = visible ? 'block' : 'none';
++  if (!visible) return;
+   const { x, y } = position;
+   const detail = terrainCtl.real ? '原始高度' : `高度 ×${LAND_EXAG}`;
+   if (yushanDetail.textContent !== detail) yushanDetail.textContent = detail;
+@@ -488,7 +505,7 @@
+   yushanEl.classList.toggle('copy-left', slot === left);
+   yushanEl.classList.toggle('marker-only', !slot);
+   yushanEl.style.transform = `translate(${x - 5}px, ${y - 5}px)`;
+-  occupied.push(labelRectangle(x - 5, y - 5, 10, 10));
++  occupied.push(marker);
+   if (slot) occupied.push(slot);
+ }
+ // 指北針：投影「目標點→北方」到螢幕算角度；點一下轉回正北朝上（保留俯仰角與距離）
+@@ -706,6 +723,8 @@
+   return slot;
+ }
+
++let clipPlateLabels = () => {};
++
+ function updateMapLabels(showLegend = true) {
+   const occupied = labelPanels.map(el => el.getBoundingClientRect()).filter(rect => rect.width && rect.height);
+   const peak = projectYushan();
+@@ -715,11 +734,16 @@
+   if (!showLegend) mapLegend.setAttribute('data-placement-hidden', '');
+   const legendSlot = showLegend ? positionMapLegend(occupied, peak, k, on) : null;
+   if (legendSlot) occupied.push(legendSlot);
+-  const fontSize = narrow() ? 10 : 12;
++  const mobile = narrow();
++  const panel = $('panel');
++  const labelBarriers = mobile && !panel.classList.contains('collapsed') ? [panel.getBoundingClientRect()] : [];
++  if (legendSlot) labelBarriers.push(legendSlot);
++  clipPlateLabels(labelBarriers);
++  const fontSize = mobile ? 10 : 12;
+   let peakPlaced = false;
+   for (const city of CITIES) {
+     if (!peakPlaced && !majorCities.has(city.name)) {
+-      updateYushan(occupied, peak);
++      updateYushan(occupied, peak, labelBarriers);
+       peakPlaced = true;
+     }
+     const point = on && projectCityLabel(city, k, fontSize);
+@@ -739,6 +763,7 @@
+     city.el.style.transform = `translate(-50%, -100%) translate(${anchor}px, ${slot.bottom}px)`;
+     if (city.leader && moved) drawLeader(city.leader, anchor, slot.bottom - 4, x, y - 4);
+   }
++  return occupied;
+ }
+
+ window.__cities = () => [
+@@ -1064,6 +1089,7 @@
+       $('legendStrip').innerHTML = strip;
+       const modeName = { depth: '依深度', depthCB: '色弱友善', year: '依年份' }[colorMode];
+       $('legendModeName').textContent = modeName;
++      setLegendExpanded(!legendCollapsed);
+       $('legendTitle').textContent = { depth: '震源深度', depthCB: '震源深度（色弱友善）', year: '地震年份' }[colorMode];
+       legendSwatches.innerHTML = colorMode === 'year'
+         ? `<div class="grad" aria-hidden="true">${strip}</div><div class="gl"><span>${scope.y0}</span><span>${Y_END}</span></div>`
+@@ -1072,6 +1098,7 @@
+         button.setAttribute('aria-pressed', String(button.dataset.colorMode === colorMode));
+       }
+       moveLegend();
++      observePanelRows();
+     };
+     const colorSelect = $('colorMode');
+     const setColorMode = mode => {
+@@ -1328,37 +1355,50 @@
+       const observer = new ResizeObserver(invalidateHint);
+       for (const el of hintObstacles) observer.observe(el);
+       const point = new THREE.Vector3(), positions = Q.g.attributes.position.array;
+-      updateQuakeHint = () => {
++      updateQuakeHint = mapLabelBounds => {
+         if (hintSeen || playing || dragging || fly || $('intro') || picked >= 0 || !$('eduPop').hidden) {
+           if (!quakeHint.hidden) quakeHint.hidden = true;
+           hintDirty = true;
+           return;
+         }
+-        if (!hintDirty) return;
+-        hintDirty = false;
++
++        if (hintDirty) {
++          hintDirty = false;
++          let mag = -Infinity;
++          hintIndex = -1;
++          const obstacles = hintObstacles.filter(el => !el.hasAttribute('data-placement-hidden'))
++            .map(el => el.getBoundingClientRect()).filter(rect => rect.width && rect.height);
++          for (let i = 0; i < Q.n; i++) {
++            if (Q.magA[i] <= mag || !visibleIdx(i)) continue;
++            point.fromArray(positions, i * 3).project(camera);
++            if (point.z < -1 || point.z > 1) continue;
++            const x = (1 + point.x) * innerWidth / 2, y = (1 - point.y) * innerHeight / 2;
++            if (x < 8 || x > innerWidth - 8 || y < 8 || y > innerHeight - 8) continue;
++            if (obstacles.some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) continue;
++            hintIndex = i;
++            mag = Q.magA[i];
++          }
++        }
++        if (hintIndex < 0) { quakeHint.hidden = true; return; }
++
+         quakeHint.hidden = false;
+         const w = quakeHint.offsetWidth, h = quakeHint.offsetHeight;
+-        const obstacles = hintObstacles.filter(el => !el.hasAttribute('data-placement-hidden')).map(el => el.getBoundingClientRect()).filter(rect => rect.width && rect.height);
+-        const fits = (x, y) => x >= 8 && y >= 8 && x + w <= innerWidth - 8 && y + h <= innerHeight - 8
+-          && !obstacles.some(rect => x < rect.right + 4 && x + w > rect.left - 4 && y < rect.bottom + 4 && y + h > rect.top - 4);
+-        let mag = -Infinity, slot = null;
+-        hintIndex = -1;
+-        for (let i = 0; i < Q.n; i++) {
+-          if (Q.magA[i] <= mag || !visibleIdx(i)) continue;
+-          point.fromArray(positions, i * 3).project(camera);
+-          if (point.z < -1 || point.z > 1) continue;
+-          const x = (1 + point.x) * innerWidth / 2, y = (1 - point.y) * innerHeight / 2;
+-          if (x < 8 || x > innerWidth - 8 || y < 8 || y > innerHeight - 8) continue;
+-          if (obstacles.some(rect => x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom)) continue;
+-          const options = [[x + 18, y - h / 2], [x - w - 18, y - h / 2], [x - w / 2, y - h - 18], [x - w / 2, y + 18]];
+-          const candidate = options.find(([left, top]) => fits(left, top));
+-          if (!candidate) continue;
+-          hintIndex = i;
+-          mag = Q.magA[i];
+-          slot = candidate;
++        const timeline = $('timebar').getBoundingClientRect();
++        const bottom = timeline.top - 8;
++        const center = (timeline.left + timeline.right) / 2;
++        const bounds = { left: 8, top: Math.max(8, bottom - 112), right: innerWidth - 8, bottom };
++        let slot = nearestLabelSlot(center, bottom, w, h, mapLabelBounds, bounds);
++        if (!slot) {
++          // The first-visit guide can occupy the lower edge on phones.
++          const top = (narrow() ? $('panel') : document.querySelector('#mapbar .in')).getBoundingClientRect().bottom + 8;
++          const upperBand = { left: 8, top, right: innerWidth - 8, bottom: Math.min(bottom, top + 112) };
++          slot = nearestLabelSlot(center, top + h, w, h, mapLabelBounds, upperBand);
+         }
+         quakeHint.hidden = !slot;
+-        if (slot) quakeHint.style.transform = 'translate(' + slot[0] + 'px,' + slot[1] + 'px)';
++        if (slot) {
++          const transform = `translate(${slot.left}px, ${slot.top}px)`;
++          if (quakeHint.style.transform !== transform) quakeHint.style.transform = transform;
++        }
+       };
+     }
+
+@@ -1485,15 +1525,12 @@
+ var platePick = null;  // 板塊載入後：點 3D 標籤 → 小卡代號
+ {
+   const cb = $('plates'), lg = $('platesLegend');
+-  const sw = (c, t) => `<div><span class="sw" style="background:${c};opacity:.8"></span>${t}</div>`;
+-  const ln = (c, t) => `<div><span class="ln" style="background:${c}"></span>${t}</div>`;
+-  const lnDash = (c, t) => `<div><span class="ln dash" style="border-top-color:${c}"></span>${t}</div>`;
+-  lg.innerHTML = '<div class="lbl">板塊</div>' + sw(PLATE_COLORS.PS, '菲律賓海板塊' + eduBtn('ps')) + sw(PLATE_COLORS.EU, '歐亞板塊' + eduBtn('eu'))
+-    + ln('#ffffff', '海溝' + eduBtn('ryu', '琉球') + eduBtn('man', '馬尼拉')) + lnDash(PLATE_TRANSFORM.color, PLATE_TRANSFORM.label) + ln('#b6ff7a', '沖繩海槽' + eduBtn('oki')) + ln('#ffd166', '碰撞帶（示意）' + eduBtn('col'))
+-    + '<div><span class="sw split" style="opacity:.45"><span style="background:' + PLATE_COLORS.PS + '"></span><span style="background:' + PLATE_COLORS.EU + '"></span></span>地下半透明的面＝往下插的板塊' + eduBtn('slab') + '</div>';
++  lg.style.setProperty('--plate-ps', PLATE_COLORS.PS);
++  lg.style.setProperty('--plate-eu', PLATE_COLORS.EU);
++  lg.style.setProperty('--plate-transform', PLATE_TRANSFORM.color);
+   let plates = null, loading = null;
+   cb.addEventListener('change', async () => {
+-    lg.style.display = cb.checked ? '' : 'none';
++    lg.hidden = !cb.checked;
+     if (!plates) {
+       loading ||= initPlates({ scene, lid, toX, toZ, DEPTH_SCALE, TERRAIN_EXAG, LAND_EXAG }).catch(e => { console.error(e); setStatus('板塊資料載入失敗：' + e.message); });
+       plates = await loading; if (!plates) return;
+@@ -1501,6 +1538,7 @@
+       platePick = (x, y) => plates.pickLabel(x, y, camera);
+       window.__plateLabels = () => { camera.updateMatrixWorld(); return plates.labelScreen(camera); };
+       visiblePlateLabels = plates.visibleLabelSprites;
++      clipPlateLabels = barriers => plates.clipLabels(camera, barriers);
+       window.__PLATES_READY__ = { slabs: plates.slabs, boundaries: plates.boundaries };
+     }
+     plates.setVisible(cb.checked);
+@@ -1573,17 +1611,18 @@
+   }
+   controls.update(); camera.updateMatrixWorld();
+   const now = performance.now();
+-  updateWaves(now); updateAlerts(now); updateCompass(); updateCard(); faultTick?.(now); updateMapLabels();
++  updateWaves(now); updateAlerts(now); updateCompass(); updateCard(); faultTick?.(now);
++  let mapLabelBounds = updateMapLabels();
+   if (m7ToastAlert) {
+     if (m7Toast.classList.contains('show') || now < m7ToastFadeUntil) {
+       if (!placeM7Toast() && !mapLegend.hidden && !mapLegend.hasAttribute('data-placement-hidden')) {
+         // A narrow desktop with the ranking open can run out of space. Give the active alert priority.
+-        updateMapLabels(false);
++        mapLabelBounds = updateMapLabels(false);
+         placeM7Toast();
+       }
+     } else m7ToastAlert = undefined;
+   }
+-  updateQuakeHint();
++  updateQuakeHint(mapLabelBounds);
+   renderer.render(scene, camera);
+ });
+ { // 「方框格線」開關（深度框）：預設開，記在 localStorage
+--- a/src/edu.js
++++ b/src/edu.js
+@@ -24,6 +24,11 @@
+ const GEO = x => `https://twgeoref.gsmma.gov.tw/GipOpenWeb/wSite/ct?ctNode=1233&mp=105&xItem=${x}`;
+ const PB = '資料：板塊邊界與範圍來自 PB2002 全球板塊模型（Bird, 2003），台灣附近只能示意。';
+ Object.assign(EDU_CARDS, {
++  'plate-legend': { t: '板塊與邊界圖例', b: [
++    '桃紅色代表菲律賓海板塊，藍綠色代表歐亞板塊。地下半透明的面是往下鑽的板塊上表面。',
++    '白色實線標示琉球與馬尼拉海溝，灰色虛線標示轉形斷層。',
++    '淺綠色是沖繩海槽，黃色是碰撞帶（示意）。可從圖例點選板塊或地名，查看各項說明。'],
++    l: { u: K + 'ec_5.html', n: '台灣地震帶之分布情形（氣象署兒童地震）' }, d: PB },
+   ryu: { t: '琉球海溝（日本叫「南西諸島海溝」）', b: ['這裡是菲律賓海板塊往北鑽到歐亞板塊下面的地方，這種現象叫「隱沒」。', '往下鑽的板塊在地底越來越深，可以到 200 多公里深。', '這條海溝在日本叫「南西諸島海溝」，沿著琉球群島往東北延伸，北端和日本的「南海海槽」連在一起。', '南海海槽在日本四國、紀伊半島南方的外海，那裡也是菲律賓海板塊往下鑽的地方。'],
+          ls: [{ u: NCDR, n: '臺灣地質構造區概述（國家災害防救科技中心，PDF，看 2.7 琉球隱沒帶）' }, { u: 'https://www.jishin.go.jp/main/chousa/kaikou_pdf/hyuganada_2.pdf', n: '日本地震調查研究推進本部：南西諸島海溝的長期評估（日文 PDF）' }, { u: 'https://www.jma.go.jp/jma/kishou/know/jishin/nteq/nteq.html', n: '日本氣象廳：南海海槽地震（日文）' }], d: PB },
+   man: { t: '馬尼拉海溝', b: ['這裡的方向和琉球海溝相反：南海的海底板塊往菲律賓海板塊下面鑽。', '海溝從菲律賓呂宋島西邊往北延伸，長約 1,500 公里，大約到北緯 20 度。', '再往北靠近台灣，因為板塊碰撞，海溝的地形就變得不明顯了。'],
+--- a/src/plates.js
++++ b/src/plates.js
+@@ -181,10 +181,29 @@
+   const pickLabel = (cx, cy, camera) => {
+     if (!surface.visible) return null;
+     ndc.set(cx / innerWidth * 2 - 1, -(cy / innerHeight) * 2 + 1); ray.setFromCamera(ndc, camera);
+-    const hit = ray.intersectObjects(labels, false)[0];
++    const hit = ray.intersectObjects(visibleLabelSprites(), false)[0];
+     return hit ? hit.object.userData.edu : null;
+   };
+-  const labelScreen = camera => labels.map(s => { const v = new THREE.Vector3(); s.getWorldPosition(v); v.project(camera); return { edu: s.userData.edu, x: (v.x + 1) / 2 * innerWidth, y: (1 - v.y) / 2 * innerHeight, z: v.z }; });
+-  const visibleLabelSprites = () => surface.visible ? labels : [];
+-  return { setVisible, setReal, pickLabel, labelScreen, visibleLabelSprites, slabs: doc.slabs.map(s => ({ id: s.id, valid: s.valid, dmax: s.dmax })), boundaries: Object.keys(byId) };
++  const projected = new THREE.Vector3();
++  const projectLabel = (sprite, camera) => {
++    sprite.getWorldPosition(projected).applyMatrix4(camera.matrixWorldInverse);
++    const depth = -projected.z, scale = innerHeight * camera.projectionMatrix.elements[5] / (2 * depth);
++    projected.applyMatrix4(camera.projectionMatrix);
++    const x = (projected.x + 1) / 2 * innerWidth, y = (1 - projected.y) / 2 * innerHeight;
++    const w = sprite.scale.x * scale, h = sprite.scale.y * scale;
++    const left = x - w * sprite.center.x, top = y - h * (1 - sprite.center.y);
++    return { x, y, z: projected.z, left, top, right: left + w, bottom: top + h };
++  };
++  const clipLabels = (camera, barriers) => {
++    if (!surface.visible) return;
++    for (const sprite of labels) {
++      const r = projectLabel(sprite, camera);
++      sprite.visible = r.z >= -1 && r.z <= 1 && !barriers.some(box =>
++        r.left < box.right && r.right > box.left && r.top < box.bottom && r.bottom > box.top);
++    }
++  };
++  const labelScreen = camera => labels.map(sprite => ({ edu: sprite.userData.edu,
++    visible: surface.visible && sprite.visible, ...projectLabel(sprite, camera) }));
++  const visibleLabelSprites = () => surface.visible ? labels.filter(sprite => sprite.visible) : [];
++  return { setVisible, setReal, pickLabel, labelScreen, clipLabels, visibleLabelSprites, slabs: doc.slabs.map(s => ({ id: s.id, valid: s.valid, dmax: s.dmax })), boundaries: Object.keys(byId) };
+ }
+--- a/public/depth-compare.html
++++ b/public/depth-compare.html
+@@ -12,16 +12,16 @@
+ .event-summary{border-left:3px solid var(--accent);margin-bottom:12px;line-height:1.6}
+ .event-summary .summary{color:var(--ink);font-size:15px;margin:0}
+ .source-links{display:flex;flex-wrap:wrap;gap:4px 16px}
+-.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:10px;overflow:hidden}
+-#chart{display:block;width:100%;height:min(62vh,560px);min-height:380px}
++.stage{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:10px;overflow:hidden}
++#chart{display:block;width:100%;background:#161e2d;height:min(62vh,560px);min-height:380px}
+ .hud{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;padding:8px 12px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+ .hud b{color:var(--ink);font-weight:600}
+ #caption{min-height:44px;padding:8px 12px 2px;font-size:15px;line-height:1.5}
+ #caption .n{color:var(--accent);font-weight:700}
+ .btns{display:flex;gap:8px}
+-button{font:inherit;font-size:14px;color:var(--ink);background:#24324a;border:1px solid #3a4b68;border-radius:10px;padding:8px 14px;min-height:40px;cursor:pointer}
+-button:hover{background:#2d3e5c}
+-button.primary{background:#2f5d8a;border-color:#4a7db0}
++button{font:inherit;font-size:14px;color:var(--ink);background:#21242b;border:1px solid #5a5650;border-radius:6px;padding:8px 14px;min-height:44px;cursor:pointer}
++button:hover{background:#332b21}
++button.primary{border-color:#8f7155;color:#eee6da}
+ #ratio{transition:opacity .6s}
+ #ratio.hidden{opacity:.25}
+ table{width:100%;border-collapse:collapse;font-size:14px}
+@@ -226,7 +226,7 @@
+   const qText = el('text', { x:qi.cx, y:0, 'text-anchor':'end', 'font-size':g.narrow ? 10.5 : 13, fill:'#ffb347', 'font-weight':700 }, qArrow);
+   const qText2 = el('text', { x:qi.cx, y:0, 'text-anchor':'end', 'font-size':g.narrow ? 9.5 : 12, fill:'#ffcfa8' }, qArrow);
+   qText.textContent = '↓ 這根是「深度」'; qText2.textContent = '實際往地底下 312 公里';
+-  const scaleTitle = el('text', { x:g.left, y:g.narrow ? 16 : 20, 'font-size':g.narrow ? 11 : 13, fill:'#9aa7ba' }); scaleTitle.textContent = '刻度單位隨鏡頭縮放改變';
++  const scaleTitle = el('text', { x:g.left, y:g.narrow ? 16 : 20, 'font-size':g.narrow ? 11 : 13, fill:'#c1ccdc' }); scaleTitle.textContent = '刻度單位隨鏡頭縮放改變';
+   nodes = { ticks, items, qArrow, qText, qText2 };
+ }
+
+--- a/public/tectonics.html
++++ b/public/tectonics.html
+@@ -9,7 +9,7 @@
+ <style>
+ figure { margin: 0; }
+ .figure-link { display: block; cursor: zoom-in; }
+-.figure-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
++.figure-link:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+ video, figure img {
+   display: block;
+   width: 100%;
+@@ -42,7 +42,7 @@
+     <p class="note">點選下方圖片可在新分頁開啟原圖。</p>
+   </section>
+
+-  <section class="card" aria-labelledby="manila-title">
++  <section class="reference-figure" aria-labelledby="manila-title">
+     <h2 id="manila-title">臺灣南方：馬尼拉隱沒帶</h2>
+     <figure>
+       <a class="figure-link" href="./assets/tectonics/01_manila_subduction.png" target="_blank" rel="noopener" aria-label="開啟馬尼拉隱沒帶原圖（新分頁）">
+@@ -52,7 +52,7 @@
+     </figure>
+   </section>
+
+-  <section class="card" aria-labelledby="collision-title">
++  <section class="reference-figure" aria-labelledby="collision-title">
+     <h2 id="collision-title">臺灣本島：碰撞造山</h2>
+     <figure>
+       <a class="figure-link" href="./assets/tectonics/02_taiwan_collision.png" target="_blank" rel="noopener" aria-label="開啟臺灣碰撞造山原圖（新分頁）">
+@@ -62,7 +62,7 @@
+     </figure>
+   </section>
+
+-  <section class="card" aria-labelledby="ryukyu-title">
++  <section class="reference-figure" aria-labelledby="ryukyu-title">
+     <h2 id="ryukyu-title">臺灣東北外海：琉球隱沒帶</h2>
+     <figure>
+       <a class="figure-link" href="./assets/tectonics/03_ryukyu_subduction.png" target="_blank" rel="noopener" aria-label="開啟琉球隱沒帶原圖（新分頁）">
+@@ -72,7 +72,7 @@
+     </figure>
+   </section>
+
+-  <section class="card" aria-labelledby="comparison-title">
++  <section class="reference-figure" aria-labelledby="comparison-title">
+     <h2 id="comparison-title">碰撞與隱沒比較</h2>
+     <figure>
+       <a class="figure-link" href="./assets/tectonics/04_comparison.png" target="_blank" rel="noopener" aria-label="開啟碰撞與隱沒比較原圖（新分頁）">
+--- a/public/reference-pages.css
++++ b/public/reference-pages.css
+@@ -1,4 +1,4 @@
+-:root{--bg:#0e1420;--panel:#161e2d;--ink:#e8edf5;--mute:#9aa7ba;--line:#2a3548;--accent:#ffd166}
++:root{--bg:#0b0f17;--panel:#21242b;--ink:#dde3ee;--mute:#acb9cb;--line:#41464f;--accent:#ffd166;--focus:#ffb347}
+ *{box-sizing:border-box}
+ html,body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",sans-serif;-webkit-text-size-adjust:100%}
+ body{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+@@ -8,7 +8,7 @@
+ a{color:#eee6da;text-decoration:none}
+ a:hover{text-decoration:underline;text-underline-offset:.18em}
+ .note a,.src a{font-weight:600}
+-:is(a,summary,button):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
++:is(a,summary,button):focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+ .site-header{background:var(--bg);border-bottom:1px solid var(--line)}
+ .site-header a{display:flex;align-items:center;gap:8px;max-width:1100px;min-height:48px;margin:0 auto;padding:8px 16px;font-size:16px;color:var(--ink)}
+ .site-header svg{flex:none}
+@@ -17,7 +17,8 @@
+ #sources>summary::after{content:"";width:6px;height:6px;flex:none;margin-right:4px;border-right:1px solid var(--mute);border-bottom:1px solid var(--mute);transform:rotate(-45deg)}
+ #sources[open]>summary::after{transform:rotate(45deg)}
+ .reference-note{margin-top:16px}
+-.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-top:16px;padding:16px}
+-.card h2{font-size:17px;margin:2px 0 8px}
++.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;margin-top:16px;padding:16px}
++.card h2,.reference-figure h2{font-size:17px;margin:2px 0 8px}
++.reference-figure{margin-top:24px;padding-top:16px;border-top:1px solid var(--line)}
+ .note{font-size:12.5px;color:var(--mute);line-height:1.6;margin:8px 0 0}
+ @media (min-width:900px){header h1{font-size:26px}}
+--- a/scripts/run-tests.mjs
++++ b/scripts/run-tests.mjs
+@@ -26,6 +26,7 @@
+   results.push(await run('scripts/test_intro_cycle.mjs'));
+   results.push(await run('scripts/test_panel_tidy.mjs'));
+   results.push(await run('scripts/test_legend_depth.mjs'));
++  results.push(await run('scripts/test_v0520_polish.mjs'));
+ }
+ results.push(await run('reg56.mjs'));
+ results.push(await run('v0510_check.mjs'));
+--- a/scripts/test_legend_depth.mjs
++++ b/scripts/test_legend_depth.mjs
+@@ -146,31 +146,33 @@
+       }
+       console.log('PASS |', width, 'three color modes and headings, one responsive legend');
+
+-      await page.evaluate(() => {
++      const stickyId = mobile ? 'panelLegend' : 'edu';
++      const stickySummary = page.locator('#' + stickyId + ' > summary');
++      await page.evaluate(id => {
+         const panel = document.getElementById('panel');
+         const header = document.getElementById('phead');
+-        const summary = panel.querySelector('#body > .acc:nth-child(2) > summary');
++        const summary = document.getElementById(id).querySelector('summary');
+         header.style.paddingBottom = '32px';
+         panel.scrollTop += summary.getBoundingClientRect().top - header.getBoundingClientRect().top - 12;
+-      });
+-      await page.waitForFunction(() => {
++      }, stickyId);
++      await page.waitForFunction(id => {
+         const panel = document.getElementById('panel');
+         const header = document.getElementById('phead');
+-        const title = panel.querySelector('#body > .acc:nth-child(2) > summary');
++        const title = document.getElementById(id).querySelector('summary');
+         const h = header.getBoundingClientRect().height;
+         return Math.abs(parseFloat(getComputedStyle(panel).scrollPaddingTop) - h) < .1 &&
+           Math.abs(parseFloat(getComputedStyle(title).scrollMarginTop) - h) < .1;
+-      });
+-      await legendSummary.evaluate(el => el.focus({ preventScroll: true }));
++      }, stickyId);
++      await stickySummary.evaluate(el => el.focus({ preventScroll: true }));
+       await page.keyboard.press('Enter');
+       await page.keyboard.press('Enter');
+-      await page.waitForFunction(() => {
++      await page.waitForFunction(id => {
+         const header = document.getElementById('phead').getBoundingClientRect();
+-        const title = document.querySelector('#body > .acc:nth-child(2) > summary').getBoundingClientRect();
++        const title = document.getElementById(id).querySelector('summary').getBoundingClientRect();
+         return title.top >= header.bottom - 1 && title.bottom <= document.getElementById('panel').getBoundingClientRect().bottom;
+-      });
++      }, stickyId);
+       await page.evaluate(() => { document.getElementById('phead').style.removeProperty('padding-bottom'); });
+-      await scrollPanelTo(legendSummary);
++      await scrollPanelTo(stickySummary);
+       await capture(page, width, 'sticky-heading');
+
+       const mapOpacity = page.locator('#terrainOpacityBtn');
+--- a/scripts/test_welcome_timebar_hint.mjs
++++ b/scripts/test_welcome_timebar_hint.mjs
+@@ -66,12 +66,10 @@
+       await page.locator('#play').tap();
+       await page.locator('#year').evaluate(slider => { slider.value = slider.max; slider.dispatchEvent(new Event('input')); });
+       await hint.waitFor();
+-      const [x, y] = await page.evaluate(() => window.__project(window.__find('1999-09-21 01:47:15')));
+-      const rect = await hint.boundingBox();
+-      const distance = Math.hypot(Math.max(rect.x - x, x - rect.x - rect.width, 0), Math.max(rect.y - y, y - rect.y - rect.height, 0));
+-      assert.ok(distance <= 20, 'hint must be next to the largest quake');
++      const rect = await hint.boundingBox(), timeline = await page.locator('#timebar').boundingBox();
++      assert.ok(rect.y + rect.height <= timeline.y && rect.y >= timeline.y - 120, 'hint is docked by the timeline');
+       await capture(page, 'quake-hint-iphone');
+-      await page.touchscreen.tap(Math.round(x), Math.round(y));
++      await hint.locator('.hint-open').tap();
+       const event = page.locator('#qcard');
+       await event.waitFor();
+       assert.match(await event.innerText(), /921 大地震/u);
+@@ -84,7 +82,7 @@
+       await page.reload({ waitUntil: 'domcontentloaded' });
+       await enterAtlas(page);
+       assert.equal(await hint.isHidden(), true);
+-      console.log('PASS | mobile hint follows pause, points at the largest quake, and stays dismissed after tapping a quake and reloading');
++      console.log('PASS | mobile hint follows pause, opens the largest quake from the timeline edge, and stays dismissed after reloading');
+     } finally {
+       await context.close();
+     }
+--- /dev/null
++++ b/scripts/test_v0520_polish.mjs
+@@ -0,0 +1,216 @@
++import assert from 'node:assert/strict';
++import path from 'node:path';
++import { chromium } from 'playwright-core';
++
++const base = process.argv[2];
++const evidence = process.env.EVIDENCE_DIR;
++const browser = await chromium.launch({
++  executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
++  args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
++});
++const ready = page => page.waitForFunction(() => window.__QUAKE_READY__?.quakes, null, { timeout: 120000 });
++const visit = (page, file) => page.goto(new URL(file, base).href, { waitUntil: 'domcontentloaded', timeout: 120000 });
++const capture = (page, width, name) => evidence && page.screenshot({ path: path.join(evidence, width + '-' + name + '.png'), scale: 'css' });
++const afterLayout = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
++const scrollPanel = (locator, offset = 8) => locator.evaluate((node, gap) => {
++  const panel = document.getElementById('panel');
++  panel.scrollTop += node.getBoundingClientRect().top - document.getElementById('phead').getBoundingClientRect().bottom - gap;
++}, offset);
++
++async function checkAnnotations(page, blockerId) {
++  await afterLayout(page);
++  const report = await page.evaluate(id => {
++    const area = document.getElementById(id).getBoundingClientRect();
++    const overlap = box => box.left < area.right && box.right > area.left && box.top < area.bottom && box.bottom > area.top;
++    const plates = window.__plateLabels().filter(overlap);
++    const visible = el => getComputedStyle(el).display !== 'none' && getComputedStyle(el).visibility !== 'hidden' && el.getBoundingClientRect().width > 0;
++    return {
++      plates: plates.map(({ edu, visible }) => ({ edu, visible })),
++      html: [...document.querySelectorAll('.cityTag,.peakMarker,.peakCopy')].filter(visible)
++        .filter(el => overlap(el.getBoundingClientRect())).map(el => el.textContent),
++    };
++  }, blockerId);
++  assert.deepEqual(report.html, []);
++  assert.ok(report.plates.every(label => !label.visible), JSON.stringify(report));
++  return report.plates.map(label => label.edu);
++}
++
++async function finiteRows(page) {
++  return page.evaluate(() => {
++    const panel = document.getElementById('panel'), box = panel.getBoundingClientRect();
++    const radius = getComputedStyle(panel).clipPath;
++    const rows = [...panel.querySelectorAll('.acc > summary,.setting-group-name,.opt,.plate-row,#legendSwatches > div')]
++      .filter(el => el.getBoundingClientRect().height > 0)
++      .filter(el => { const r = el.getBoundingClientRect(); return r.top < box.bottom && r.bottom > box.bottom; });
++    return { radius, rows: rows.map(el => [el.textContent.trim(), getComputedStyle(el).opacity]) };
++  });
++}
++
++try {
++  for (const [width, height] of [[390, 844], [1280, 800]]) {
++    if (process.env.POLISH_TEST_WIDTH && width !== Number(process.env.POLISH_TEST_WIDTH)) continue;
++    const mobile = width === 390;
++    const context = await browser.newContext({ viewport: { width, height }, isMobile: mobile, hasTouch: mobile, reducedMotion: 'reduce' });
++    try {
++      await context.addInitScript(() => localStorage.setItem('tq3d.mapGuideSeen', '1'));
++      const page = await context.newPage();
++      const errors = [];
++      page.on('pageerror', e => errors.push(e.message));
++      page.on('console', e => { if (e.type() === 'error') errors.push(e.text()); });
++      await visit(page, 'index.html?view=map');
++      await ready(page);
++      assert.equal(await page.locator('#ruler,#rulerHud').count(), 0);
++      assert.equal(await page.evaluate(() => window.__frame().visible && window.__frame().lines.length === 3), true);
++      assert.equal(await page.locator('#terrainPeel').isHidden(), true);
++      assert.equal(await page.locator('#sound').isChecked(), false);
++      const controls = await page.locator(mobile ? '#collapse,#homeBtn,#play,#speed,#loop,#terrainOpacityBtn,#timeOptions label' : '#homeBtn,#play,#speed,#loop').evaluateAll(els =>
++        els.map(el => [el.id || el.textContent, el.getBoundingClientRect().height, el.getBoundingClientRect().width]));
++      assert.ok(controls.every(([id, h, w]) => h >= 44 && (id !== 'loop' || w >= 44)), JSON.stringify(controls));
++      assert.deepEqual(await page.locator('#homeBtn').evaluate(el => [el.getAttribute('aria-label'),el.title]), ['回預設視角','回預設視角']);
++      assert.equal(await page.locator('#terrainOpacityBtn').evaluate(el => Math.round(el.getBoundingClientRect().top)), mobile ? 187 : 96);
++
++      const hint = page.locator('#quakeHint');
++      await hint.waitFor({ state:'visible' });
++      await afterLayout(page);
++      const hintBounds = await page.evaluate(() => {
++        const h = document.getElementById('quakeHint').getBoundingClientRect();
++        const labels = [...document.querySelectorAll('.cityTag,.peakMarker,.peakCopy')].filter(e => getComputedStyle(e).visibility === 'visible');
++        const overlaps = labels.filter(node => {
++          const r = node.getBoundingClientRect();
++          return r.width && r.height && h.left < r.right && h.right > r.left && h.top < r.bottom && h.bottom > r.top;
++        });
++        return { gap: document.getElementById('timebar').getBoundingClientRect().top - h.bottom, overlaps: overlaps.length };
++      });
++      assert.ok(hintBounds.gap >= 7 && hintBounds.gap < 120 && !hintBounds.overlaps, JSON.stringify(hintBounds));
++      await capture(page, width, 'timeline-hint');
++      await hint.locator('.hint-close').click();
++      assert.equal(await hint.isHidden(), true);
++      assert.equal(await page.evaluate(() => localStorage.getItem('tq3d.quakeHintSeen')), '1');
++      console.log('PASS |', width, '44 px controls, retained map settings and unobstructed dismissible hint');
++
++      const mapLegend = page.locator('#mapLegend'), panelLegend = page.locator('#panelLegend');
++      const size = page.locator('.size-note');
++      if (mobile) {
++        assert.equal(await mapLegend.isHidden(), true);
++        await page.locator('#collapse').click();
++        await scrollPanel(panelLegend.locator('summary'));
++        assert.equal(await size.evaluate(el => !!el.closest('#panelLegend')), true);
++        assert.equal(await panelLegend.evaluate(el => el.nextElementSibling.id), 'edu');
++        const lastDepth = page.locator('#legendSwatches > div').last();
++        await scrollPanel(lastDepth, 155);
++        await afterLayout(page);
++        assert.equal(await lastDepth.textContent(), '150 公里以上');
++        assert.equal(await lastDepth.evaluate(el => getComputedStyle(el).opacity), '1');
++        await capture(page, width, 'depth-swatches');
++        await scrollPanel(page.getByRole('heading', { name:'空間', exact:true }), 158);
++        await afterLayout(page);
++        await capture(page, width, 'display-terrain');
++        const clipping = await finiteRows(page);
++        assert.ok(clipping.radius.includes('round'));
++        assert.ok(clipping.rows.every(([,opacity]) => opacity === '0'), JSON.stringify(clipping));
++      } else {
++        assert.equal(await panelLegend.isHidden(), true);
++        assert.equal(await page.locator('#panelColorMode').isHidden(), true);
++        assert.equal(await size.evaluate(el => !!el.closest('#mapLegend')), true);
++        for (const [mode,title] of [['depthCB','震源深度（色弱友善）'], ['year','地震年份'], ['depth','震源深度']]) {
++          const control = page.locator('[data-color-mode="' + mode + '"]');
++          assert.ok(await control.evaluate(el => el.getBoundingClientRect().height >= 44));
++          await control.click();
++          assert.equal(await page.locator('#legendTitle').textContent(), title);
++        }
++        const toggle = page.locator('#legendToggle');
++        await toggle.click();
++        assert.equal(await page.locator('#mapLegendBody').isHidden(), true);
++        await toggle.click();
++        await afterLayout(page);
++        assert.equal(await page.locator('#mapLegendBody').isVisible(), true);
++        const cities = await page.evaluate(() => window.__cities().filter(c => ['金門縣','連江縣','澎湖縣','玉山'].includes(c.name)));
++        assert.equal(cities.length, 4);
++        assert.ok(cities.every(c => c.shown), JSON.stringify(cities));
++        await page.mouse.move(width - 4, height - 4);
++        await capture(page, width, 'color-legend');
++      }
++      console.log('PASS |', width, 'one responsive color legend, readable bottom rows and size note');
++
++      const plateSwitch = page.locator('#plates');
++      await scrollPanel(plateSwitch.locator('..'));
++      await afterLayout(page);
++      await plateSwitch.check();
++      await page.waitForFunction(() => window.__PLATES_READY__);
++      const plateLegend = page.locator('#platesLegend');
++      assert.equal(await plateLegend.locator('.ei').count(), 0);
++      assert.deepEqual(await plateLegend.locator('.plate-heading').allTextContents(), ['板塊','邊界']);
++      const rows = await plateLegend.locator('.plate-row').evaluateAll(els => els.map(el => {
++        const key = el.firstElementChild, style = getComputedStyle(key);
++        return { label:el.textContent, height:el.getBoundingClientRect().height, x:key.getBoundingClientRect().x, grid:getComputedStyle(el).gridTemplateColumns, background:style.backgroundColor, border:style.borderTopColor };
++      }));
++      assert.ok(rows.every(row => row.height === 44 && row.x === rows[0].x && row.grid.startsWith('28px')));
++      assert.deepEqual(rows.map(row => row.label), ['菲律賓海板塊','歐亞板塊','往下插的板塊','海溝','轉形斷層','沖繩海槽','碰撞帶（示意）']);
++      assert.deepEqual(rows.slice(0,2).map(row => row.background), ['rgb(255, 111, 216)','rgb(51, 214, 232)']);
++      assert.deepEqual(rows.slice(3).map(row => row.border), ['rgb(255, 255, 255)','rgb(141, 152, 168)','rgb(182, 255, 122)','rgb(255, 209, 102)']);
++      const blocker = mobile ? 'panel' : 'mapLegend';
++      let projected = await checkAnnotations(page, blocker);
++      if (!mobile && !projected.length) {
++        const original = await page.evaluate(() => ({ camera: window.__state().camera, target: window.__state().target }));
++        for (const [x, z] of [[100,-140], [120,-60], [160,0], [-80,-120], [0,-200]]) {
++          await page.evaluate(({ x, z, original }) => {
++            const [cx,cy,cz] = original.camera, [tx,ty,tz] = original.target;
++            window.__setView(cx+x,cy,cz+z,tx+x,ty,tz+z);
++          }, { x, z, original });
++          projected = await checkAnnotations(page, blocker);
++          if (projected.length) break;
++        }
++        await page.locator('#homeBtn').click();
++        await afterLayout(page);
++      }
++      assert.ok(projected.length, 'projected plate text must exercise the overlay boundary');
++      await scrollPanel(plateLegend.locator('.legend-overview'));
++      await afterLayout(page);
++      await capture(page, width, 'plate-legend');
++      if (mobile) {
++        const end = plateLegend.getByRole('button', { name:'碰撞帶（示意）' });
++        await scrollPanel(end, 205);
++        await afterLayout(page);
++        assert.equal(await end.evaluate(el => getComputedStyle(el).opacity), '1');
++        assert.ok((await finiteRows(page)).rows.every(([,opacity]) => opacity === '0'));
++        await capture(page, width, 'plate-boundaries');
++      }
++      for (const key of ['ps','eu','slab','ryu','man','oki','col','plate-legend']) {
++        const control = plateLegend.locator('[data-edu="' + key + '"]');
++        await scrollPanel(control, 60);
++        await afterLayout(page);
++        await control.click();
++        assert.equal(await page.evaluate(() => window.__edu()?.n), key);
++        await page.keyboard.press('Escape');
++      }
++      const transform = plateLegend.getByText('轉形斷層', { exact:true });
++      await scrollPanel(transform, 60);
++      await afterLayout(page);
++      await transform.click();
++      assert.equal(await page.evaluate(() => window.__edu()), null);
++      console.log('PASS |', width, 'aligned plate rows, preserved colors, eight explanations and hidden plate labels:', projected.join(','));
++
++      for (const [file, label] of [['depth-compare.html','depth-page'], ['tectonics.html','tectonics-page']]) {
++        await visit(page, file);
++        const home = page.locator('.site-header a');
++        assert.equal(await home.getAttribute('href'), './index.html?view=map');
++        assert.ok(await home.evaluate(el => el.getBoundingClientRect().height >= 44));
++        if (label === 'depth-page') {
++          const text = page.locator('#chart text').filter({ hasText: '刻度單位隨鏡頭縮放改變' });
++          await text.waitFor();
++          assert.equal(await text.getAttribute('fill'), '#c1ccdc');
++        }
++        await capture(page, width, label);
++        await home.click();
++        await ready(page);
++        assert.equal(await page.locator('#intro').count(), 0);
++      }
++      assert.deepEqual(errors, []);
++      console.log('PASS |', width, 'both reference pages return directly to the map, no console errors');
++    } finally {
++      await context.close();
++    }
++  }
++} finally {
++  await browser.close();
++}
