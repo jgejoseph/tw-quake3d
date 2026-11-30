@@ -29,7 +29,7 @@
   .sw{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:6px;vertical-align:-1px}
   .ln{display:inline-block;width:14px;height:3px;margin-right:6px;vertical-align:3px}
   .ln.dash{width:16px;height:0;background:none;border-top:2px dashed #8d98a8;vertical-align:4px}
-  #legend div,#platesLegend div{font-size:12px}
+  #legendSwatches,#platesLegend div{font-size:12px}
   .grad{display:flex;height:10px;overflow:hidden;border-radius:3px}
   .grad span{flex:1}
   .sw.split{overflow:hidden;display:inline-flex}
@@ -162,7 +162,7 @@
   #eduPop .ef span.src{margin-top:6px;font-size:11px}
 
   /* ---- 控制面板：單一抽屜＋可收合段落 ---- */
-  #panel{top:12px;left:12px;width:276px;max-height:calc(100% - 110px);overflow:auto;padding:0;box-sizing:border-box;scrollbar-width:thin;scrollbar-color:#33405a transparent}
+  #panel{top:12px;left:12px;width:276px;max-height:calc(100% - 110px);overflow:auto;padding:0;box-sizing:border-box;scroll-padding-top:var(--panel-header-height,0px);scrollbar-width:thin;scrollbar-color:#33405a transparent}
   #phead{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 9px;background:rgba(12,16,25,.98);border-bottom:1px solid rgba(255,255,255,.08)}
   #phead h1{font-size:16px;margin:0;letter-spacing:.5px}
   #phead .sub{font-size:11px;color:var(--mute);margin-top:1px}
@@ -175,6 +175,10 @@
   #collapse{min-height:44px}
   .acc{margin:0;font-size:inherit;color:inherit}
   .acc+.acc{margin-top:24px}
+  #body>.acc>summary{scroll-margin-top:var(--panel-header-height,0px)}
+  .setting-group-name{margin:12px 0 0;color:var(--mute);font-size:13px;font-weight:500;letter-spacing:.08em}
+  .setting-group-name:first-of-type{margin-top:0}
+  .acc .opacity-setting{margin-top:8px}
   .acc>summary,#sources>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;cursor:pointer;font-size:13px;font-weight:500;color:var(--mute);letter-spacing:.08em;user-select:none}
   .acc>summary::-webkit-details-marker,#sources>summary::-webkit-details-marker{display:none}
   .acc>summary::after,#sources>summary::after{content:"";width:6px;height:6px;margin-inline-end:4px;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(-45deg)}
@@ -187,8 +191,27 @@
   .quake-filter,#panelViews:not([hidden]){margin-top:16px}
   #panelViews[hidden]{display:none}
   .note{font-size:12px;color:var(--mute);line-height:1.5;margin-top:8px;display:flex;align-items:center;flex-wrap:wrap}
-  #legend{display:grid;grid-template-columns:1fr 1fr;gap:1px 6px;margin:6px 0 2px}
-  #legend .grad,#legend .gl{grid-column:1/-1}
+  #legendTitle{margin:8px 0 4px;font-size:13px;font-weight:500;color:var(--fg)}
+  #legendSwatches{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;margin:0 0 8px}
+  #legendSwatches .grad,#legendSwatches .gl{grid-column:1/-1}
+  #mapLegend{position:fixed;z-index:5;left:300px;top:80px;width:200px;box-sizing:border-box;padding:8px;background:#21242b;border:1px solid #5a5650;border-radius:8px}
+  #mapLegend[hidden],#mapLegendBody[hidden]{display:none}
+  #mapLegend[data-placement-hidden]{visibility:hidden;pointer-events:none}
+  #mapLegend :focus-visible{outline-color:var(--acc)}
+  #legendToggle{display:flex;align-items:center;gap:8px;justify-content:space-between;width:100%;min-height:28px;padding:0 2px;background:none;border:0;border-radius:0;font-size:12px;color:var(--mute);text-align:left}
+  #legendToggle .legend-chevron{margin-inline-end:4px;width:6px;height:6px;flex:none;border-right:1px solid currentColor;border-bottom:1px solid currentColor;transform:rotate(45deg)}
+  #legendToggle[aria-expanded="false"] .legend-chevron{transform:rotate(-45deg)}
+  #legendStrip,#legendModeName{display:none}
+  #legendToggle[aria-expanded="false"] .legend-caption{display:none}
+  #legendToggle[aria-expanded="false"] #legendStrip{display:flex;flex:1}
+  #legendToggle[aria-expanded="false"] #legendModeName{display:inline;color:#eee6da;white-space:nowrap}
+  .legend-modes{display:grid;grid-template-columns:repeat(3,1fr);padding:0;border:1px solid #4a4742;border-radius:5px;background:#181a20}
+  .legend-modes button{min-height:28px;padding:2px 4px;border:0;border-radius:4px;background:none;color:var(--mute);font-size:12px;white-space:nowrap}
+  .legend-modes button:hover,.legend-modes button[aria-pressed="true"]{background:#332b21;color:var(--acc)}
+  #mapLegend #legendTitle{margin-top:6px}
+  #mapLegend #legendSwatches{grid-template-columns:1fr;gap:1px;margin:0;line-height:1.5}
+  @media (min-width:641px){#panelColorMode{display:none}}
+  @media (max-width:640px){#mapLegend{display:none}}
   #platesLegend{margin-top:8px;padding-top:6px;border-top:1px dashed rgba(255,255,255,.1)}
   #platesLegend div{line-height:1.7}
   .views{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
@@ -326,7 +349,7 @@
   @keyframes introFadeIn{from{opacity:0}to{opacity:1}}
   @keyframes introFadeOut{from{opacity:1}to{opacity:0}}
   @keyframes introDot{0%,100%{opacity:.15}50%{opacity:1}}
-  #mapGuide[hidden],#rulerHud[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
+  #mapGuide[hidden],#quakeHint[hidden],#mapGuide .guide-mobile{display:none}
   #quakeHint{display:flex;left:0;top:0;align-items:center;background:#182234;border:1px solid #536581;white-space:nowrap}
   #quakeHint button{min-height:44px;border:0;background:none}
   #quakeHint .hint-open{color:var(--fg)}
@@ -334,16 +357,11 @@
   #mapGuide{left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--timebar-height,75px) + 24px + env(safe-area-inset-bottom));max-width:calc(100% - 46px);padding:6px 10px 10px;border:1px solid #33405a}
   #mapGuide header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
   #mapGuide ul{margin:0;padding-left:19px;color:var(--mute)}
-  #rulerHud{position:fixed;right:var(--ruler-right,12px);top:var(--ruler-top,45%);z-index:4;box-sizing:border-box;color:#e8eef8;pointer-events:none;font-size:11px;text-shadow:0 0 3px #0b0f17,0 0 3px #0b0f17}
-  #rulerHud ol{position:relative;height:var(--ruler-height,140px);min-width:46px;box-sizing:border-box;border-left:1px solid #cfd8e6;margin:0;padding:0;list-style:none}
-  #rulerHud li{position:absolute;top:var(--depth);padding-left:9px;line-height:1;white-space:nowrap;transform:translateY(-50%)}
-  #rulerHud li::before{content:"";position:absolute;left:0;top:50%;width:5px;border-top:1px solid #cfd8e6}
   @media (min-width:641px){#mapGuide{left:auto;right:12px}}
   @media (max-width:640px){
     #mapGuide{bottom:calc(var(--timebar-height,125px) + 18px + env(safe-area-inset-bottom))}
     body:has(#rank.open) #mapGuide,#mapGuide .guide-desktop{display:none}
     #mapGuide .guide-mobile{display:list-item}
-    #rulerHud{right:calc(10px + env(safe-area-inset-right))}
   }
   @media (prefers-reduced-motion:reduce){
     #intro{transition:none}
@@ -353,7 +371,7 @@
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-BKD6-ehb.js"></script>
+  <script type="module" crossorigin src="./assets/index-Ca-OGSDt.js"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -504,12 +522,26 @@
   <div id="body">
     <details class="acc" open>
       <summary>顯示</summary>
+      <h2 class="setting-group-name">標示</h2>
       <div class="opt"><label class="tg"><input id="cities" type="checkbox" checked /><span>縣市名稱</span></label></div>
       <div class="opt"><label class="tg"><input id="county" type="checkbox" checked /><span>縣市邊界</span></label></div>
       <div class="opt"><label class="tg"><input id="plates" type="checkbox" /><span>板塊</span></label><button type="button" class="ei" data-edu="3" aria-label="小知識：為什麼台灣這麼多地震？" title="為什麼台灣這麼多地震？"><b>i</b></button></div>
       <div class="opt"><label class="tg"><input id="faults" aria-label="活動斷層" aria-describedby="faultNote" type="checkbox" /><span>活動斷層<small id="faultNote">示意位置</small></span></label><button type="button" class="ei" data-edu="fault" aria-label="小知識：活動斷層" title="活動斷層"><b>i</b></button></div>
-      <div class="opt"><label class="tg"><input id="ruler" type="checkbox" checked /><span>深度尺</span></label></div>
+      <h2 class="setting-group-name">空間</h2>
       <div class="opt"><label class="tg"><input id="frameBox" type="checkbox" checked /><span>方框格線</span></label></div>
+      <h2 class="setting-group-name">地形</h2>
+      <div class="opt"><label class="tg"><input id="ocean" type="checkbox" checked /><span>海底地形</span></label></div>
+      <div class="opt"><label class="tg"><input id="realH" aria-label="原始高度" aria-describedby="realHNote" type="checkbox" /><span>原始高度<small id="realHNote">地形不放大</small></span></label><button type="button" class="ei" id="terrainInfoBtn" aria-label="地形高度說明" aria-expanded="false" aria-controls="terrainInfo"><b aria-hidden="true">i</b></button></div>
+      <p id="terrainInfo" hidden>為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大。</p>
+      <div class="opacity-setting">
+        <label for="opacity">地形透明度</label>
+        <output id="opacityValue" for="opacity">60%</output>
+        <input id="opacity" type="range" min="0" max="1" step="0.05" value="0.6" />
+      </div>
+      <div id="terrainPeel" hidden>
+        <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
+        <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
+      </div>
       <div id="panelViews">
         <div class="views" role="group" aria-label="視角">
           <button type="button" class="vb" data-view="top" title="從正上方看整個台灣，北方朝上"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 2 10-1 4-3 6-4 8"/><path d="M4 12h3M17 12h3M12 1v1"/></svg><span>台灣鳥瞰</span></button>
@@ -520,13 +552,17 @@
     </details>
     <details class="acc" open>
       <summary>圖例</summary>
-      <div class="setting-caption"><label for="colorMode">點的顏色</label><button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
-      <select id="colorMode" aria-label="點的顏色">
-        <option value="depth">依深度</option>
-        <option value="depthCB">依深度（色弱友善）</option>
-        <option value="year">依年份</option>
-      </select>
-      <div id="legend"></div>
+      <div id="panelColorMode">
+        <div class="setting-caption"><label for="colorMode">點的顏色</label><button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
+        <select id="colorMode" aria-label="點的顏色">
+          <option value="depth">依深度</option>
+          <option value="depthCB">依深度（色弱友善）</option>
+          <option value="year">依年份</option>
+        </select>
+        <div id="mobileLegend">
+          <div id="legend"><h3 id="legendTitle">震源深度</h3><div id="legendSwatches"></div></div>
+        </div>
+      </div>
       <div class="setting-caption">點越大＝規模越大<button type="button" class="ei" data-edu="1" aria-label="小知識：點有大有小，是什麼意思？" title="點有大有小，是什麼意思？"><b>i</b></button></div>
       <div id="platesLegend" style="display:none"></div>
       <div class="quake-filter">
@@ -536,21 +572,6 @@
         <div class="note" id="magNote">目前顯示 75,147 筆</div>
         <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
       </div>
-    </details>
-    <details class="acc" open>
-      <summary>地圖圖層</summary>
-      <div class="opacity-setting">
-        <label for="opacity">地形透明度</label>
-        <output id="opacityValue" for="opacity">60%</output>
-        <input id="opacity" type="range" min="0" max="1" step="0.05" value="0.6" />
-      </div>
-      <div id="terrainPeel" hidden>
-        <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
-        <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
-      </div>
-      <div class="opt"><label class="tg"><input id="ocean" type="checkbox" checked /><span>海底地形</span></label></div>
-      <div class="opt"><label class="tg"><input id="realH" aria-label="原始高度" aria-describedby="realHNote" type="checkbox" /><span>原始高度<small id="realHNote">地形不放大</small></span></label><button type="button" class="ei" id="terrainInfoBtn" aria-label="地形高度說明" aria-expanded="false" aria-controls="terrainInfo"><b aria-hidden="true">i</b></button></div>
-      <p id="terrainInfo" hidden>為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大。</p>
     </details>
     <details class="acc" id="edu" open>
       <summary>地震小知識</summary>
@@ -608,6 +629,21 @@
   <output id="mapOpacityValue" for="mapOpacity">60%</output>
 </div>
 <div id="mapbar" role="toolbar" aria-label="地圖工具列"><div class="in"></div></div>
+<section id="mapLegend" aria-label="點的顏色圖例" hidden>
+  <button type="button" id="legendToggle" aria-expanded="true" aria-controls="mapLegendBody">
+    <span class="legend-caption">點的顏色</span>
+    <span id="legendStrip" class="grad" aria-hidden="true"></span>
+    <span id="legendModeName">依深度</span>
+    <span class="legend-chevron" aria-hidden="true"></span>
+  </button>
+  <div id="mapLegendBody">
+    <div class="legend-modes" role="group" aria-label="點的顏色">
+      <button type="button" data-color-mode="depth" aria-pressed="true">依深度</button>
+      <button type="button" data-color-mode="depthCB" aria-label="色弱友善，依深度" aria-pressed="false">色弱</button>
+      <button type="button" data-color-mode="year" aria-pressed="false">年份</button>
+    </div>
+  </div>
+</section>
 <div id="bigYear"></div>
 <div id="m7toast"><span id="m7toastText"></span></div>
 <dialog id="qcard" class="card" aria-modal="true" aria-label="地震資料"><button type="button" class="x" aria-label="關閉" autofocus>✕</button><div id="qbody"></div></dialog>
@@ -624,9 +660,6 @@
 <div id="quakeHint" class="card" hidden>
   <button type="button" class="hint-open">點我看看</button>
   <button type="button" class="hint-close" aria-label="關閉地震點提示">✕</button>
-</div>
-<div id="rulerHud" role="img" aria-label="深度尺，0 至 350 公里" hidden>
-  <ol aria-hidden="true"><li style="--depth:0%">0 km</li><li style="--depth:8.57%">30</li><li style="--depth:20%">70</li><li style="--depth:42.86%">150</li><li style="--depth:57.14%">200</li><li style="--depth:71.43%">250</li><li style="--depth:85.71%">300</li><li style="--depth:100%">350 km</li></ol>
 </div>
 <div id="fcard" class="card" role="status" aria-live="polite"></div>
 <div id="timebar" class="card">
