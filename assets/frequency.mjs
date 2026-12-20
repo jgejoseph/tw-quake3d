@@ -8,6 +8,15 @@ export function cumulative(rows,data,region,decade){
   for(let i=15;i>=0;i--) counts[i]+=counts[i+1]
   return counts
 }
+// Rows already satisfy the map threshold. The first bin can be partial.
+export function thresholds(counts,m){
+  const first=Math.floor(m*2)
+  const points=[]
+  for(let bin=first;bin<counts.length;bin++){
+    points.push({magnitude:bin===first?m:bin/2,count:counts[bin]})
+  }
+  return points
+}
 export function frequency(rows,data,{y0,y1,m}){
   const $=id=>document.getElementById(id)
   const region=$('region'), decade=$('decade')
@@ -26,12 +35,12 @@ export function frequency(rows,data,{y0,y1,m}){
     ctx.fillStyle='#354258';ctx.fillRect(125,y(i),495,2);ctx.fillStyle='#cdd9f0'
   }
   ctx.textAlign='center'
-  for(let i=m*2;i<=16;i++){
-    const x=128+490*(i-m*2)/(16-m*2)
+  for(const {magnitude,count} of thresholds(counts,m)){
+    const x=128+490*(magnitude-m)/(8-m)
     ctx.fillStyle='#cdd9f0'
-    if(i%2===0) ctx.fillText(i/2,x,377)
-    if(!counts[i]) continue
-    ctx.fillStyle='#80e6dd';ctx.beginPath();ctx.arc(x,y(Math.log10(counts[i])),7,0,7);ctx.fill()
+    if(magnitude===m || (Number.isInteger(magnitude) && x>=180)) ctx.fillText(magnitude,x,377)
+    if(!count) continue
+    ctx.fillStyle='#80e6dd';ctx.beginPath();ctx.arc(x,y(Math.log10(count)),7,0,7);ctx.fill()
   }
   if(!counts[0])ctx.fillText('條件交集無資料',370,190)
   ctx.textAlign='left'

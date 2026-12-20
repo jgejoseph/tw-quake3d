@@ -474,6 +474,7 @@
 <select id="profileScale" aria-label="剖面垂直比例"><option value="1">真實比例 1:1</option><option value="2">垂直放大 2 倍</option></select>
 <canvas id="section" width="660" height="640" aria-label="距離與震源深度剖面"></canvas>
 <output id="sectionInfo"></output>
+<small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
 <p>地表實線 · Slab2 虛線（模型推論）<br>▼ 斷層交點（示意） · 淡線為縣市邊界</p>
 <small id="layers"></small>
 <small>點為觀測，大小依規模。南北隱沒方向不同。無模型資料處留白。NOAA 地形、USGS 板塊、地礦中心斷層及國土測繪中心縣市界取得日未記載。</small>
@@ -491,10 +492,11 @@
 <select id="decade" aria-label="統計年代"><option value="">主圖全部年份</option></select>
 <canvas id="gr" width="660" height="430" aria-label="規模與累積地震數對數圖"></canvas>
 <output id="grInfo"></output>
+<small>倍率不適用 · 中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。</small>
 <p>每點是規模 ≥ M 的累積筆數，縱軸為十進對數刻度，零筆不畫。範圍取主圖與上方條件交集，與剖面寬度無關。東西依經度粗分。</p>
 <p style="color:#ffcd85">早期小規模地震紀錄不完整，圖左側會低估，請勿直接比較年代或據此下結論。</p>
 </details>
-<small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
+
 </aside>
 <button hidden id="pickHint" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16"></button>
 <footer id="evidence">
