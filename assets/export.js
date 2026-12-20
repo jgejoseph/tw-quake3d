@@ -39,11 +39,18 @@ export function installExport(filterURL, render, setCamera, clearPreset, cloneCa
     tools.scrollIntoView({block:'center'});
   };
 
-  let timer, generation = 0, busy = false;
+  let timer, visibility, generation = 0, busy = false;
   function message(text, pending = false) {
     clearTimeout(timer);
+    visibility?.cancel();
     status.textContent = text;
-    if (!pending) timer = setTimeout(() => { status.textContent = ''; }, 2000);
+    if (pending) return;
+    // Let the compositor hide the result even if WebGL delays DOM cleanup.
+    const duration = 2000;
+    visibility = status.animate?.([{opacity: 1}, {opacity: 0}], {
+      duration, easing: 'step-end', fill: 'forwards'
+    });
+    timer = setTimeout(() => { status.textContent = ''; }, duration);
   }
 
   byId('copyLink').onclick = async () => {
