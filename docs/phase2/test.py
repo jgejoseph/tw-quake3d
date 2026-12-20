@@ -33,7 +33,7 @@ for mobile in [False, True]:
     for fmt in ["clean", "square", "wide"]:
         if fmt == "square":
             p.locator("#magMin").press("ArrowRight")
-            p.locator('#panel [data-view="east"]').click()
+            p.locator('[data-view="east"]:visible').click()
         if fmt == "wide":
             p.locator("#realH").check()
         p.select_option("#imageFormat", fmt)
