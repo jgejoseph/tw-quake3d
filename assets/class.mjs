@@ -16,8 +16,8 @@ const paths=[
 const asks=['圈出東側的淺點與深點，比較兩側最深處。','抄下第一天與第七天的筆數，描述變化。','比較 M3 至未滿 4 與 M5 至未滿 6 的筆數。']
 const traps=['最深的一點不能代表整區。','框內事件未逐筆判定為餘震。','記錄少不代表沒有發生。']
 const guides=[
-  ['哪一側有更深的點？','哪一天的點最多？','哪一組記錄最多？'],
-  ['板塊隱沒可能形成深震。這張剖面能直接看見板塊嗎？','斷層滑動釋放能量後，附近仍可能發生餘震。每天少的一樣多嗎？','大地震單次釋放更多能量。次數最多就代表總能量最大嗎？'],
+  ['哪一側有更深的點？','哪一天的記錄最多？','哪一組記錄最多？'],
+  ['板塊隱沒可能形成深震。這張剖面能直接看見板塊嗎？','斷層滑動釋放能量後，附近仍可能發生餘震。每天減少的筆數一樣嗎？','大地震單次釋放更多能量。次數最多就代表總能量最大嗎？'],
   ['剖面把不同緯度投影到一起。討論定位誤差與目錄漏記如何影響比較。','用首末日筆數求比值，說明主震後小事件漏記和空間選框的不確定性。','計算兩組頻數比。小震較難偵測，目錄完整性如何影響比值？']
 ]
 function explain(){
@@ -101,3 +101,17 @@ run().catch(e=>{
   console.error(e)
   $('#loading').textContent='資料或圖表載入失敗，請重新整理。'
 })
+
+function lab(phases){
+  const rows=phases.map((count,k)=>{
+    const days=(edges[k+1]-edges[k])/86400000
+    const start=new Date(edges[k]).toISOString().slice(5,16).replace('T',' ')
+    return '<tr><td>'+['望','下弦','朔','上弦'][k]+' '+start+'</td><td>'+days.toFixed(2)+'</td><td>'+count+'</td><td>'+(count/days).toFixed(1)+'</td></tr>'
+  })
+  $('#lab').innerHTML=`
+    <p>中央氣象署目錄全域 · M≥3 · ${sum(phases)} 筆 · 原值 ×1。依
+    <a href="https://aa.usno.navy.mil/calculated/moon/phases?date=2024-03-23&format=p&nump=5&submit=Get+Data">USNO 月相時刻</a>分組，從表列時刻到下一列前，末組至 04-23 23:49 望前（2024 UTC）。目錄按臺灣時間減八小時。</p>
+    <table><thead><tr><th>起點 UTC</th><th>天數</th><th>筆數</th><th>筆／日</th></tr></thead><tbody>${rows.join('')}</tbody></table>
+    <p>用未取整的時長換算。全期平均 ${(sum(phases)*86400000/(edges[4]-edges[0])).toFixed(1)} 筆／日，下弦至朔最高，期間包含花蓮主震與密集餘震。</p>
+    <p>沒有對照組，單看某天的數量不能當證據。其他時段只能粗略比較，一個月相週期內事件群聚、目錄可能漏記小震。相關不等於因果，無法據此判定月相影響地震。</p>`
+}
