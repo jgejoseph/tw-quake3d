@@ -164,7 +164,7 @@ function urlLines(ctx, url, limit) {
   return [...rows, row];
 }
 
-function card(frame, format, url) {
+export function card(frame, format, url, lesson) {
   const canvas = document.createElement('canvas');
   const width = canvas.width = format === 'square' ? 1080 : 1440;
   canvas.height = 1080;
@@ -172,7 +172,7 @@ function card(frame, format, url) {
   ctx.fillStyle = '#0b0f17';
   ctx.fillRect(0, 0, width, 1080);
   const [x, y, sw, sh] = mapBounds(frame);
-  const active = !byId("sectionTools").hidden;
+  const active = !lesson && !byId("sectionTools").hidden;
   const mapWidth = active ? width*.55 : width;
   const scale = Math.min((mapWidth - 64) / sw, 664 / sh);
   const w = sw * scale, h = sh * scale;
@@ -192,13 +192,20 @@ function card(frame, format, url) {
     ctx.font = size + 'px sans-serif';
     ctx.fillText(text, 36, y, width - 72);
   }
-  line('台灣地震  /  ' + byId('sample').textContent, 770, 35, '#80e6dd');
-  line(byId('relief').textContent + ' · 震源深度未放大 · ' + byId('colorMode').selectedOptions[0].text, 811);
-  const footer = byId('evidence');
-  line(footer.children[3].textContent + '　' + footer.children[4].textContent, 849);
-  line('地震點為觀測 · 板塊模型為推論 · 活動斷層位置為示意', 887);
-  if (+new URL(url).searchParams.get('yearFrom') < 1990) {
-    line(byId('earlyWarning').firstChild.textContent, 925, 23, '#ffcd85');
+  if (lesson) {
+    line(lesson.title, 770, 35, '#80e6dd');
+    line(lesson.filter, 818);
+    line(lesson.source, 866);
+    line(lesson.note, 914);
+  } else {
+    line('台灣地震  /  ' + byId('sample').textContent, 770, 35, '#80e6dd');
+    line(byId('relief').textContent + ' · 震源深度未放大 · ' + byId('colorMode').selectedOptions[0].text, 811);
+    const footer = byId('evidence');
+    line(footer.children[3].textContent + '　' + footer.children[4].textContent, 849);
+    line('地震點為觀測 · 板塊模型為推論 · 活動斷層位置為示意', 887);
+    if (+new URL(url).searchParams.get('yearFrom') < 1990) {
+      line(byId('earlyWarning').firstChild.textContent, 925, 23, '#ffcd85');
+    }
   }
   line('驗證連結', 959, 20, '#80e6dd');
   ctx.font = '19px monospace';
