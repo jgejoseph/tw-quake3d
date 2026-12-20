@@ -406,7 +406,28 @@
     #evidence{position:fixed;inset:auto 0 0;z-index:15;text-align:center;font-size:12px;line-height:1.5;
       padding:0 env(safe-area-inset-right) calc(5px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
       background:#131d2c;border-top:1px solid #364861;color:#dce6f4}
-    #sample{color:#9fcaff;font-weight:700;padding-top:4px}
+    #evidence{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center}
+    #evidence>div{grid-column:2}
+    #evidence #earlyWarning{grid-column:1/-1}
+    #quickExport{grid-column:3;grid-row:2/6;align-self:center;justify-self:start;margin:0 8px;
+      min-height:44px;padding:5px 10px;border:1px solid #53758c;border-radius:10px;
+      background:#1b3346;color:#a9f4ec;font:600 14px system-ui}
+    #evidence #relief{grid-row:3}
+    #evidence #relief+div{grid-row:4}
+    #evidence #relief+div+div{grid-row:5}
+    #earlyWarning{grid-row:1}
+    #imageFormat{color-scheme:dark;background-color:#1b2536;color:#f0f6ff}
+    @media(max-width:540px){
+      #evidence{grid-template-columns:minmax(0,1fr) auto}
+      #evidence>div{grid-column:1}
+      #quickExport{grid-column:2}
+    }
+    #exportTools{margin-top:12px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+    #exportTools :is(label,select,#copyLink,#exportStatus){grid-column:1/-1}
+    #exportTools button{margin:0;min-height:44px}
+    #exportTools :disabled{opacity:.65;cursor:wait}
+    #exportStatus{min-height:22px;line-height:22px;font-size:15px;font-weight:600;color:#bcf9ef}
+    #sample{grid-row:2;color:#9fcaff;font-weight:700;padding-top:4px}
     #earlyWarning{background:#ffe6a2;color:#392800;padding:4px 8px}
     #dismissEarly{background:none;color:inherit;border:0;padding:4px 10px}
     #sourceTable{overflow:auto}
@@ -414,7 +435,7 @@
     #sourceTable :is(th,td){text-align:left;padding:6px;border:1px solid #485468}
     #sourceTable th{color:#9fcaff}
   </style>
-  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js"></script>
+  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js?v=phase2ux"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -424,6 +445,7 @@
   <div id="relief"></div>
   <div>中央氣象署地震目錄 · 取得 2026-11-10、11</div>
   <div>非即時、非預警、非預測用</div>
+  <button id="quickExport" aria-controls="exportTools">匯出圖片</button>
 </footer>
 <template id="atlasIntro">
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
@@ -597,7 +619,18 @@
         <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
         <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
         <div class="note" id="magNote">目前顯示 75,147 筆</div>
+        <div id="exportTools">
+        <label for="imageFormat">匯出圖片</label>
+        <select id="imageFormat" style="width:100%">
+          <option value="clean">乾淨圖（原尺寸）</option>
+          <option value="square">證據卡 1080 × 1080</option>
+          <option value="wide">證據卡 1440 × 1080（4:3）</option>
+        </select>
+        <button id="savePNG" class="wide">下載 PNG</button>
+        <button id="copyPNG" class="wide">複製圖片</button>
         <button id="copyLink" class="wide" aria-live="polite">複製連結</button>
+        <div id="exportStatus" role="status"></div>
+        </div>
         <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
       </div>
       <div id="panelViews">
