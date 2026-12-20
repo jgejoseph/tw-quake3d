@@ -440,6 +440,9 @@
 <body>
 <div id="app"></div>
 <style>
+#phead h1{font-size:14px;letter-spacing:0}
+#phead{gap:4px}
+#phead .sub{font-size:10px}
 #verify{flex:none;color:#80e6dd;padding:5px}
 #transect{position:fixed;inset:0;pointer-events:none;z-index:3}
 #lab{position:fixed;right:14px;top:100px;width:min(354px,calc(100% - 20px));max-height:calc(100% - var(--footer) - 246px);overflow:auto;z-index:14;background:#141e2ef7;border:1px solid #425369;border-radius:14px;padding:0 14px 14px;box-sizing:border-box;font:13px/1.6 sans-serif;color:#dae7fa;overscroll-behavior:contain}
@@ -447,14 +450,15 @@
 #lab select,#lab input{width:100%;margin:4px 0}
 #lab summary{cursor:pointer;padding:10px 0;font-size:15px;border-top:1px solid #364458}
 #lab output,#lab strong{color:#80e6dd;display:block}
-#lab canvas{width:100%;display:block}
+#lab canvas{width:100%;display:block;scroll-margin-top:60px}
+@media(max-width:760px){#lab :is(button,select,summary,input){min-height:40px;box-sizing:border-box}#lab canvas{width:min(100%,62dvw);margin:auto}#lab header{padding:5px 0}}
 #lab p{margin:6px 0}
 #lab small{display:block;color:#adbfd3;font-size:12px}
-@media(max-width:760px){#lab{right:10px;top:84px;max-height:44dvh}}
+@media(max-width:760px){#lab{right:10px;top:auto;bottom:calc(var(--footer) + var(--timebar-height,125px) + 12px);max-height:clamp(155px,44dvh,calc(100dvh - 300px))}}
 </style>
 <canvas id="transect" hidden></canvas>
 <aside id="lab" hidden>
-<header>動手驗證 <button id="hideLab">收起</button></header>
+<header>動手驗證 <button id="hideLab">收起看地圖</button></header>
 <details open><summary>A–A′ 地震剖面</summary>
 <select id="profile" aria-label="剖面路線">
 <option value="">關閉剖面</option>

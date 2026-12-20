@@ -1,5 +1,5 @@
 import {frequency} from "./frequency.mjs"
-import {frame,valid,parse,sample,routes} from './geometry.mjs'
+import {frame,valid,parse,sample,routes,countyEdges} from './geometry.mjs'
 const $=id=>document.getElementById(id)
 const widths=[10,25,50]
 async function loadLayers(){
@@ -14,7 +14,7 @@ async function loadLayers(){
 function plot(axis,rows,data,map,scale,rings,layers){
   const ctx=$('section').getContext('2d')
   const {length,project,crossings,at}=axis
-  const k=Math.min(510/length,510/(200*scale)), x=t=>340+(t-length/2)*k,y=d=>66+d*k*scale
+  const k=Math.min(510/length,485/(200*scale)), x=t=>340+(t-length/2)*k,y=d=>66+d*k*scale
   ctx.fillStyle='#0b121e';ctx.fillRect(0,0,660,640)
   ctx.font='24px sans-serif';ctx.fillStyle='#dce9fd'
   ctx.fillText('深度 km ↓',14,30);ctx.fillText('A → A′   距離 km',225,626)
@@ -26,8 +26,9 @@ function plot(axis,rows,data,map,scale,rings,layers){
     ctx.fillText(d,x(0)-53,y(d)+8)
   }
   ctx.textAlign='center'
-  ctx.fillText('A · 0',x(0)-15,604-6)
-  ctx.fillText("A′ · "+length.toFixed(1),x(length)+30,598)
+  ctx.fillText('A · 0',Math.min(284,x(0)),588)
+  if(length*k>210) ctx.fillText((length/2).toFixed(1),x(length/2),588)
+  ctx.fillText("A′ · "+length.toFixed(1),Math.max(410,x(length)),588)
   for(const ring of rings) for(const t of crossings(ring)) stroke(x(t),y(0),x(t),y(200),'#405064')
   let count=0
   ctx.globalAlpha=.66
@@ -67,7 +68,7 @@ function plot(axis,rows,data,map,scale,rings,layers){
   return count
 }
 export function mount(data,counties,map){
-  const rings=counties.features.flatMap(({geometry:g})=>g.type==='Polygon'?g.coordinates:g.coordinates.flat())
+  const rings=countyEdges(counties.features)
   const lab=$('lab'), route=$('profile'), width=$('profileWidth'), scale=$('profileScale'), overlay=$('transect'), hint=$('pickHint')
   const params=new URLSearchParams(location.search)
   let key=params.get('profile'),line=parse(key),layers,loading,start,previous='',rows=[]
@@ -83,7 +84,7 @@ export function mount(data,counties,map){
   $('quickExport').addEventListener('click',()=>lab.hidden=true)
   function refresh(force=false){
     const state=window.__state?.()
-    if(!state) return
+    if(!state || (!line && !$('frequency').open)) return
     const {y0,y1,m}=state.uniforms
     const filter=[y0,y1,m,state.colorMode].join(',')
     if(!force && previous===filter) return
@@ -145,6 +146,7 @@ export function mount(data,counties,map){
   $('drawLine').onclick=draw
   $('app').addEventListener('click',event=>{
     if(hint.hidden)return
+    event.stopImmediatePropagation()
     const point=map.pick(event.clientX,event.clientY)?.map(n=>+n.toFixed(4))
     if(!valid(point)){hint.textContent='請點台灣附近海平面 · 取消';return}
     if(!start){
@@ -169,4 +171,5 @@ export function mount(data,counties,map){
   tick()
   if(line)show()
   sync(!!line)
+  if(line && innerWidth<=760) lab.scrollTop=$('section').offsetTop-56
 }

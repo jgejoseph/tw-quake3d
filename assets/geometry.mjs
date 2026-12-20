@@ -36,3 +36,18 @@ export function sample(grid,lon,lat){
   const x=Math.round((lon-grid.lon0)/grid.dlon),y=Math.round((lat-grid.lat0)/grid.dlat)
   if(x>=0 && x<grid.cols && y>=0 && y<grid.rows) return grid.depth[y*grid.cols+x]
 }
+
+// Only shared edges denote county transitions. A coastline belongs to one county.
+export function countyEdges(features){
+  const owners=new Map(), edges=[]
+  for(const {geometry:g,properties} of features){
+    const rings=g.type==='Polygon'?g.coordinates:g.coordinates.flat()
+    for(const ring of rings) for(let i=1;i<ring.length;i++){
+      const edge=[ring[i-1],ring[i]]
+      const key=edge.map(String).sort().join('|')
+      if(!owners.has(key)) owners.set(key,properties.code)
+      else if(owners.get(key)!==properties.code) edges.push(edge)
+    }
+  }
+  return edges
+}

@@ -33,3 +33,9 @@ test('cumulative counts at inclusive magnitude, longitude and decade edges',()=>
   assert.equal(counts('east','2000')[8],1)
   assert.equal(counts('west','2000')[0],0)
 })
+import {countyEdges} from '../assets/geometry.mjs'
+test('county boundaries omit coastlines',()=>{
+  const polygon=(code,ring)=>({geometry:{type:'Polygon',coordinates:[ring]},properties:{code}})
+  const edges=countyEdges([polygon('a',[[1,0],[2,0],[1,1],[1,0]]),polygon('b',[[1,1],[2,0],[2,1],[1,1]])])
+  assert.deepEqual(edges,[[[1,1],[2,0]]])
+})
