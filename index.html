@@ -435,10 +435,48 @@
     #sourceTable :is(th,td){text-align:left;padding:6px;border:1px solid #485468}
     #sourceTable th{color:#9fcaff}
   </style>
-  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js?v=phase2ux"></script>
+  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js?v=phase3"></script>
 </head>
 <body>
 <div id="app"></div>
+<style>
+#verify{flex:none;color:#80e6dd;padding:5px}
+#transect{position:fixed;inset:0;pointer-events:none;z-index:3}
+#lab{position:fixed;right:14px;top:100px;width:min(354px,calc(100% - 20px));max-height:calc(100% - var(--footer) - 246px);overflow:auto;z-index:14;background:#141e2ef7;border:1px solid #425369;border-radius:14px;padding:0 14px 14px;box-sizing:border-box;font:13px/1.6 sans-serif;color:#dae7fa;overscroll-behavior:contain}
+#lab header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;padding:9px 0;color:#80e6dd;font-size:16px;z-index:1}
+#lab select,#lab input{width:100%;margin:4px 0}
+#lab summary{cursor:pointer;padding:10px 0;font-size:15px;border-top:1px solid #364458}
+#lab output,#lab strong{color:#80e6dd;display:block}
+#lab canvas{width:100%;display:block}
+#lab p{margin:6px 0}
+#lab small{display:block;color:#adbfd3;font-size:12px}
+@media(max-width:760px){#lab{right:10px;top:84px;max-height:44dvh}}
+</style>
+<canvas id="transect" hidden></canvas>
+<aside id="lab" hidden>
+<header>動手驗證 <button id="hideLab">收起</button></header>
+<details open><summary>A–A′ 地震剖面</summary>
+<select id="profile" aria-label="剖面路線">
+<option value="">關閉剖面</option>
+<option value="north">北部 · 宜蘭外海 → 桃園</option>
+<option value="center">中部 · 花蓮 → 台中</option>
+<option value="south">南部 · 台東外海 → 高雄</option>
+<option value="custom">自訂 · 在主地圖點兩下</option>
+</select>
+<div id="sectionTools" hidden>
+<output id="endpoints"></output>
+<button id="drawLine">在主地圖重畫</button>
+<label>全寬 <b id="km"></b> 公里<input id="profileWidth" type="range" min="0" max="2" value="1"></label>
+<select id="profileScale" aria-label="剖面垂直比例"><option value="1">真實比例 1:1</option><option value="2">垂直放大 2 倍</option></select>
+<canvas id="section" width="660" height="640" aria-label="距離與震源深度剖面"></canvas>
+<output id="sectionInfo"></output>
+<p>地表實線 · Slab2 虛線（模型推論）<br>▼ 斷層交點（示意） · 淡線為縣市邊界</p>
+<small id="layers"></small>
+<small>點為觀測，大小依規模。南北隱沒方向不同。無模型資料處留白。NOAA 地形、USGS 板塊、地礦中心斷層及國土測繪中心縣市界取得日未記載。</small>
+</div></details>
+<small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
+</aside>
+<button hidden id="pickHint" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16"></button>
 <footer id="evidence">
   <div id="earlyWarning" hidden>早期測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。<button id="dismissEarly" aria-label="關閉早期資料警告">✕</button></div>
   <div id="sample"></div>
@@ -589,6 +627,7 @@
 <div id="panel" class="card">
   <header id="phead">
     <div class="tt"><h1>3D 台灣地震時空圖譜</h1><div class="sub">個人製作的教育視覺化・非官方</div></div>
+    <button id="verify" disabled>驗證</button>
     <button id="collapse" aria-controls="body" aria-label="收合或展開設定">收合</button>
   </header>
   <div id="body">
