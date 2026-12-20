@@ -3,11 +3,9 @@ import {card} from './export.js'
 const $=s=>document.querySelector(s)
 const source='中央氣象署地震活動彙整（2026-11-10 取得）'
 const warning='非即時、非預警、非預測'
-let params=new URLSearchParams(location.search)
-const task=['1','2','3'].indexOf(params.get('task'))
-let i=Math.max(0,task)
+let i
 const level=$('#level')
-if(['0','1','2'].includes(params.get('level'))) level.selectedIndex=+params.get('level')
+$('#loading').hidden=false
 const sum=a=>a.reduce((x,y)=>x+y,0)
 const titles=['東邊的震源都比較深嗎？','主震後七天，附近的地震筆數怎麼變？','小地震比大地震多嗎？']
 const paths=[
@@ -25,16 +23,51 @@ const guides=[
 function explain(){
   $('#guide').textContent=guides[level.selectedIndex][i]
   $('#prompt').textContent=asks[i]+' '+$('#guide').textContent
-  params.set('level',level.selectedIndex)
-  history.replaceState(null,'','?'+params)
+  const url=new URL(location.href)
+  url.searchParams.set('task',i+1)
+  url.searchParams.set('level',level.selectedIndex)
+  history.replaceState(null,'',url)
   document.querySelectorAll('nav a').forEach((a,k)=>{
-    a.href='?task='+(k+1)+'&level='+level.selectedIndex
+    url.searchParams.set('task',k+1)
+    a.href=url.href
     if(k===i) a.setAttribute('aria-current','page')
     else a.removeAttribute('aria-current')
   })
 }
-level.onchange=explain
-explain()
+function clearCard(){
+  $('#printBtn').disabled=true
+  $('#preview').hidden=true
+  $('#preview').setAttribute('aria-expanded','false')
+  $('#sheet').hidden=true
+  $('#state').replaceChildren()
+  $('#sheet img').removeAttribute('src')
+}
+level.onchange=()=>{
+  explain()
+  if($('#sheet img').hasAttribute('src')){
+    clearCard()
+    $('#state').textContent='解說程度已變更，請重新附圖。'
+  }
+}
+function fitPreview(){
+  $('#sheet').style.zoom=Math.min(1,(document.body.clientWidth-48)/794)
+}
+window.addEventListener('resize',fitPreview)
+$('#preview').onclick=()=>{
+  const sheet=$('#sheet')
+  sheet.hidden=!sheet.hidden
+  $('#preview').setAttribute('aria-expanded',String(!sheet.hidden))
+  if(!sheet.hidden){
+    fitPreview()
+    sheet.focus()
+    sheet.scrollIntoView({block:'start'})
+  }
+}
+$('#zoom').onclick=()=>{
+  const big=$('#chart').classList.toggle('big')
+  $('#zoom').setAttribute('aria-pressed',String(big))
+  $('#zoom').textContent=big?'縮回圖表':'放大圖表 · 可左右滑動'
+}
 
 function plot(points,counts){
   const ctx=$('canvas').getContext('2d')
@@ -83,9 +116,9 @@ async function run(){
   const data=analyze(await response.text())
   lab(data.phases)
   const show=()=>{
-    params=new URLSearchParams(location.search)
+    const params=new URLSearchParams(location.search)
     i=Math.max(0,['1','2','3'].indexOf(params.get('task')))
-    level.selectedIndex=Number(params.get('level'))
+    level.selectedIndex=['0','1','2'].includes(params.get('level'))?Number(params.get('level')):1
     explain()
     renderTask(data)
   }
@@ -98,15 +131,13 @@ async function run(){
     }
   })
   window.addEventListener('popstate',show)
-  renderTask(data)
+  show()
   $('main').hidden=false
   $('#loading').hidden=true
 }
 
 function renderTask({excluded,points,days,magnitudes}){
-  $('#printBtn').disabled=true
-  $('#state').replaceChildren()
-  $('img').removeAttribute('src')
+  clearCard()
   $('details').open=false
   const counts=i===1?days:magnitudes
   const lesson={
@@ -127,6 +158,7 @@ function renderTask({excluded,points,days,magnitudes}){
     try { await $('img').decode() }
     catch { return }
     if($('img').src!==image) return
+    $('#preview').hidden=false
     $('#printBtn').disabled=false
     $('#state').innerHTML='已附圖，待填寫與老師核對。 <a download="證據卡.png">下載 PNG</a>'
     $('#state a').href=$('img').src

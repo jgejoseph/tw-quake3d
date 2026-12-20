@@ -1,9 +1,10 @@
 <!doctype html>
 <html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <title>地震偵探教室｜臺灣地震</title>
 <link rel="stylesheet" href="assets/class.css">
 <header><a href="./?view=map">← 地震地圖</a>　地震偵探教室
-<nav><a href="?task=1">01　深度</a><a href="?task=2">02　餘震</a><a href="?task=3">03　規模</a></nav></header>
+<nav><a href="?task=1">01　深度</a><a href="?task=2">02　主震後</a><a href="?task=3">03　規模</a></nav></header>
 <main hidden>
 <section>
 <label>解說程度　<select id="level"><option>國小</option><option selected>國中</option><option>高中以上</option></select></label>
@@ -18,23 +19,26 @@
 <b>③ 寫發現 5 分鐘</b>
 <p>先附圖，再把發現寫在學習單上，交給老師核對。缺圖不算完成。</p>
 <button id="attach">附上這張證據卡</button>
+<button id="preview" aria-controls="sheet" aria-expanded="false" hidden>預覽學習單</button>
 <button id="printBtn" disabled>列印 / 存成 PDF</button>
 <p role="status" id="state"></p>
 </section>
 <article>
-<canvas width="1080" height="640" aria-label="任務觀測圖"></canvas>
+<div id="chart"><canvas width="1080" height="640" aria-label="任務觀測圖"></canvas></div>
+<button id="zoom" aria-controls="chart" aria-pressed="false">放大圖表 · 可左右滑動</button>
 <p id="meta"></p>
 <details><summary>迷思實驗室　／　月相與地震有關嗎？</summary>
 <div id="lab"></div></details>
 </article>
 </main>
-<p id="loading">正在讀取氣象署目錄（約 40 MB）…</p>
-<div id="sheet" hidden>
+<noscript>請啟用 JavaScript 並重新整理，才能讀取地震目錄和製作學習單。</noscript>
+<p id="loading" hidden>正在讀取氣象署目錄（約 40 MB）…</p>
+<div id="sheet" tabindex="-1" hidden>
 <p>臺灣地震　／　偵探任務　　　班級 __________　姓名 __________</p>
 <h2></h2><p id="prompt"></p>
 <img alt="Phase 2 證據卡">
 <h3>我的發現　／　從圖中指出證據，再寫下結論</h3>
-<div class="lines"></div>
+<div class="lines" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
 <footer>來源　中央氣象署地震活動彙整（2026-11-10 取得）。僅供教學，非即時、非預警、非預測。</footer>
 </div>
 <script type="module" src="assets/class.mjs"></script></html>

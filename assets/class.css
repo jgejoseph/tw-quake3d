@@ -17,11 +17,21 @@ summary{cursor:pointer}
 table{width:100%;text-align:right;font-size:.9em;font-variant-numeric:tabular-nums}
 td,th{padding:4px;border-bottom:1px solid #345063}
 :first-child:is(th,td){text-align:left}
+#zoom{display:none}
+#chart{overflow:auto}
+#sheet{background:white;color:black;font:12pt/1.5 sans-serif}
+@media screen{
+ #sheet{width:210mm;min-height:297mm;padding:14mm;margin:20px auto}
+}
 @media(max-width:850px){
  body{padding:16px;font-size:16px}
  main:not([hidden]){display:flex;flex-direction:column;margin-top:20px;gap:12px}
  section{display:contents}
- article{order:1}
+ article{display:contents}
+ #chart,#zoom,#meta{order:1}
+ #chart.big canvas{width:max(100%,760px)}
+ #zoom{display:block}
+ details{order:3}
  section>:nth-child(n+7){order:2}
  nav{margin:0;gap:5px}
  nav a{padding:9px}
@@ -35,8 +45,9 @@ td,th{padding:4px;border-bottom:1px solid #345063}
  body>*{display:none!important}
  body:has(#printBtn:disabled)::before{content:'請先附上證據卡，再列印學習單。'}
  body:has(#printBtn:enabled) #sheet{display:block!important}
- #sheet img{width:160mm;display:block;margin:auto}
- #sheet :is(h2,h3,p){margin:2mm 0}
- .lines{height:55mm;background:repeating-linear-gradient(transparent 0 10.7mm,#aaa 10.7mm 11mm);print-color-adjust:exact}
- footer{border-top:1px solid;padding-top:3mm;font-size:10pt}
+ #sheet{zoom:1!important}
 }
+#sheet img{width:160mm;display:block;margin:auto}
+#sheet :is(h2,h3,p){margin:2mm 0}
+.lines div{height:11mm;border-bottom:1px solid #aaa}
+#sheet footer{padding-top:3mm;font-size:10pt}
