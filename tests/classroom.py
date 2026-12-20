@@ -1,13 +1,42 @@
 """Run from repo root with localhost:8080 serving the project."""
 from playwright.sync_api import sync_playwright
+from check_browser import watch, verify
+errors = []
 import fitz
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader'])
     page = browser.new_page()
-    page.on('pageerror', lambda error: print(error))
+    watch(page, errors)
     page.goto('http://localhost:8080/?view=map')
+    page.wait_for_selector('a[href="./classroom.html"]')
+    assert page.locator('a[href="./classroom.html"]').bounding_box()["y"] < 300
     page.locator('a[href="./classroom.html"]').click(timeout=30000)
+    page.wait_for_selector('main')
+    assert page.locator('link[rel=icon]').get_attribute('href')=='./assets/favicon.png'
+    assert page.evaluate('''async()=> (await fetch(document.querySelector("link[rel=icon]").href)).ok''')
+    page.add_init_script('''window.labels=[]
+        const original=CanvasRenderingContext2D.prototype.fillText
+        CanvasRenderingContext2D.prototype.fillText=function(...args){
+          if(this.canvas.width===1440) labels.push(args[0])
+          return original.apply(this,args)
+        }''')
+    page.goto('http://localhost:8080/classroom.html?task=bad&level=1&from=teacher&x=1&x=2#unit')
+    page.wait_for_selector('main')
+    assert page.url.endswith('?task=1&level=1&from=teacher&x=1&x=2#unit')
+    page.locator('nav a').nth(1).click()
+    assert page.url.endswith('?task=2&level=1&from=teacher&x=1&x=2#unit')
+    page.go_back()
+    assert page.url.endswith('?task=1&level=1&from=teacher&x=1&x=2#unit')
+    page.click('#attach')
+    page.wait_for_selector('#printBtn:enabled')
+    page.select_option('#level',index=2)
+    assert page.is_disabled('#printBtn') and not page.is_visible('#preview')
+    page.click('#attach')
+    page.click('#preview')
+    assert page.url.endswith('?task=1&level=2&from=teacher&x=1&x=2#unit')
+    assert page.evaluate('labels.at(-1)===location.href && document.querySelector("#prompt").textContent.includes(guide.textContent)', arg=None)
+    page.goto('http://localhost:8080/classroom.html')
     page.wait_for_selector('main')
     for n in range(1, 4):
         page.locator('nav a').nth(n-1).click()
@@ -33,6 +62,16 @@ with sync_playwright() as pw:
             page.set_viewport_size(dict(width=w,height=h))
             assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
             page.screenshot(path=f'docs/phase4/{name}{n}.png',full_page=True)
+        page.set_viewport_size(dict(width=390,height=844))
+        page.click('#zoom')
+        assert page.evaluate('chart.scrollWidth>chart.clientWidth')
+        assert page.evaluate('document.querySelector("details").offsetTop>attach.offsetTop')
+        page.click('#zoom')
+        page.click('#preview')
+        assert page.evaluate('labels.at(-1)===location.href')
+        assert page.evaluate('sheet.getBoundingClientRect().right<=innerWidth')
+        if n==1:
+            page.locator('#sheet').screenshot(path='docs/phase4/preview.png')
         path=f'docs/phase4/task{n}.pdf'
         page.emulate_media(media='print')
         page.pdf(path=path,prefer_css_page_size=True)
@@ -44,4 +83,9 @@ with sync_playwright() as pw:
         assert [im[2:4] for im in doc[0].get_images()] == [(1440,1080)]
         assert abs(doc[0].rect.width-595)<2 and abs(doc[0].rect.height-842)<2
         assert all(doc[0].rect.contains(fitz.Rect(b[:4])) for b in doc[0].get_text('blocks'))
+    plain=browser.new_page(java_script_enabled=False)
+    watch(plain, errors)
+    plain.goto('http://localhost:8080/classroom.html')
+    assert '請啟用 JavaScript' in plain.inner_text('body') and not plain.is_visible('#loading')
     browser.close()
+    verify(errors)

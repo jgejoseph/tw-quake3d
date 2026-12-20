@@ -1,10 +1,13 @@
 """Run against the project served on localhost:8080, without initializing WebGL."""
 from playwright.sync_api import sync_playwright
+from check_browser import watch, verify
+errors = []
 
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path="/usr/bin/chromium")
     page = browser.new_page()
-    page.goto("http://localhost:8080/assets/frequency.mjs")
+    watch(page, errors)
+    page.goto("http://localhost:8080/tests/frequency.html")
     result = page.evaluate("""async () => {
         const {frequency} = await import('/assets/frequency.mjs')
         const html = await (await fetch('/index.html')).text()
@@ -29,3 +32,4 @@ with sync_playwright() as pw:
     assert result == [[4, True], [3, True], [2, True], [0, False]], result
     print("Chromium canvas counts and visible dots", result)
     browser.close()
+    verify(errors)

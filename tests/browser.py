@@ -1,13 +1,15 @@
 """Serve the repo on localhost:8080 and run with Python Playwright + Chromium."""
 from playwright.sync_api import sync_playwright
+from check_browser import watch, verify
+errors = []
 
 with sync_playwright() as playwright:
     browser = playwright.chromium.launch(executable_path='/usr/bin/chromium',
                                          args=['--enable-unsafe-swiftshader'])
     def load(url):
         page = browser.new_page(permissions=["clipboard-read","clipboard-write"],viewport={"width":1440,"height":960})
+        watch(page, errors)
         page.set_default_timeout(180000)
-        page.on("pageerror", lambda exc: print(exc))
         page.goto(url)
         page.wait_for_function("window.__state && sectionInfo.textContent && layers.textContent.includes('交點')")
         return page
@@ -62,5 +64,12 @@ with sync_playwright() as playwright:
     page.close()
     fresh = load(restored[0])
     assert fresh.evaluate('[sectionInfo.textContent,endpoints.textContent]') == restored[1:3]
+    for fmt, size in [('wide',(1440,1080)), ('square',(1080,1080))]:
+        fresh.wait_for_function('!savePNG.disabled')
+        with fresh.expect_download() as result:
+            fresh.evaluate('(fmt)=>{imageFormat.value=fmt; savePNG.click()}', fmt)
+        import struct
+        assert struct.unpack('>II', result.value.path().read_bytes()[16:24]) == size
     print('PASS')
     browser.close()
+    verify(errors)
