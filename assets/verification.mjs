@@ -1,3 +1,4 @@
+import {frequency} from "./frequency.mjs"
 import {frame,valid,parse,sample,routes} from './geometry.mjs'
 const $=id=>document.getElementById(id)
 const widths=[10,25,50]
@@ -90,6 +91,7 @@ export function mount(data,counties,map){
       previous=filter;rows=[]
       for(let i=0;i<data.n;i++) if(data.yearA[i]>=y0 && data.yearA[i]<y1+1 && data.magA[i]>=m) rows.push(i)
     }
+    if($("frequency").open) frequency(rows,data,state.uniforms)
     if(!line) return
     const count=plot(frame(line),rows,data,map,+scale.value,rings,layers)
     $('km').textContent=widths[width.value]
@@ -157,6 +159,8 @@ export function mount(data,counties,map){
     key=route.value;line=parse(key);sync()
   }
   width.oninput=scale.onchange=()=>sync()
+  for(let year=1930;year<=2020;year+=10) $("decade").add(new Option(year+" 年代",year))
+  $("frequency").ontoggle=$("region").onchange=$("decade").onchange=()=>refresh(true)
   new MutationObserver(()=>refresh()).observe($('sample'),{childList:true})
   function tick(){
     if(!overlay.hidden)paint()

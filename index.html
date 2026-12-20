@@ -482,6 +482,14 @@
 <small>近似能量比 10<sup>1.5(M−5)</sup> · <a style="color:#80e6dd" href="https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity" target="_blank" rel="noopener">USGS 說明</a></small>
 </details>
 <script type="module" src="./assets/energy.mjs"></script>
+<details id="frequency"><summary>Gutenberg–Richter 圖</summary>
+<select id="region" aria-label="統計分區"><option value="all">全區</option><option value="east">東部 · 東經 121° 以東（含）</option><option value="west">西部 · 東經 121° 以西</option></select>
+<select id="decade" aria-label="統計年代"><option value="">主圖全部年份</option></select>
+<canvas id="gr" width="660" height="430" aria-label="規模與累積地震數對數圖"></canvas>
+<output id="grInfo"></output>
+<p>每點是規模 ≥ M 的累積筆數，縱軸為十進對數刻度，零筆不畫。範圍取主圖與上方條件交集，與剖面寬度無關。東西依經度粗分。</p>
+<p style="color:#ffcd85">早期小規模地震紀錄不完整，圖左側會低估，請勿直接比較年代或據此下結論。</p>
+</details>
 <small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
 </aside>
 <button hidden id="pickHint" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16"></button>

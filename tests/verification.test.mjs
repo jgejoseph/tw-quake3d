@@ -23,3 +23,13 @@ import {ratio} from '../assets/energy.mjs'
 test('energy relative to magnitude five',()=>{
   assert.deepEqual([3,5,6,7,8].map(m=>+ratio(m).toFixed(3)),[.001,1,31.623,1000,31622.777])
 })
+import {cumulative} from '../assets/frequency.mjs'
+test('cumulative counts at inclusive magnitude, longitude and decade edges',()=>{
+  const data={lonA:[120,121,122],yearA:[1999.9,2000,2010],magA:[3.4,4,8.1]}
+  const counts=(region,decade)=>cumulative([0,1,2],data,region,decade)
+  assert.deepEqual(counts('all').slice(6,10),[3,2,2,1])
+  assert.equal(counts('east')[0],2)
+  assert.equal(counts('west')[0],1)
+  assert.equal(counts('east','2000')[8],1)
+  assert.equal(counts('west','2000')[0],0)
+})
