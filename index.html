@@ -412,7 +412,11 @@
     #quickExport{grid-column:3;grid-row:2/6;align-self:center;justify-self:start;margin:0 8px;
       min-height:44px;padding:5px 10px;border:1px solid #53758c;border-radius:10px;
       background:#1b3346;color:#a9f4ec;font:600 14px system-ui}
-    #earlyWarning[hidden] + #sample{grid-row:2}
+    #evidence #relief{grid-row:3}
+    #evidence #relief+div{grid-row:4}
+    #evidence #relief+div+div{grid-row:5}
+    #earlyWarning{grid-row:1}
+    #imageFormat{color-scheme:dark;background-color:#1b2536;color:#f0f6ff}
     @media(max-width:540px){
       #evidence{grid-template-columns:minmax(0,1fr) auto}
       #evidence>div{grid-column:1}
@@ -423,7 +427,7 @@
     #exportTools button{margin:0;min-height:44px}
     #exportTools :disabled{opacity:.65;cursor:wait}
     #exportStatus{min-height:22px;line-height:22px;font-size:15px;font-weight:600;color:#bcf9ef}
-    #sample{color:#9fcaff;font-weight:700;padding-top:4px}
+    #sample{grid-row:2;color:#9fcaff;font-weight:700;padding-top:4px}
     #earlyWarning{background:#ffe6a2;color:#392800;padding:4px 8px}
     #dismissEarly{background:none;color:inherit;border:0;padding:4px 10px}
     #sourceTable{overflow:auto}
