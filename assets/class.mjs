@@ -3,9 +3,9 @@ import {card} from './export.js'
 const $=s=>document.querySelector(s)
 const source='中央氣象署地震活動彙整（2026-11-10 取得）'
 const warning='非即時、非預警、非預測'
-const params=new URLSearchParams(location.search)
+let params=new URLSearchParams(location.search)
 const task=['1','2','3'].indexOf(params.get('task'))
-const i=Math.max(0,task)
+let i=Math.max(0,task)
 const level=$('#level')
 if(['0','1','2'].includes(params.get('level'))) level.selectedIndex=+params.get('level')
 const sum=a=>a.reduce((x,y)=>x+y,0)
@@ -30,6 +30,7 @@ function explain(){
   document.querySelectorAll('nav a').forEach((a,k)=>{
     a.href='?task='+(k+1)+'&level='+level.selectedIndex
     if(k===i) a.setAttribute('aria-current','page')
+    else a.removeAttribute('aria-current')
   })
 }
 level.onchange=explain
@@ -78,7 +79,34 @@ function plot(points,counts){
 async function run(){
   const response=await fetch('./data/earthquakes.csv')
   if(!response.ok) throw Error('Catalog unavailable')
-  const {excluded,points,days,magnitudes,phases}=analyze(await response.text())
+  const data=analyze(await response.text())
+  lab(data.phases)
+  const show=()=>{
+    params=new URLSearchParams(location.search)
+    i=Math.max(0,['1','2','3'].indexOf(params.get('task')))
+    level.selectedIndex=Number(params.get('level'))
+    explain()
+    renderTask(data)
+  }
+  document.querySelectorAll('nav a').forEach(link=>{
+    link.onclick=event=>{
+      if(event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      history.pushState(null,'',link.href)
+      show()
+    }
+  })
+  window.addEventListener('popstate',show)
+  renderTask(data)
+  $('main').hidden=false
+  $('#loading').hidden=true
+}
+
+function renderTask({excluded,points,days,magnitudes}){
+  $('#printBtn').disabled=true
+  $('#state').replaceChildren()
+  $('img').removeAttribute('src')
+  $('details').open=false
   const counts=i===1?days:magnitudes
   const lesson={
     title:titles[i],
@@ -94,15 +122,16 @@ async function run(){
   plot(points,counts)
   $('#attach').onclick=async()=>{
     $('img').src=card($('canvas'),'wide',location.href,lesson).toDataURL()
-    await $('img').decode()
+    const image=$('img').src
+    try { await $('img').decode() }
+    catch { return }
+    if($('img').src!==image) return
     $('#printBtn').disabled=false
     $('#state').innerHTML='已附圖，待填寫與老師核對。 <a download="證據卡.png">下載 PNG</a>'
     $('#state a').href=$('img').src
   }
   $('#printBtn').onclick=()=>window.print()
-  lab(phases)
-  $('main').hidden=false
-  $('#loading').hidden=true
+
 }
 run().catch(e=>{
   console.error(e)
