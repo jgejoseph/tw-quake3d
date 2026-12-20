@@ -414,7 +414,7 @@
     #sourceTable :is(th,td){text-align:left;padding:6px;border:1px solid #485468}
     #sourceTable th{color:#9fcaff}
   </style>
-  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js"></script>
+  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js?v=phase2"></script>
 </head>
 <body>
 <div id="app"></div>
@@ -597,6 +597,13 @@
         <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
         <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
         <div class="note" id="magNote">目前顯示 75,147 筆</div>
+        <label for="imageFormat">匯出圖片</label>
+        <select id="imageFormat" style="width:100%">
+          <option value="clean">乾淨圖（原尺寸）</option>
+        </select>
+        <button id="savePNG" class="wide">下載 PNG</button>
+        <button id="copyPNG" class="wide">複製圖片</button>
+        <div class="note" id="exportStatus" role="status"></div>
         <button id="copyLink" class="wide" aria-live="polite">複製連結</button>
         <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
       </div>
