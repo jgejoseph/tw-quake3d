@@ -435,10 +435,70 @@
     #sourceTable :is(th,td){text-align:left;padding:6px;border:1px solid #485468}
     #sourceTable th{color:#9fcaff}
   </style>
-  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js?v=phase2ux"></script>
+  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js?v=phase3"></script>
 </head>
 <body>
 <div id="app"></div>
+<style>
+#phead h1{font-size:14px;letter-spacing:0}
+#phead{gap:4px}
+#phead .sub{font-size:10px}
+#verify{flex:none;color:#80e6dd;padding:5px}
+#transect{position:fixed;inset:0;pointer-events:none;z-index:3}
+#lab{position:fixed;right:14px;top:100px;width:min(354px,calc(100% - 20px));max-height:calc(100% - var(--footer) - 246px);overflow:auto;z-index:14;background:#141e2ef7;border:1px solid #425369;border-radius:14px;padding:0 14px 14px;box-sizing:border-box;font:13px/1.6 sans-serif;color:#dae7fa;overscroll-behavior:contain}
+#lab header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;padding:9px 0;color:#80e6dd;font-size:16px;z-index:1}
+#lab select,#lab input{width:100%;margin:4px 0}
+#lab summary{cursor:pointer;padding:10px 0;font-size:15px;border-top:1px solid #364458}
+#lab output,#lab strong{color:#80e6dd;display:block}
+#lab canvas{width:100%;display:block;scroll-margin-top:60px}
+@media(max-width:760px){#lab :is(button,select,summary,input){min-height:40px;box-sizing:border-box}#lab canvas{width:min(100%,62dvw);margin:auto}#lab header{padding:5px 0}}
+#lab p{margin:6px 0}
+#lab small{display:block;color:#adbfd3;font-size:12px}
+@media(max-width:760px){#lab{right:10px;top:auto;bottom:calc(var(--footer) + var(--timebar-height,125px) + 12px);max-height:clamp(155px,44dvh,calc(100dvh - 300px))}}
+</style>
+<canvas id="transect" hidden></canvas>
+<aside id="lab" hidden>
+<header>動手驗證 <button id="hideLab">收起看地圖</button></header>
+<details open><summary>A–A′ 地震剖面</summary>
+<select id="profile" aria-label="剖面路線">
+<option value="">關閉剖面</option>
+<option value="north">北部 · 宜蘭外海 → 桃園</option>
+<option value="center">中部 · 花蓮 → 台中</option>
+<option value="south">南部 · 台東外海 → 高雄</option>
+<option value="custom">自訂 · 在主地圖點兩下</option>
+</select>
+<div id="sectionTools" hidden>
+<output id="endpoints"></output>
+<button id="drawLine">在主地圖重畫</button>
+<label>全寬 <b id="km"></b> 公里<input id="profileWidth" type="range" min="0" max="2" value="1"></label>
+<select id="profileScale" aria-label="剖面垂直比例"><option value="1">真實比例 1:1</option><option value="2">垂直放大 2 倍</option></select>
+<canvas id="section" width="660" height="640" aria-label="距離與震源深度剖面"></canvas>
+<output id="sectionInfo"></output>
+<small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
+<p>地表實線 · Slab2 虛線（模型推論）<br>▼ 斷層交點（示意） · 淡線為縣市邊界</p>
+<small id="layers"></small>
+<small>點為觀測，大小依規模。南北隱沒方向不同。無模型資料處留白。NOAA 地形、USGS 板塊、地礦中心斷層及國土測繪中心縣市界取得日未記載。</small>
+</div></details>
+<details><summary>規模與能量</summary>
+<output id="energyRatio" for="energy"></output>
+<input type="range" aria-label="規模能量 M3 至 M8" id="energy" min="3" max="8" step=".1" value="6">
+<small>M3　← 拖曳調整規模 →　M8</small>
+<p>這是能量換算，不是震度，也不是破壞力。規模描述地震大小，震度描述一地的搖晃程度。同樣規模，深度、距離和地質不同，感受也會不同。</p>
+<small>近似能量比 10<sup>1.5(M−5)</sup> · <a style="color:#80e6dd" href="https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity" target="_blank" rel="noopener">USGS 說明</a></small>
+</details>
+<script type="module" src="./assets/energy.mjs"></script>
+<details id="frequency"><summary>Gutenberg–Richter 圖</summary>
+<select id="region" aria-label="統計分區"><option value="all">全區</option><option value="east">東部 · 東經 121° 以東（含）</option><option value="west">西部 · 東經 121° 以西</option></select>
+<select id="decade" aria-label="統計年代"><option value="">主圖全部年份</option></select>
+<canvas id="gr" width="660" height="430" aria-label="規模與累積地震數對數圖"></canvas>
+<output id="grInfo"></output>
+<small>倍率不適用 · 中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。</small>
+<p>每點是規模 ≥ M 的累積筆數，縱軸為十進對數刻度，零筆不畫。範圍取主圖與上方條件交集，與剖面寬度無關。東西依經度粗分。</p>
+<p style="color:#ffcd85">早期小規模地震紀錄不完整，圖左側會低估，請勿直接比較年代或據此下結論。</p>
+</details>
+
+</aside>
+<button hidden id="pickHint" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16"></button>
 <footer id="evidence">
   <div id="earlyWarning" hidden>早期測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。<button id="dismissEarly" aria-label="關閉早期資料警告">✕</button></div>
   <div id="sample"></div>
@@ -589,6 +649,7 @@
 <div id="panel" class="card">
   <header id="phead">
     <div class="tt"><h1>3D 台灣地震時空圖譜</h1><div class="sub">個人製作的教育視覺化・非官方</div></div>
+    <button id="verify" disabled>驗證</button>
     <button id="collapse" aria-controls="body" aria-label="收合或展開設定">收合</button>
   </header>
   <div id="body">

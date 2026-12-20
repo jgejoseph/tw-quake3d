@@ -129,6 +129,7 @@ function captureMap(render, cloneCamera) {
   } else {
     ctx.drawImage(render(), 0, 0);
   }
+  if (!byId("sectionTools").hidden) ctx.drawImage(byId("transect"), portrait ? width : 0, 0, width, height);
   return map;
 }
 
@@ -171,9 +172,19 @@ function card(frame, format, url) {
   ctx.fillStyle = '#0b0f17';
   ctx.fillRect(0, 0, width, 1080);
   const [x, y, sw, sh] = mapBounds(frame);
-  const scale = Math.min((width - 64) / sw, 664 / sh);
+  const active = !byId("sectionTools").hidden;
+  const mapWidth = active ? width*.55 : width;
+  const scale = Math.min((mapWidth - 64) / sw, 664 / sh);
   const w = sw * scale, h = sh * scale;
-  ctx.drawImage(frame, x, y, sw, sh, (width-w)/2, (720-h)/2, w, h);
+  ctx.drawImage(frame, x, y, sw, sh, (mapWidth-w)/2, (720-h)/2, w, h);
+  if (active) {
+    const w = Math.min(width-mapWidth-30,540);
+    ctx.drawImage(byId("section"),mapWidth,64,w,w*640/660);
+    ctx.fillStyle="#ceefee"; ctx.font="20px sans-serif";
+    ctx.fillText(byId("endpoints").textContent,mapWidth,46,w);
+    ctx.fillText(byId("sectionInfo").textContent,mapWidth,622,w);
+    ctx.fillText("地表實線 · Slab2 模型虛線 · ▼ 斷層示意 · 淡線縣市界",mapWidth,661,w);
+  }
   ctx.fillStyle = '#152339';
   ctx.fillRect(0, 720, width, 360);
   function line(text, y, size = 24, color = '#d6e4fa') {
