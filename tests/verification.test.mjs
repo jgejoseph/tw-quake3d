@@ -19,3 +19,7 @@ test('reject invalid coordinates and preserve missing model data',()=>{
   assert.equal(sample(grid,121,23),40)
   assert.equal(sample(grid,122,22),undefined)
 })
+import {ratio} from '../assets/energy.mjs'
+test('energy relative to magnitude five',()=>{
+  assert.deepEqual([3,5,6,7,8].map(m=>+ratio(m).toFixed(3)),[.001,1,31.623,1000,31622.777])
+})

@@ -474,6 +474,14 @@
 <small id="layers"></small>
 <small>點為觀測，大小依規模。南北隱沒方向不同。無模型資料處留白。NOAA 地形、USGS 板塊、地礦中心斷層及國土測繪中心縣市界取得日未記載。</small>
 </div></details>
+<details><summary>規模與能量</summary>
+<output id="energyRatio" for="energy"></output>
+<input type="range" aria-label="規模能量 M3 至 M8" id="energy" min="3" max="8" step=".1" value="6">
+<small>M3　← 拖曳調整規模 →　M8</small>
+<p>這是能量換算，不是震度，也不是破壞力。規模描述地震大小，震度描述一地的搖晃程度。同樣規模，深度、距離和地質不同，感受也會不同。</p>
+<small>近似能量比 10<sup>1.5(M−5)</sup> · <a style="color:#80e6dd" href="https://www.usgs.gov/programs/earthquake-hazards/earthquake-magnitude-energy-release-and-shaking-intensity" target="_blank" rel="noopener">USGS 說明</a></small>
+</details>
+<script type="module" src="./assets/energy.mjs"></script>
 <small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
 </aside>
 <button hidden id="pickHint" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16"></button>
