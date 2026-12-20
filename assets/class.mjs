@@ -41,6 +41,7 @@ function plot(points,counts){
   ctx.fillStyle='#101e30'
   ctx.fillRect(0,0,1080,640)
   ctx.font='32px sans-serif'
+  ctx.textAlign='left'
   ctx.fillStyle='#dfeafe'
   ctx.fillText(['深度（公里）　／　沿北緯 24° 投影','每日事件數（筆）','各規模區間（筆）'][i],40,54)
   ctx.textAlign='center'

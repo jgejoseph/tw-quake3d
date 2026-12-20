@@ -13,6 +13,7 @@ with sync_playwright() as pw:
         page.locator('nav a').nth(n-1).click()
         page.wait_for_selector('main')
         print(page.url, flush=True)
+        assert page.locator("canvas").evaluate("c=>{const p=c.getContext('2d').getImageData(0,0,30,70).data;return !p.some((v,i)=>i%4===0 && v>100)}")
         assert page.is_disabled('#printBtn')
         page.emulate_media(media='print')
         assert not page.is_visible('#sheet')
@@ -38,6 +39,9 @@ with sync_playwright() as pw:
         page.emulate_media(media='null')
         doc=fitz.open(path)
         assert len(doc)==1 and doc[0].get_images()
+        assert "2026-11-10" in doc[0].get_text()
+        assert "非預測" in doc[0].get_text()
+        assert [im[2:4] for im in doc[0].get_images()] == [(1440,1080)]
         assert abs(doc[0].rect.width-595)<2 and abs(doc[0].rect.height-842)<2
         assert all(doc[0].rect.contains(fitz.Rect(b[:4])) for b in doc[0].get_text('blocks'))
     browser.close()
