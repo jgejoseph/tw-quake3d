@@ -27,19 +27,47 @@ export function installExport(filterURL, render, setCamera, clearPreset) {
     return url.href.replaceAll('%2C', ',');
   }
 
+  const tools = byId('exportTools');
   const status = byId('exportStatus');
+  byId('quickExport').onclick = () => {
+    if (byId('panel').classList.contains('collapsed')) byId('collapse').click();
+    tools.closest('details').open = true;
+    byId('imageFormat').focus({preventScroll:true});
+    tools.scrollIntoView({block:'center'});
+  };
+
+  let timer, generation = 0, busy = false;
+  function message(text, pending = false) {
+    clearTimeout(timer);
+    status.textContent = text;
+    if (!pending) timer = setTimeout(() => { status.textContent = ''; }, 2000);
+  }
+
   byId('copyLink').onclick = async () => {
+    if (busy) return;
+    const id = ++generation;
+    message('', true);
     const url = link();
     try {
       await navigator.clipboard.writeText(url);
-      status.textContent = '已複製驗證連結';
+      if (id === generation) message('已複製驗證連結');
     } catch {
+      if (id !== generation) return;
       window.prompt('請手動複製驗證連結', url);
+      message('請手動複製驗證連結');
     }
   };
 
+  function lock(value) {
+    busy = value;
+    for (const control of tools.querySelectorAll('button,select')) control.disabled = value;
+  }
+
   async function output(copy) {
-    status.textContent = '';
+    if (busy) return;
+    ++generation;
+    lock(true);
+    message('產生中…', true);
     try {
       const format = byId('imageFormat').value;
       const frame = render();
@@ -47,17 +75,20 @@ export function installExport(filterURL, render, setCamera, clearPreset) {
       const data = png(format === 'clean' ? frame : card(frame, format, link()));
       if (copy && navigator.clipboard?.write && window.ClipboardItem) {
         await navigator.clipboard.write([new ClipboardItem({'image/png': data})]);
-        status.textContent = '已複製圖片';
+        message('已複製圖片');
       } else {
         const a = document.createElement('a');
         a.href = URL.createObjectURL(await data);
         a.download = 'tw-quake3d-' + format + '.png';
         a.click();
         setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-        status.textContent = copy ? '不支援複製，已改用下載' : '已啟動 PNG 下載';
+        message(copy ? '不支援複製，已改用下載' : '已啟動 PNG 下載');
       }
     } catch {
-      status.textContent = copy ? '複製失敗，請改用下載 PNG' : '匯出失敗，請重新載入地圖';
+      message(copy ? '複製失敗，請改用下載 PNG' : '匯出失敗，請重新載入地圖');
+    } finally {
+      // Absorb a second tap even when PNG encoding finishes immediately.
+      setTimeout(() => lock(false), 400);
     }
   }
   byId('savePNG').onclick = () => output(false);
