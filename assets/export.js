@@ -4,9 +4,12 @@ function restore(setCamera, clearPreset) {
   const raw = new URLSearchParams(location.search).get('pose');
   if (!raw || !/^-?\d+(?:\.\d+)?(?:,-?\d+(?:\.\d+)?){5}$/.test(raw)) return;
   const values = raw.split(',').map(Number);
-  if (values.some(n => Math.abs(n) > 20000)) return;
+  if (!values.every(Number.isFinite)) return;
   const [x,y,z,a,b,c] = values;
-  if (Math.hypot(x-a,y-b,z-c) < 1) return;
+  // Match the map's pan box (118.5–123.5°E, 20.5–26.5°N), allowing rounding.
+  const distance = Math.hypot(x-a, y-b, z-c);
+  if (Math.abs(a) > 256 || b < -320 || b > 20 || Math.abs(c) > 334) return;
+  if (distance < 80 || distance > 4000 || y < 0 || y < b) return;
   setCamera([x,y,z], [a,b,c]);
   clearPreset();
 }
@@ -17,7 +20,7 @@ function png(canvas) {
   });
 }
 
-export function installExport(filterURL, render, setCamera, clearPreset) {
+export function installExport(filterURL, render, setCamera, clearPreset, cloneCamera) {
   restore(setCamera, clearPreset);
   function link() {
     const url = new URL(filterURL());
@@ -70,8 +73,8 @@ export function installExport(filterURL, render, setCamera, clearPreset) {
     message('產生中…', true);
     try {
       const format = byId('imageFormat').value;
-      const frame = render();
-      if (frame.getContext('webgl2').isContextLost()) throw new Error('WebGL');
+      const frame = format === 'clean' ? render() : captureMap(render, cloneCamera);
+      if (format === 'clean' && frame.getContext('webgl2').isContextLost()) throw new Error('WebGL');
       const data = png(format === 'clean' ? frame : card(frame, format, link()));
       if (copy && navigator.clipboard?.write && window.ClipboardItem) {
         await navigator.clipboard.write([new ClipboardItem({'image/png': data})]);
@@ -95,7 +98,64 @@ export function installExport(filterURL, render, setCamera, clearPreset) {
   byId('copyPNG').onclick = () => output(true);
 }
 
-// Keep the full viewport, including the edges of portrait captures.
+// Extend a portrait viewport by one contiguous tile on each side. The
+// original camera and canvas dimensions stay untouched. Render center last.
+function captureMap(render, cloneCamera) {
+  const camera = cloneCamera();
+  const map = document.createElement('canvas');
+  const ctx = map.getContext('2d');
+  const source = byId('app').querySelector('canvas');
+  const {width, height} = source;
+  if (source.getContext('webgl2').isContextLost()) throw new Error('WebGL');
+  const portrait = width < height;
+  map.width = width * (portrait ? 3 : 1);
+  map.height = height;
+  if (portrait) {
+    try {
+      for (const side of [-1, 1]) {
+        camera.setViewOffset(width, height, side * width, 0, width, height);
+        ctx.drawImage(render(camera), (side + 1) * width, 0);
+      }
+    } finally {
+      ctx.drawImage(render(), width, 0);
+    }
+  } else {
+    ctx.drawImage(render(), 0, 0);
+  }
+  return map;
+}
+
+// Trim only the solid scene background and keep a small visual margin.
+function mapBounds(map) {
+  const {width, height} = map;
+  const pixels = map.getContext('2d').getImageData(0, 0, width, height).data;
+  let left = width, right = -1, top = height, bottom = -1;
+  for (let y = 0, i = 0; y < height; y++) {
+    for (let x = 0; x < width; x++, i += 4) {
+      if (pixels[i] === 11 && pixels[i+1] === 15 && pixels[i+2] === 23) continue;
+      left = Math.min(left, x);
+      right = Math.max(right, x);
+      top = Math.min(top, y);
+      bottom = y;
+    }
+  }
+  if (right < left) throw new Error('Empty map');
+  return [left, top, right-left+1, bottom-top+1];
+}
+
+function urlLines(ctx, url, limit) {
+  const rows = [];
+  let row = '';
+  for (const part of url.split(/(?=[?&])/)) {
+    if (row && ctx.measureText(row + part).width > limit) {
+      rows.push(row);
+      row = '';
+    }
+    row += part;
+  }
+  return [...rows, row];
+}
+
 function card(frame, format, url) {
   const canvas = document.createElement('canvas');
   const width = canvas.width = format === 'square' ? 1080 : 1440;
@@ -103,9 +163,10 @@ function card(frame, format, url) {
   const ctx = canvas.getContext('2d');
   ctx.fillStyle = '#0b0f17';
   ctx.fillRect(0, 0, width, 1080);
-  const scale = Math.min(width / frame.width, 720 / frame.height);
-  const w = frame.width * scale, h = frame.height * scale;
-  ctx.drawImage(frame, (width-w)/2, (720-h)/2, w, h);
+  const [x, y, sw, sh] = mapBounds(frame);
+  const scale = Math.min((width - 64) / sw, 664 / sh);
+  const w = sw * scale, h = sh * scale;
+  ctx.drawImage(frame, x, y, sw, sh, (width-w)/2, (720-h)/2, w, h);
   ctx.fillStyle = '#152339';
   ctx.fillRect(0, 720, width, 360);
   function line(text, y, size = 24, color = '#d6e4fa') {
@@ -122,10 +183,13 @@ function card(frame, format, url) {
     line(byId('earlyWarning').firstChild.textContent, 925, 23, '#ffcd85');
   }
   line('驗證連結', 959, 20, '#80e6dd');
-  const length = Math.max(Math.floor((width-72)/12), Math.ceil(url.length/4));
   ctx.font = '19px monospace';
-  for (let i = 0; i < url.length; i += length) {
-    ctx.fillText(url.slice(i,i+length), 36, 985 + 24*i/length, width-72);
+  let limit = width - 72;
+  let rows = urlLines(ctx, url, limit);
+  while (rows.length > 4) {
+    limit *= 1.15;
+    rows = urlLines(ctx, url, limit);
   }
+  rows.forEach((row, i) => ctx.fillText(row, 36, 985 + 24*i, width-72));
   return canvas;
 }
