@@ -288,7 +288,7 @@
     #panel [data-panel-clipped]:focus-within{pointer-events:auto}
     #phead .sub{font-size:10.5px}
     #panel header{touch-action:none}
-    #rank{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(var(--timebar-height,128px) + 16px + env(safe-area-inset-bottom));width:auto;max-height:30%;padding:6px 8px 8px}
+    #rank{left:calc(8px + env(safe-area-inset-left));right:calc(8px + env(safe-area-inset-right));top:auto;bottom:calc(var(--footer) + var(--timebar-height,128px) + 16px + env(safe-area-inset-bottom));width:auto;max-height:30%;padding:6px 8px 8px}
     #rank h2{font-size:13px}
     #rank header button{padding:0 9px;line-height:24px;font-size:12px}
     #rank .note{display:none}
@@ -346,7 +346,7 @@
     #m7toast{max-width:220px;white-space:normal;text-align:center}
   }
   @media (min-width:641px) and (max-width:1000px){
-    #rank{top:auto;bottom:calc(var(--timebar-height,75px) + 32px);width:min(280px,40vw);max-height:32%}
+    #rank{top:auto;bottom:calc(var(--footer) + var(--timebar-height,75px) + 32px);width:min(280px,40vw);max-height:32%}
     body:has(#rank.open) #mapbar{right:220px}
     body:has(#rank.open) #compass{right:14px}
     body:has(#rank.open) #homeBtn{right:96px}
@@ -381,12 +381,12 @@
   #quakeHint button{min-height:44px;border:0;background:none}
   #quakeHint .hint-open{color:var(--fg)}
   #quakeHint .hint-close{min-width:44px;padding:0;color:var(--mute)}
-  #mapGuide{left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--timebar-height,75px) + 24px + env(safe-area-inset-bottom));max-width:calc(100% - 46px);padding:6px 10px 10px;border:1px solid #33405a}
+  #mapGuide{left:calc(12px + env(safe-area-inset-left));bottom:calc(var(--footer) + var(--timebar-height,75px) + 24px + env(safe-area-inset-bottom));max-width:calc(100% - 46px);padding:6px 10px 10px;border:1px solid #33405a}
   #mapGuide header{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:600}
   #mapGuide ul{margin:0;padding-left:19px;color:var(--mute)}
   @media (min-width:641px){#mapGuide{left:auto;right:12px}}
   @media (max-width:640px){
-    #mapGuide{bottom:calc(var(--timebar-height,125px) + 18px + env(safe-area-inset-bottom))}
+    #mapGuide{bottom:calc(var(--footer) + var(--timebar-height,125px) + 18px + env(safe-area-inset-bottom))}
     body:has(#rank.open) #mapGuide,#mapGuide .guide-desktop{display:none}
     #mapGuide .guide-mobile{display:list-item}
   }
@@ -398,10 +398,33 @@
     #m7toast,#m7toastText{transition:none}
   }
 </style>
-  <script type="module" crossorigin src="./assets/index-DovF_GNb.js"></script>
+  <style>
+    body{--footer:0px}
+    #timebar{bottom:calc(var(--footer) + 8px)}
+    #panel{max-height:min(calc(100% - var(--footer) - var(--timebar-height,125px) - 32px),calc(100% - 110px))}
+    @media(max-width:760px){#panel{max-height:min(40%,calc(100% - var(--footer) - var(--timebar-height,125px) - 32px))}}
+    #evidence{position:fixed;inset:auto 0 0;z-index:15;text-align:center;font-size:12px;line-height:1.5;
+      padding:0 env(safe-area-inset-right) calc(5px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      background:#131d2c;border-top:1px solid #364861;color:#dce6f4}
+    #sample{color:#9fcaff;font-weight:700;padding-top:4px}
+    #earlyWarning{background:#ffe6a2;color:#392800;padding:4px 8px}
+    #dismissEarly{background:none;color:inherit;border:0;padding:4px 10px}
+    #sourceTable{overflow:auto}
+    #sourceTable table{border-collapse:collapse;width:550px}
+    #sourceTable :is(th,td){text-align:left;padding:6px;border:1px solid #485468}
+    #sourceTable th{color:#9fcaff}
+  </style>
+  <script type="module" crossorigin src="./assets/index-CsCnNpXs.js"></script>
 </head>
 <body>
 <div id="app"></div>
+<footer id="evidence">
+  <div id="earlyWarning" hidden>早期測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。<button id="dismissEarly" aria-label="關閉早期資料警告">✕</button></div>
+  <div id="sample"></div>
+  <div id="relief"></div>
+  <div>中央氣象署地震目錄 · 取得 2026-11-10、11</div>
+  <div>非即時、非預警、非預測用</div>
+</footer>
 <template id="atlasIntro">
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <canvas id="ecg" aria-hidden="true"></canvas>
@@ -574,6 +597,7 @@
         <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
         <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
         <div class="note" id="magNote">目前顯示 75,147 筆</div>
+        <button id="copyLink" class="wide" aria-live="polite">複製連結</button>
         <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
       </div>
       <div id="panelViews">
@@ -636,6 +660,19 @@
       <div id="eduResources"></div>
       <details id="sources">
         <summary>關於與資料來源</summary>
+        <div id="sourceTable" tabindex="0"><table>
+          <thead><tr><th>資料項目</th><th>期間</th><th>來源單位</th><th>取得日期</th><th>處理說明</th></tr></thead>
+          <tbody>
+            <tr><td>地震點（觀測）</td><td>1935-02-10 至 2025-03-01 06:36</td><td>中央氣象署地震測報中心</td><td>2026-11-10</td><td>彙整、篩選與轉檔</td></tr>
+            <tr><td>地震點（觀測）</td><td>上述時間後至 2026-09-30</td><td>中央氣象署</td><td>2026-11-11</td><td>合併 M≥3 目錄</td></tr>
+            <tr><td>縣市界</td><td>2025-03-18 版</td><td>國土測繪中心</td><td>未記載</td><td>簡化線條</td></tr>
+            <tr><td>活動斷層位置（示意）</td><td>2021 版</td><td>地質調查及礦業管理中心</td><td>未記載</td><td>依圖描繪</td></tr>
+            <tr><td>地形</td><td>2022 版</td><td>NOAA NCEI</td><td>未記載</td><td>約 1.85 公里一格</td></tr>
+            <tr><td>隱沒板塊模型（推論）</td><td>2018 版</td><td>USGS</td><td>未記載</td><td>Slab2 模型呈現</td></tr>
+            <tr><td>板塊邊界</td><td>2003 版</td><td>Bird 等</td><td>未記載</td><td>PB2002 全球尺度示意</td></tr>
+          </tbody>
+        </table></div>
+        <p>地震點＝觀測、板塊模型＝推論、活動斷層位置＝示意。</p>
         <div class="about">
           <p>本站為個人獨立製作的教育用視覺化，非官方服務，不提供即時地震資訊或預警；即時資訊請見<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">中央氣象署地震測報中心</a>。</p>
           <p>靈感來自 101事務所的<a href="https://www.youtube.com/watch?v=AB3mBFUOFk4" target="_blank" rel="noopener">影片</a>，本站為獨立開發，與其無合作或背書。</p>
