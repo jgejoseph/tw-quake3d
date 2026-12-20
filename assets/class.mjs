@@ -1,23 +1,25 @@
 import {analyze,edges} from './lesson.mjs'
 import {card} from './export.js'
 const $=s=>document.querySelector(s)
+const source='中央氣象署地震活動彙整（2026-11-10 取得）'
+const warning='非即時、非預警、非預測'
 const params=new URLSearchParams(location.search)
 const task=['1','2','3'].indexOf(params.get('task'))
 const i=Math.max(0,task)
 const level=$('#level')
 if(['0','1','2'].includes(params.get('level'))) level.selectedIndex=+params.get('level')
 const sum=a=>a.reduce((x,y)=>x+y,0)
-const titles=['東邊的震源都比較深嗎？','花蓮主震後，地震如何變少？','小地震比大地震多嗎？']
+const titles=['東邊的震源都比較深嗎？','主震後七天，附近的地震筆數怎麼變？','小地震比大地震多嗎？']
 const paths=[
   '看東西向剖面，向右是東，往下更深。以東經 121° 分兩側，找深淺點。',
-  '讀主震後七天的長條圖，每一格都是接下來的 24 小時。',
+  '讀花蓮主震後七天的長條圖，每一格都是接下來的 24 小時。',
   '讀規模分組圖，從左到右比較各組記錄數。'
 ]
 const asks=['圈出東側的淺點與深點，比較兩側最深處。','抄下第一天與第七天的筆數，描述變化。','比較 M3 至未滿 4 與 M5 至未滿 6 的筆數。']
 const traps=['最深的一點不能代表整區。','框內事件未逐筆判定為餘震。','記錄少不代表沒有發生。']
 const guides=[
   ['哪一側有更深的點？','哪一天的記錄最多？','哪一組記錄最多？'],
-  ['板塊隱沒可能形成深震。這張剖面能直接看見板塊嗎？','斷層滑動釋放能量後，附近仍可能發生餘震。每天減少的筆數一樣嗎？','大地震單次釋放更多能量。次數最多就代表總能量最大嗎？'],
+  ['板塊隱沒可能形成深震。這張剖面能直接看見板塊嗎？','斷層滑動釋放能量後，附近仍可能發生餘震。每天的筆數如何變化？','大地震單次釋放更多能量。次數最多就代表總能量最大嗎？'],
   ['剖面把不同緯度投影到一起。討論定位誤差與目錄漏記如何影響比較。','用首末日筆數求比值，說明主震後小事件漏記和空間選框的不確定性。','計算兩組頻數比。小震較難偵測，目錄完整性如何影響比值？']
 ]
 function explain(){
@@ -55,7 +57,12 @@ function plot(points,counts){
       ctx.fillRect(100+n*305,110,2,450)
     }
     ctx.fillStyle='#70eddb99'
+    ctx.save()
+    ctx.beginPath()
+    ctx.rect(100,110,915,450)
+    ctx.clip()
     for(const [x,z] of points) ctx.fillRect(98+(x-120)*305,108+z*3,5,5)
+    ctx.restore()
   }else{
     const step=1000/counts.length
     counts.forEach((v,k)=>{
@@ -71,12 +78,12 @@ function plot(points,counts){
 async function run(){
   const response=await fetch('./data/earthquakes.csv')
   if(!response.ok) throw Error('Catalog unavailable')
-  const {points,days,magnitudes,phases}=analyze(await response.text())
+  const {excluded,points,days,magnitudes,phases}=analyze(await response.text())
   const counts=i===1?days:magnitudes
   const lesson={
     title:titles[i],
-    filter:['2024 全年 · 120–123°E、23.5–24.5°N','2024/04/03 07:58:10 後 168 小時 · 121–122.5°E、23–25°N','2024 全年 · 目錄全域'][i]+' · M≥3 · '+(i?sum(counts):points.length)+' 筆',
-    source:'中央氣象署地震活動彙整 · 臺灣時間 · '+(i?'線性筆數 ×1':'垂直 ×1'),
+    filter:['2024 全年 · 120–123°E、23.5–24.5°N · 0–150 km（排除 '+excluded+' 筆）','2024/04/03 07:58:10 後 168 小時 · 121–122.5°E、23–25°N','2024 全年 · 目錄全域'][i]+' · M≥3 · '+(i?sum(counts):points.length)+' 筆',
+    source:source+' · '+warning+' · 臺灣時間 · '+(i?'線性筆數 ×1':'垂直 ×1'),
     note:'小心誤解　'+traps[i]
   }
   $('h1').textContent=$('h2').textContent=lesson.title
@@ -109,9 +116,9 @@ function lab(phases){
     return '<tr><td>'+['望','下弦','朔','上弦'][k]+' '+start+'</td><td>'+days.toFixed(2)+'</td><td>'+count+'</td><td>'+(count/days).toFixed(1)+'</td></tr>'
   })
   $('#lab').innerHTML=`
-    <p>中央氣象署目錄全域 · M≥3 · ${sum(phases)} 筆 · 原值 ×1。依
+    <p>${source} · ${warning} · 目錄全域 · M≥3 · ${sum(phases)} 筆 · 原值 ×1。依
     <a href="https://aa.usno.navy.mil/calculated/moon/phases?date=2024-03-23&format=p&nump=5&submit=Get+Data">USNO 月相時刻</a>分組，從表列時刻到下一列前，末組至 04-23 23:49 望前（2024 UTC）。目錄按臺灣時間減八小時。</p>
     <table><thead><tr><th>起點 UTC</th><th>天數</th><th>筆數</th><th>筆／日</th></tr></thead><tbody>${rows.join('')}</tbody></table>
-    <p>用未取整的時長換算。全期平均 ${(sum(phases)*86400000/(edges[4]-edges[0])).toFixed(1)} 筆／日，下弦至朔最高，期間包含花蓮主震與密集餘震。</p>
+    <p>每段筆數除以實際時長（每 24 小時為一天），只描述事件集中程度，並非每天都發生相同筆數。全期平均 ${(sum(phases)*86400000/(edges[4]-edges[0])).toFixed(1)} 筆／日，下弦至朔最高，期間包含花蓮主震與密集餘震。</p>
     <p>沒有對照組，單看某天的數量不能當證據。其他時段只能粗略比較，一個月相週期內事件群聚、目錄可能漏記小震。相關不等於因果，無法據此判定月相影響地震。</p>`
 }

@@ -13,3 +13,11 @@ test('phase boundaries use UTC+8, half-open intervals, M threshold and mainshock
   assert.deepEqual(r.magnitudes,[9,0,0,0])
   assert.equal((edges[4]-edges[0])/60000,42769)
 })
+
+test('depth bounds include both endpoints and count excluded rows',()=>{
+  const rows=[-1,0,150,151,''].map(z=>'2024-04-03 12:00:00,121,24,3,'+z)
+  const r=analyze(rows.join('\n'))
+  assert.deepEqual(r.points,[[121,0],[121,150]])
+  assert.equal(r.excluded,3)
+  assert.equal(r.magnitudes[0],5)
+})
