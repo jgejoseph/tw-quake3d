@@ -1,3 +1,4 @@
+import {installSectionOutput} from './section-output.mjs'
 import {frequency} from "./frequency.mjs"
 import {frame,valid,parse,sample,routes,countyEdges} from './geometry.mjs'
 const $=id=>document.getElementById(id)
@@ -11,8 +12,9 @@ async function loadLayers(){
   const terrain={...meta,lon0:meta.lon_first,lat0:meta.lat_first,dlon:1/60,dlat:1/60,depth:new Int16Array(buffer)}
   return {plates,faults,terrain}
 }
-function plot(axis,rows,data,map,scale,rings,layers){
-  const ctx=$('section').getContext('2d')
+function plot(axis,rows,data,map,scale,rings,layers,canvas=$('section')){
+  const ctx=canvas.getContext('2d')
+  ctx.setTransform(canvas.width/660,0,0,canvas.height/640,0,0)
   const {length,project,crossings,at}=axis
   const k=Math.min(510/length,485/(200*scale)), x=t=>340+(t-length/2)*k,y=d=>66+d*k*scale
   ctx.fillStyle='#0b121e';ctx.fillRect(0,0,660,640)
@@ -81,7 +83,10 @@ export function mount(data,counties,map){
   $('verify').disabled=false
   $('verify').onclick=()=>lab.hidden?show():lab.hidden=true
   $('hideLab').onclick=()=>lab.hidden=true
-  $('quickExport').addEventListener('click',()=>lab.hidden=true)
+  installSectionOutput(canvas=>{
+    refresh(true)
+    plot(frame(line),rows,data,map,+scale.value,rings,layers,canvas)
+  })
   function refresh(force=false){
     const state=window.__state?.()
     if(!state || (!line && !$('frequency').open)) return
@@ -117,6 +122,8 @@ export function mount(data,counties,map){
   }
   function sync(save=true){
     route.value=line?(Object.hasOwn(routes,key)?key:'custom'):''
+    for(const btn of $('routes').children) btn.setAttribute('aria-pressed',String(btn.dataset.route===route.value))
+    $('sectionStatus').textContent=''
     overlay.hidden=$('sectionTools').hidden=!line
     if(line){
       $('endpoints').textContent='A '+line.slice(0,2).join(', ')+' → A′ '+line.slice(2).join(', ')
@@ -130,36 +137,79 @@ export function mount(data,counties,map){
       const url=new URL(location.href)
       for(const [name,value] of Object.entries({profile:key,profileWidth:widths[width.value],profileScale:scale.value}))
         if(line) url.searchParams.set(name,value);else url.searchParams.delete(name)
-      url.searchParams.set('view','map')
+      if(line) url.searchParams.set('view','map')
       history.replaceState(history.state,'',url)
     }
     refresh(true)
   }
+  const aim=$('aim')
+  let cursor
   function draw(){
     lab.hidden=true;hint.hidden=false;overlay.hidden=true
-    hint.textContent='點地圖選起點 A · 按此取消'
+    hint.textContent='自訂剖面位置 · 點地圖選 A，再選 A′ · 按此取消'
+    hint.title='方向鍵移動，Enter 選點，Esc 取消'
+    cursor=[innerWidth/2,innerHeight/2]
+    hint.focus({preventScroll:true})
   }
   function finish(){
-    start=null;last='';hint.hidden=true;show();sync()
+    start=null;last='';hint.hidden=aim.hidden=true;show();sync()
+    $('drawLine').focus({preventScroll:true})
   }
   hint.onclick=finish
-  $('drawLine').onclick=draw
-  $('app').addEventListener('click',event=>{
-    if(hint.hidden)return
-    event.stopImmediatePropagation()
-    const point=map.pick(event.clientX,event.clientY)?.map(n=>+n.toFixed(4))
+  function choose(x,y){
+    const point=map.pick(x,y)?.map(n=>+n.toFixed(4))
     if(!valid(point)){hint.textContent='請點台灣附近海平面 · 取消';return}
     if(!start){
       start=point;overlay.hidden=false;hint.textContent='點終點 A′（至少 1 km） · 取消';paint()
     }else{
       const next=[...start,...point].join(',')
       if(parse(next)){key=next;line=parse(key);finish()}
+      else hint.textContent='請選距離 A 至少 1 km 的終點 A′ · 取消'
     }
-  },true)
-  route.onchange=()=>{
-    if(route.value==='custom')return draw()
-    key=route.value;line=parse(key);sync()
   }
+  hint.onkeydown=event=>{
+    if(event.key==='Escape') return finish()
+    const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key]
+    if(event.key==='Enter'){
+      event.preventDefault()
+      if(!event.repeat) choose(...cursor)
+    }else if(delta){
+      event.preventDefault()
+      cursor=cursor.map((n,i)=>Math.max(0,Math.min(i?innerHeight:innerWidth,n+delta[i]*12)))
+      aim.hidden=false
+      aim.style.left=cursor[0]+'px'
+      aim.style.top=cursor[1]+'px'
+    }
+  }
+  // The map normally opens quake cards on pointerup, before click chooses a point.
+  $('app').addEventListener('pointerdown',event=>{
+    if(!hint.hidden) event.stopImmediatePropagation()
+  },true)
+  $('app').addEventListener('click',event=>{
+    if(hint.hidden)return
+    event.stopImmediatePropagation()
+    choose(event.clientX,event.clientY)
+  },true)
+  for(const btn of $('routes').children){
+    btn.onclick=()=>{
+      if(btn.dataset.route==='custom') return draw()
+      key=btn.dataset.route;line=parse(key);sync()
+    }
+  }
+  function clearSection(){
+    $('sectionDialog').close()
+    hint.hidden=aim.hidden=true
+    start=line=cursor=null
+    key=last=''
+    for(const id of ['endpoints','sectionInfo','layers']) $(id).textContent=''
+    for(const canvas of [overlay,$('section'),$('sectionDialog').querySelector('canvas')])
+      canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
+    $('sectionNotes').replaceChildren()
+    show()
+    sync()
+    $('routes').firstElementChild.focus()
+  }
+  for(const button of document.querySelectorAll('[data-clear]')) button.onclick=clearSection
   width.oninput=scale.onchange=()=>sync()
   for(let year=1930;year<=2020;year+=10) $("decade").add(new Option(year+" 年代",year))
   $("frequency").ontoggle=$("region").onchange=$("decade").onchange=()=>refresh(true)
