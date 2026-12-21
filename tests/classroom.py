@@ -7,11 +7,14 @@ import fitz
 with sync_playwright() as pw:
     browser = pw.chromium.launch(executable_path='/usr/bin/chromium', args=['--enable-unsafe-swiftshader'])
     page = browser.new_page()
+    # Software WebGL can delay the first interactive map frame on CI.
+    page.set_default_timeout(180000)
     watch(page, errors)
     page.goto('http://localhost:8080/?view=map')
     page.wait_for_selector('a[href="./classroom.html"]')
     assert page.locator('a[href="./classroom.html"]').bounding_box()["y"] < 300
-    page.locator('a[href="./classroom.html"]').click(timeout=30000)
+    page.locator('a[href="./classroom.html"]').click()
+    page.set_default_timeout(30000)
     page.wait_for_selector('main')
     assert page.locator('link[rel=icon]').get_attribute('href')=='./assets/favicon.png'
     assert page.evaluate('''async()=> (await fetch(document.querySelector("link[rel=icon]").href)).ok''')
