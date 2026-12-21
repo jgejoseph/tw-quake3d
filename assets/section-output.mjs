@@ -20,9 +20,9 @@ function sectionImage(plot,lines){
   ctx.font='32px sans-serif'
   const paragraphs=lines.map(text=>{
     const rows=['']
-    for(const c of text){
-      if(ctx.measureText(rows.at(-1)+c).width>limit) rows.push('')
-      rows[rows.length-1]+=c
+    for(const part of text.match(/垂直 ×[12]|[0-9A-Za-z.,–-]+|./gu)){
+      if(ctx.measureText(rows.at(-1)+part).width>limit) rows.push('')
+      rows[rows.length-1]+=part
     }
     return rows
   })

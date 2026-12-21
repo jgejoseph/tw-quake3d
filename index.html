@@ -454,10 +454,10 @@
 #pickBar button{min-height:44px}
 #pickKeys{grid-column:1/-1;text-align:center}
 @media(pointer:coarse){#pickKeys{display:none}}
-dialog{width:min(360px,90vw);box-sizing:border-box;padding:0 16px 12px;border:1px solid #506984;border-radius:16px;background:#141e2e;color:#dae7fa;max-height:90dvh;overscroll-behavior:contain}
-dialog::backdrop{background:#03091399}
-dialog header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;color:#80e6dd;padding:8px 0}
-dialog :is(button,select){min-height:44px}
+:is(#sectionDialog,#exportDialog){width:min(360px,90vw);box-sizing:border-box;padding:0 16px 12px;border:1px solid #506984;border-radius:16px;background:#141e2e;color:#dae7fa;max-height:90dvh;overscroll-behavior:contain}
+:is(#sectionDialog,#exportDialog)::backdrop{background:#03091399}
+:is(#sectionDialog,#exportDialog) header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;color:#80e6dd;padding:8px 0}
+:is(#sectionDialog,#exportDialog) :is(button,select){min-height:44px}
 #sectionDialog{width:min(1080px,96vw)}
 .sectionDetail{display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:16px}
 .sectionDetail canvas{width:100%}
@@ -692,7 +692,7 @@ dialog :is(button,select){min-height:44px}
 <div id="panel" class="card">
   <header id="phead">
     <div class="tt"><h1>3D 台灣地震時空圖譜</h1><div class="sub">個人製作的教育視覺化・非官方</div></div>
-    <button id="verify" aria-controls="lab" title="開啟或收起 A–A′ 剖面、能量與統計" disabled>剖面與統計</button>
+    <button id="verify" aria-controls="lab" title="開啟或收起 A–A′ 剖面、能量與統計" disabled>剖面</button>
     <button id="collapse" aria-controls="body" aria-label="收合或展開設定">收合</button>
   </header>
   <div id="body">
@@ -725,7 +725,7 @@ dialog :is(button,select){min-height:44px}
         <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
         <div class="note" id="magNote">目前顯示 75,147 筆</div>
         <div id="exportTools">
-        <label for="imageFormat">匯出圖片</label>
+        <label for="imageFormat">圖片格式</label>
         <select id="imageFormat" style="width:100%">
           <option value="clean">乾淨圖（原尺寸）</option>
           <option value="square">證據卡 1080 × 1080</option>

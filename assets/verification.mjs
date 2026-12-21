@@ -181,6 +181,10 @@ export function mount(data,counties,map){
       aim.style.top=cursor[1]+'px'
     }
   }
+  // The map normally opens quake cards on pointerup, before click chooses a point.
+  $('app').addEventListener('pointerdown',event=>{
+    if(!hint.hidden) event.stopImmediatePropagation()
+  },true)
   $('app').addEventListener('click',event=>{
     if(hint.hidden)return
     event.stopImmediatePropagation()
