@@ -1,3 +1,4 @@
+import {brand} from './brand.mjs';
 const byId = id => document.getElementById(id);
 
 function restore(setCamera, clearPreset) {
@@ -32,11 +33,19 @@ export function installExport(filterURL, render, setCamera, clearPreset, cloneCa
 
   const tools = byId('exportTools');
   const status = byId('exportStatus');
-  byId('quickExport').onclick = () => {
-    if (byId('panel').classList.contains('collapsed')) byId('collapse').click();
-    tools.closest('details').open = true;
+  const dialog = byId('exportDialog');
+  const anchor = document.createComment('export controls');
+  tools.before(anchor);
+  const shortcut = byId('quickExport');
+  shortcut.onclick = () => {
+    dialog.append(tools);
+    dialog.showModal();
     byId('imageFormat').focus({preventScroll:true});
-    tools.scrollIntoView({block:'center'});
+  };
+  dialog.querySelector('button').onclick = () => dialog.close();
+  dialog.onclose = () => {
+    anchor.after(tools);
+    shortcut.focus({preventScroll:true});
   };
 
   let timer, visibility, generation = 0, busy = false;
@@ -82,7 +91,15 @@ export function installExport(filterURL, render, setCamera, clearPreset, cloneCa
       const format = byId('imageFormat').value;
       const frame = format === 'clean' ? render() : captureMap(render, cloneCamera);
       if (format === 'clean' && frame.getContext('webgl2').isContextLost()) throw new Error('WebGL');
-      const data = png(format === 'clean' ? frame : card(frame, format, link()));
+      let image;
+      if (format === 'clean') {
+        image = document.createElement('canvas');
+        image.width = frame.width;
+        image.height = frame.height;
+        image.getContext('2d').drawImage(frame,0,0);
+        brand(image, Math.max(13,Math.round(Math.min(frame.width,frame.height)/45)), 8);
+      } else image = card(frame, format, link());
+      const data = png(image);
       if (copy && navigator.clipboard?.write && window.ClipboardItem) {
         await navigator.clipboard.write([new ClipboardItem({'image/png': data})]);
         message('已複製圖片');
@@ -207,7 +224,7 @@ export function card(frame, format, url, lesson) {
       line(byId('earlyWarning').firstChild.textContent, 925, 23, '#ffcd85');
     }
   }
-  line('驗證連結', 959, 20, '#80e6dd');
+  brand(canvas,18,6);
   ctx.font = '19px monospace';
   let limit = width - 72;
   let rows = urlLines(ctx, url, limit);
@@ -215,6 +232,6 @@ export function card(frame, format, url, lesson) {
     limit *= 1.15;
     rows = urlLines(ctx, url, limit);
   }
-  rows.forEach((row, i) => ctx.fillText(row, 36, 985 + 24*i, width-72));
+  rows.forEach((row, i) => ctx.fillText(row, 36, 950 + 23*i, width-72));
   return canvas;
 }

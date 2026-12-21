@@ -444,6 +444,32 @@
 #phead{gap:4px}
 #phead .sub{font-size:10px}
 #verify{flex:none;color:#80e6dd;padding:5px}
+#routes,.sectionActions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:8px}
+.sectionActions{grid-template-columns:repeat(3,1fr);margin:6px 0}
+#routes button,.sectionActions button{min-height:44px;padding:5px}
+#routes [aria-pressed=true]{color:#081820;background:#80e6dd}
+#aim{position:fixed;transform:translate(-50%,-50%);z-index:18;color:white;text-shadow:0 0 4px black;font-size:32px;pointer-events:none}
+#pickBar{position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16;display:grid;grid-template-columns:1fr auto;gap:6px;padding:6px;background:#141e2ef7;border-radius:10px;width:min(94vw,450px);box-sizing:border-box}
+#pickBar:has(#pickHint[hidden]){display:none}
+#pickBar button{min-height:44px}
+#pickKeys{grid-column:1/-1;text-align:center}
+@media(pointer:coarse){#pickKeys{display:none}}
+dialog{width:min(360px,90vw);box-sizing:border-box;padding:0 16px 12px;border:1px solid #506984;border-radius:16px;background:#141e2e;color:#dae7fa;max-height:90dvh;overscroll-behavior:contain}
+dialog::backdrop{background:#03091399}
+dialog header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;color:#80e6dd;padding:8px 0}
+dialog :is(button,select){min-height:44px}
+#sectionDialog{width:min(1080px,96vw)}
+.sectionDetail{display:grid;grid-template-columns:3fr 2fr;align-items:center;gap:16px}
+.sectionDetail canvas{width:100%}
+.detailLegend{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px;margin-bottom:12px}
+.detailLegend :is(.grad,.gl){grid-column:1/-1}
+#sectionNotes{line-height:1.55;overflow-wrap:anywhere}
+#sectionNotes p{margin:0 0 10px}
+@media(max-width:760px){
+ #verify{font-size:12px}
+ #exportDialog{margin:12px auto;max-height:calc(100dvh - var(--footer) - var(--timebar-height,125px) - 40px)}
+ .sectionDetail{grid-template-columns:1fr}
+}
 #transect{position:fixed;inset:0;pointer-events:none;z-index:3}
 #lab{position:fixed;right:14px;top:100px;width:min(354px,calc(100% - 20px));max-height:calc(100% - var(--footer) - 246px);overflow:auto;z-index:14;background:#141e2ef7;border:1px solid #425369;border-radius:14px;padding:0 14px 14px;box-sizing:border-box;font:13px/1.6 sans-serif;color:#dae7fa;overscroll-behavior:contain}
 #lab header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;padding:9px 0;color:#80e6dd;font-size:16px;z-index:1}
@@ -458,18 +484,23 @@
 </style>
 <canvas id="transect" hidden></canvas>
 <aside id="lab" hidden>
-<header>動手驗證 <button id="hideLab">收起看地圖</button></header>
+<header>剖面、能量與統計 <button id="hideLab">收起看地圖</button></header>
 <details open><summary>A–A′ 地震剖面</summary>
-<select id="profile" aria-label="剖面路線">
-<option value="">關閉剖面</option>
-<option value="north">北部 · 宜蘭外海 → 桃園</option>
-<option value="center">中部 · 花蓮 → 台中</option>
-<option value="south">南部 · 台東外海 → 高雄</option>
-<option value="custom">自訂 · 在主地圖點兩下</option>
-</select>
+<input type="hidden" id="profile">
+<div id="routes" role="group" aria-label="選擇剖面位置">
+<button data-route="north">北部 · 宜蘭外海 → 桃園</button>
+<button data-route="center">中部 · 花蓮 → 台中</button>
+<button data-route="south">南部 · 台東外海 → 高雄</button>
+<button data-route="custom" id="drawLine" title="在地圖依序選起點 A 和終點 A′">自訂剖面位置</button>
+</div>
 <div id="sectionTools" hidden>
 <output id="endpoints"></output>
-<button id="drawLine">在主地圖重畫</button>
+<div class="sectionActions">
+<button id="zoomSection" aria-haspopup="dialog">放大剖面</button>
+<button id="saveSection">匯出剖面</button>
+<button id="clearSection" data-clear>清除剖面</button>
+</div>
+<output id="sectionStatus" role="status"></output>
 <label>全寬 <b id="km"></b> 公里<input id="profileWidth" type="range" min="0" max="2" value="1"></label>
 <select id="profileScale" aria-label="剖面垂直比例"><option value="1">真實比例 1:1</option><option value="2">垂直放大 2 倍</option></select>
 <canvas id="section" width="660" height="640" aria-label="距離與震源深度剖面"></canvas>
@@ -498,14 +529,26 @@
 </details>
 
 </aside>
-<button hidden id="pickHint" style="position:fixed;top:20%;left:50%;transform:translateX(-50%);z-index:16"></button>
+<dialog id="exportDialog" aria-labelledby="exportTitle">
+<header><strong id="exportTitle">匯出圖片</strong><button aria-label="關閉匯出圖片">關閉</button></header>
+</dialog>
+<dialog id="sectionDialog" aria-labelledby="sectionTitle">
+<header><strong id="sectionTitle">A–A′ 地震剖面</strong><button aria-label="關閉放大剖面">關閉</button><button data-clear>清除剖面</button></header>
+<div class="sectionDetail"><canvas width="1320" height="1280" aria-label="放大距離與震源深度剖面"></canvas><div id="sectionNotes"></div></div>
+</dialog>
+<span hidden id="aim" aria-hidden="true">＋</span>
+<div id="pickBar">
+<button hidden id="pickHint" aria-live="polite" aria-describedby="pickKeys"></button>
+<button data-clear>清除剖面</button>
+<small id="pickKeys">方向鍵移動 · Enter 選點 · Esc 取消</small>
+</div>
 <footer id="evidence">
   <div id="earlyWarning" hidden>早期測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。<button id="dismissEarly" aria-label="關閉早期資料警告">✕</button></div>
   <div id="sample"></div>
   <div id="relief"></div>
   <div>中央氣象署地震目錄 · 取得 2026-11-10、11</div>
   <div>非即時、非預警、非預測用</div>
-  <button id="quickExport" aria-controls="exportTools">匯出圖片</button>
+  <button id="quickExport" aria-controls="exportDialog" aria-haspopup="dialog">匯出圖片</button>
 </footer>
 <template id="atlasIntro">
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="introTitle">
@@ -649,7 +692,7 @@
 <div id="panel" class="card">
   <header id="phead">
     <div class="tt"><h1>3D 台灣地震時空圖譜</h1><div class="sub">個人製作的教育視覺化・非官方</div></div>
-    <button id="verify" disabled>驗證</button>
+    <button id="verify" aria-controls="lab" title="開啟或收起 A–A′ 剖面、能量與統計" disabled>剖面與統計</button>
     <button id="collapse" aria-controls="body" aria-label="收合或展開設定">收合</button>
   </header>
   <div id="body">
