@@ -12,6 +12,9 @@ import {
   sliderToMeters,
   metersToSlider,
   formatMeters,
+  formatSignedMeters,
+  MIN_PROFILE_KM,
+  isProfileTooShort,
   getDepthMilestone,
   sampleElevationBilinear,
   sampleProfileLine
@@ -85,4 +88,22 @@ test("bilinear elevation sampling and cross-section profile line work accurately
   assert.equal(prof.maxElev, 1000);
   assert.equal(prof.points[0].distKm, 0);
   assert.ok(Math.abs(prof.points[5].elevM - 450) < 1e-6);
+});
+
+test("formatSignedMeters formats positive, negative, and zero elevations without +-", () => {
+  assert.equal(formatSignedMeters(0), "0 m");
+  assert.equal(formatSignedMeters(-0), "0 m");
+  assert.equal(formatSignedMeters(320), "+320 m");
+  assert.equal(formatSignedMeters(2764.4), "+2,764 m");
+  assert.equal(formatSignedMeters(-2302), "-2,302 m");
+  assert.equal(formatSignedMeters(-6838), "-6,838 m");
+  assert.ok(!formatSignedMeters(-2302).includes("+-"));
+});
+
+test("isProfileTooShort detects identical or overly close A/B endpoints", () => {
+  assert.equal(MIN_PROFILE_KM, 2);
+  assert.equal(isProfileTooShort(0), true);
+  assert.equal(isProfileTooShort(1.99), true);
+  assert.equal(isProfileTooShort(2), false);
+  assert.equal(isProfileTooShort(369), false);
 });

@@ -79,6 +79,19 @@ export function formatMeters(meters) {
   return `${rounded.toLocaleString("en-US")} m`;
 }
 
+export function formatSignedMeters(meters) {
+  const rounded = Math.round(Number(meters) || 0);
+  if (rounded === 0) return "0 m";
+  if (rounded > 0) return `+${rounded.toLocaleString("en-US")} m`;
+  return `${rounded.toLocaleString("en-US")} m`;
+}
+
+export const MIN_PROFILE_KM = 2;
+
+export function isProfileTooShort(totalKm) {
+  return (Number(totalKm) || 0) < MIN_PROFILE_KM;
+}
+
 export const DEPTH_MILESTONES = [
   {
     id: "present",
