@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="以 1:1 真實比例（垂直不放大）把台灣周圍的海水逐漸抽乾，直觀對照淺平的台灣海峽與東岸急墜數千公尺的大陸坡及海溝，並可切換板塊色塊標示。">
+<meta name="description" content="以 1:1 真實比例（垂直不放大）把台灣周圍的海水逐漸抽乾，直觀對照淺平的台灣海峽與東岸急墜數千公尺的大陸坡及海溝，並支援板塊邊界對照與自訂拉線剖面。">
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <title>把台灣周圍的海水抽乾（1:1 真實比例）· 3D 台灣地震時空圖譜</title>
@@ -11,13 +11,12 @@
   :root {
     --bg: #0b0f17;
     --panel: rgba(15, 20, 31, 0.90);
-    --panel-solid: #111827;
     --border: rgba(148, 163, 184, 0.22);
     --fg: #dde3ee;
     --mute: #9fb0c7;
-    --acc: #ffb347;
-    --acc-bg: rgba(255, 179, 71, 0.16);
-    --focus: #ffb347;
+    --acc: #f0b849;
+    --acc-bg: rgba(240, 184, 73, 0.16);
+    --focus: #f0b849;
   }
   * { box-sizing: border-box; }
   html, body {
@@ -49,7 +48,6 @@
   }
   #loading[hidden] { display: none; }
 
-  /* Top header bar */
   .topbar {
     position: fixed;
     top: calc(12px + env(safe-area-inset-top));
@@ -97,13 +95,12 @@
     font-weight: 600;
     color: #ffe3b0;
     background: var(--acc-bg);
-    border: 1px solid rgba(255, 179, 71, 0.4);
+    border: 1px solid rgba(240, 184, 73, 0.4);
     border-radius: 999px;
     padding: 2px 8px;
     white-space: nowrap;
   }
 
-  /* Main control panel (desktop left-bottom / left side) */
   #panel {
     position: fixed;
     top: calc(64px + env(safe-area-inset-top));
@@ -122,12 +119,12 @@
     z-index: 10;
   }
   .panel-core {
-    padding: 14px 16px 12px;
+    padding: 13px 15px 11px;
     border-bottom: 1px solid var(--border);
     flex: none;
   }
   .panel-scroll {
-    padding: 12px 16px 16px;
+    padding: 11px 15px 15px;
     overflow-y: auto;
     flex: 1 1 auto;
     -webkit-overflow-scrolling: touch;
@@ -138,30 +135,23 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-bottom: 4px;
   }
-  .depth-label {
-    font-size: 12px;
-    color: var(--mute);
-  }
+  .depth-label { font-size: 12px; color: var(--mute); }
   #depthValue {
-    font-size: 26px;
+    font-size: 25px;
     font-weight: 800;
     font-variant-numeric: tabular-nums;
     letter-spacing: -0.02em;
     color: #ffffff;
   }
-  .range-meta {
-    font-size: 11px;
-    color: var(--mute);
-    margin-bottom: 6px;
-  }
+  .range-meta { font-size: 11px; color: var(--mute); margin-bottom: 5px; }
   #seaSlider {
     width: 100%;
     height: 6px;
     accent-color: var(--acc);
     cursor: pointer;
-    margin: 4px 0 4px;
+    margin: 4px 0;
   }
   .slider-ticks {
     display: flex;
@@ -169,7 +159,7 @@
     font-size: 10.5px;
     color: var(--mute);
     font-variant-numeric: tabular-nums;
-    margin-bottom: 10px;
+    margin-bottom: 9px;
   }
   .slider-ticks button {
     background: none;
@@ -192,13 +182,13 @@
   }
   button {
     font: inherit;
-    font-size: 12.5px;
+    font-size: 12.2px;
     font-weight: 600;
     color: var(--fg);
     background: #1c2638;
     border: 1px solid #33435e;
     border-radius: 7px;
-    padding: 7px 10px;
+    padding: 7px 9px;
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s, opacity 0.15s;
   }
@@ -206,91 +196,79 @@
     background: #25334a;
     border-color: #5b7299;
   }
-  button:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
-  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
   button.primary {
-    background: #c97f1d;
-    border-color: #e69d35;
+    background: #c98620;
+    border-color: #e6a43b;
     color: #0b0f17;
   }
-  button.primary:hover:not(:disabled) {
-    background: #df922b;
+  button.primary:hover:not(:disabled) { background: #df9a30; }
+  button.active {
+    background: var(--acc-bg);
+    border-color: var(--acc);
+    color: #fff2d6;
   }
   button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 
-  .section {
-    margin-bottom: 14px;
-  }
+  .section { margin-bottom: 13px; }
   .section-title {
     font-size: 11.5px;
     font-weight: 700;
     color: var(--mute);
     letter-spacing: 0.04em;
-    margin: 0 0 7px;
+    margin: 0 0 6px;
   }
 
   .milestone-box {
-    background: rgba(255, 179, 71, 0.09);
-    border: 1px solid rgba(255, 179, 71, 0.28);
+    background: rgba(240, 184, 73, 0.08);
+    border: 1px solid rgba(240, 184, 73, 0.26);
     border-radius: 8px;
-    padding: 10px 11px;
+    padding: 9px 11px;
   }
   .milestone-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    margin-bottom: 4px;
+    margin-bottom: 3px;
   }
-  #milestoneTitle {
-    font-size: 13.5px;
-    font-weight: 700;
-    color: #ffe2ad;
-  }
-  #milestoneRange {
-    font-size: 11px;
-    color: var(--mute);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  #milestoneDesc {
-    margin: 0;
-    font-size: 12.2px;
-    line-height: 1.55;
-    color: var(--fg);
-  }
+  #milestoneTitle { font-size: 13px; font-weight: 700; color: #ffe2ad; }
+  #milestoneRange { font-size: 11px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #milestoneDesc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--fg); }
 
-  .view-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 6px;
-  }
+  .view-grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
   .view-btn {
     text-align: left;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 8px 11px;
+    padding: 7px 10px;
   }
-  .view-btn small {
-    font-weight: 400;
-    font-size: 11px;
-    color: var(--mute);
+  .view-btn small { font-weight: 400; font-size: 11px; color: var(--mute); }
+  .view-btn.active small { color: #f4d399; }
+
+  /* Custom Profile Controls */
+  .profile-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
   }
-  .view-btn.active {
-    background: var(--acc-bg);
-    border-color: var(--acc);
-    color: #fff2d6;
-  }
-  .view-btn.active small {
-    color: #f4d399;
+  .profile-btns .full { grid-column: 1 / -1; }
+  #drawHint {
+    margin: 6px 0 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(143, 211, 236, 0.12);
+    border: 1px solid rgba(143, 211, 236, 0.35);
+    color: #cdeefa;
+    font-size: 11.5px;
+    line-height: 1.45;
   }
 
+  /* Plate Controls */
   .toggle-row {
     display: flex;
     align-items: center;
@@ -299,9 +277,9 @@
     background: rgba(255, 255, 255, 0.04);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 9px 11px;
+    padding: 8px 10px;
     cursor: pointer;
-    font-size: 13px;
+    font-size: 12.8px;
     font-weight: 600;
   }
   .toggle-row input {
@@ -312,81 +290,81 @@
     flex: none;
   }
   #plateLegend {
-    margin-top: 8px;
-    padding: 9px 10px;
+    margin-top: 7px;
+    padding: 8px 10px;
     background: rgba(11, 15, 23, 0.55);
     border: 1px solid var(--border);
     border-radius: 8px;
-    font-size: 11.8px;
-    line-height: 1.55;
+    font-size: 11.5px;
+    line-height: 1.5;
   }
-  .plate-item {
+  .plate-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .swatch-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .swatch-dash { width: 16px; height: 0; border-top: 2.5px dashed #f0b849; flex: none; }
+  .plate-note { margin: 5px 0 0; font-size: 10.8px; color: var(--mute); }
+
+  /* Geological Relief Legend + Remaining Seawater Swatch */
+  .legend-row {
     display: flex;
     align-items: center;
     gap: 8px;
-    margin-bottom: 4px;
   }
-  .swatch-box {
-    width: 13px;
-    height: 13px;
-    border-radius: 3px;
+  .water-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: rgba(16, 59, 99, 0.35);
+    border: 1px solid rgba(143, 211, 236, 0.45);
+    font-size: 10.8px;
+    color: #d6effa;
+    white-space: nowrap;
     flex: none;
   }
-  .swatch-line {
-    width: 16px;
-    height: 3px;
+  .water-swatch {
+    width: 11px;
+    height: 11px;
     border-radius: 2px;
+    background: #103b63;
+    border: 1px solid #8fd3ec;
     flex: none;
   }
-  .plate-note {
-    margin: 6px 0 0;
-    font-size: 11px;
-    color: var(--mute);
-  }
-
-  /* Bathymetry color bar */
   .grad-bar {
+    flex: 1;
     height: 10px;
     border-radius: 4px;
     background: linear-gradient(90deg,
-      #ddd8cb 0%,
-      #7c7a4f 12%,
-      #4f7d4c 26%,
-      #badbc4 27%,
-      #73c2ba 38%,
-      #3594b3 54%,
-      #21619e 70%,
-      #1a3d80 84%,
-      #26174d 100%
+      #dfd1b4 0%,
+      #ccb68f 16%,
+      #b89468 30%,
+      #9e6d4b 48%,
+      #7d5243 66%,
+      #5a4858 84%,
+      #3c354c 100%
     );
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid rgba(255, 255, 255, 0.16);
   }
   .grad-labels {
     display: flex;
     justify-content: space-between;
-    font-size: 10.5px;
+    font-size: 10px;
     color: var(--mute);
     margin-top: 4px;
     font-variant-numeric: tabular-nums;
   }
-  .legend-sub {
-    font-size: 11px;
-    color: var(--mute);
-    margin: 4px 0 0;
-    line-height: 1.45;
-  }
+  .legend-sub { font-size: 10.8px; color: var(--mute); margin: 4px 0 0; line-height: 1.45; }
 
-  /* Sources accordion */
   #sources {
     border-top: 1px solid var(--border);
-    padding-top: 10px;
-    font-size: 11.5px;
+    padding-top: 9px;
+    font-size: 11.2px;
     color: var(--mute);
-    line-height: 1.55;
+    line-height: 1.5;
   }
   #sources summary {
     cursor: pointer;
-    font-size: 12.5px;
+    font-size: 12.2px;
     font-weight: 600;
     color: var(--fg);
     list-style: none;
@@ -396,26 +374,59 @@
     padding: 2px 0;
   }
   #sources summary::-webkit-details-marker { display: none; }
-  #sources summary::after {
-    content: "▾";
-    color: var(--mute);
-    transition: transform 0.15s;
-  }
+  #sources summary::after { content: "▾"; color: var(--mute); transition: transform 0.15s; }
   #sources[open] summary::after { transform: rotate(180deg); }
-  #sources p { margin: 7px 0 0; }
+  #sources p { margin: 6px 0 0; }
   #sources a { color: #eee6da; }
 
-  #mobilePanelToggle {
-    display: none;
+  /* 2D Cross-Section Profile Card (Desktop bottom-right) */
+  #profileCard {
+    position: fixed;
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: min(560px, calc(100vw - 372px));
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
+    padding: 10px 12px 10px;
+    z-index: 11;
+  }
+  #profileCard[hidden] { display: none; }
+  .profile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .profile-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff2d6;
+  }
+  #profileMeta {
+    font-size: 11px;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  #btnCloseProfile {
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+  #profileCanvas {
+    display: block;
+    width: 100%;
+    height: 190px;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
   }
 
-  /* Mobile layout */
+  #mobilePanelToggle { display: none; }
+
   @media (max-width: 760px) {
-    .topbar-card {
-      padding: 6px 10px;
-      gap: 7px;
-      width: 100%;
-    }
+    .topbar-card { padding: 6px 10px; gap: 7px; width: 100%; }
     .topbar-title { font-size: 13.5px; }
     .scale-badge { font-size: 10px; padding: 2px 6px; }
 
@@ -426,15 +437,12 @@
       bottom: calc(8px + env(safe-area-inset-bottom));
       width: auto;
       max-width: none;
-      max-height: 68vh;
+      max-height: 64vh;
     }
-    .panel-core {
-      padding: 10px 12px 9px;
-    }
+    .panel-core { padding: 10px 12px 9px; }
     #depthValue { font-size: 21px; }
     .range-meta { display: none; }
     .slider-ticks { margin-bottom: 7px; }
-    .btn-row { gap: 5px; }
     .btn-row button { padding: 6px 8px; font-size: 12px; }
 
     #mobilePanelToggle {
@@ -446,13 +454,18 @@
       background: rgba(255, 255, 255, 0.06);
       border-color: rgba(255, 255, 255, 0.16);
     }
-    #panel:not(.expanded) .panel-scroll {
-      display: none;
+    #panel:not(.expanded) .panel-scroll { display: none; }
+    #panel.expanded .panel-scroll { display: block; padding: 10px 12px 14px; }
+
+    #profileCard {
+      left: calc(8px + env(safe-area-inset-left));
+      right: calc(8px + env(safe-area-inset-right));
+      bottom: auto;
+      top: calc(56px + env(safe-area-inset-top));
+      width: auto;
+      padding: 8px 10px;
     }
-    #panel.expanded .panel-scroll {
-      display: block;
-      padding: 10px 12px 14px;
-    }
+    #profileCanvas { height: 145px; }
   }
 </style>
 </head>
@@ -520,32 +533,44 @@
         </div>
       </section>
 
+      <section class="section" aria-label="自訂拉線剖面">
+        <h2 class="section-title">自訂拉線剖面（即時連動水位）</h2>
+        <div class="profile-btns">
+          <button id="btnDrawProfile" type="button" class="full" aria-pressed="false">開啟拉線剖面</button>
+          <button id="btnExampleProfile" type="button">範例：台中—花蓮</button>
+          <button id="btnClearProfile" type="button">清除／收起</button>
+        </div>
+        <p id="drawHint" hidden>拉線模式已開啟（已暫停旋轉）：在 3D 地形上點選兩點或按住拖曳，即可拉出 A → B 剖面切線。</p>
+      </section>
+
       <section class="section" aria-label="板塊色塊標示">
-        <h2 class="section-title">板塊對照</h2>
+        <h2 class="section-title">板塊對照（輕量邊界）</h2>
         <label class="toggle-row" for="plateToggle">
-          <span>板塊色塊標示</span>
+          <span>板塊邊界與淡色標示</span>
           <input id="plateToggle" type="checkbox" />
         </label>
         <div id="plateLegend" hidden>
-          <div class="plate-item"><span class="swatch-box" style="background:rgba(82,143,242,0.75)"></span><span>歐亞大陸板塊（含西側與北側）</span></div>
-          <div class="plate-item"><span class="swatch-box" style="background:rgba(242,120,56,0.8)"></span><span>菲律賓海板塊（東側與東南側）</span></div>
-          <div class="plate-item"><span class="swatch-line" style="background:#ffd166"></span><span>花東縱谷／碰撞帶（示意）</span></div>
-          <div class="plate-item"><span class="swatch-line" style="background:#7ce8ff"></span><span>琉球海溝 · <span style="color:#ffffff">白線</span> 馬尼拉海溝</span></div>
-          <p class="plate-note">依 PB2002 全球尺度板塊資料大略分區，台灣附近交界僅供教學示意，非精確地質邊界。</p>
+          <div class="plate-item"><span class="swatch-dot" style="background:#64a8e8"></span><span>歐亞大陸板塊（西側／北側・淡藍洗色）</span></div>
+          <div class="plate-item"><span class="swatch-dot" style="background:#e8875a"></span><span>菲律賓海板塊（東側／東南側・淡橘洗色）</span></div>
+          <div class="plate-item"><span class="swatch-dash"></span><span>花東縱谷／碰撞帶（琥珀金虛線示意）</span></div>
+          <p class="plate-note">琉球海溝（藍線帶齒）與馬尼拉海溝（橘線帶齒）取自 PB2002 全球尺度資料，台灣附近交界僅供教學示意。</p>
         </div>
       </section>
 
-      <section class="section" aria-label="高程與水深色階">
-        <h2 class="section-title">高程與露出海床色階</h2>
-        <div class="grad-bar" aria-hidden="true"></div>
-        <div class="grad-labels">
-          <span>+3.6 km</span>
-          <span>0 m</span>
-          <span>-200 m</span>
-          <span>-2 km</span>
-          <span>-6.8 km</span>
+      <section class="section" aria-label="露出海床地質浮雕色階">
+        <h2 class="section-title">露出海床地質色階與剩餘海水</h2>
+        <div class="legend-row">
+          <span class="water-chip"><span class="water-swatch" aria-hidden="true"></span>剩餘海水</span>
+          <div class="grad-bar" aria-hidden="true"></div>
         </div>
-        <p class="legend-sub">露出海床繪有等深線（淺海每 100 m、中段每 500 m、深海每 1,000 m），並以淡金線保留現今 0 m 海岸線。</p>
+        <div class="grad-labels">
+          <span>0 m 暖砂</span>
+          <span>-120 m</span>
+          <span>-1 km 赤陶</span>
+          <span>-4.5 km</span>
+          <span>-6.8 km 紫岩</span>
+        </div>
+        <p class="legend-sub">藍色僅代表尚未抽乾的海水（附淡青白水線）；已露出海床為全霧面地質色階，並保留淡金 0 m 現今海岸線。</p>
       </section>
 
       <details id="sources">
@@ -557,6 +582,17 @@
       </details>
     </div>
   </aside>
+
+  <section id="profileCard" aria-label="2D 地形深度剖面圖" hidden>
+    <div class="profile-head">
+      <div>
+        <div class="profile-title">地形深度剖面（A → B）</div>
+        <div id="profileMeta"></div>
+      </div>
+      <button id="btnCloseProfile" type="button">收起</button>
+    </div>
+    <canvas id="profileCanvas" aria-label="A 到 B 地形高程與目前海平面深度剖面圖"></canvas>
+  </section>
 
   <script type="module" src="./assets/drain-ocean.js"></script>
 </body>

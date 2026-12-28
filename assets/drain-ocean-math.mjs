@@ -1,5 +1,6 @@
-// Pure 1:1 true-scale projection, non-linear sea-level slider, and depth milestones
-// Shared between assets/drain-ocean.js and tests/drain-ocean.test.mjs
+// Pure 1:1 true-scale projection, non-linear sea-level slider, depth milestones,
+// and bilinear terrain cross-section sampling.
+// Shared between assets/drain-ocean.js and tests/drain-ocean.test.mjs.
 
 export const LON0 = 121.0;
 export const LAT0 = 23.5;
@@ -8,10 +9,14 @@ export const KM_PER_DEG_LON = KM_PER_DEG_LAT * Math.cos((LAT0 * Math.PI) / 180);
 export const MIN_DEPTH_M = -6838; // ETOPO 2022 dataset minimum in Taiwan extent
 export const MAX_ELEV_M = 3624;   // ETOPO 2022 dataset maximum in Taiwan extent
 
+export const EXAMPLE_PROFILE = {
+  label: "台中—花蓮橫切",
+  a: { lon: 119.35, lat: 24.15 },
+  b: { lon: 122.95, lat: 23.85 }
+};
+
 /**
  * 1:1 true-scale projection (1 world unit = 1 km = 1,000 m)
- * Horizontal: lonToX / latToZ return km from (121.0°E, 23.5°N)
- * Vertical: elevToY returns km (meters / 1000), vertical exaggeration = 1x
  */
 export function lonToX(lon) {
   return (lon - LON0) * KM_PER_DEG_LON;
@@ -21,30 +26,33 @@ export function latToZ(lat) {
   return -(lat - LAT0) * KM_PER_DEG_LAT || 0;
 }
 
+export function xToLon(x) {
+  return LON0 + x / KM_PER_DEG_LON;
+}
+
+export function zToLat(z) {
+  return LAT0 - z / KM_PER_DEG_LAT;
+}
+
 export function elevToY(meters) {
   return meters / 1000;
 }
 
 /**
  * Non-linear slider [0..1000] -> sea level in meters [0..-6838]
- * Fine resolution in 0m -> -200m (first 40% of slider travel) so the
- * Taiwan Strait (-60m ~ -100m) draining is smooth and detailed.
+ * First 40% covers 0m -> -200m so Taiwan Strait draining is finely controllable.
  */
 export function sliderToMeters(sliderValue) {
   const s = Math.max(0, Math.min(1000, Number(sliderValue) || 0));
   if (s <= 400) {
-    // 0..400 -> 0..-200 m (0.5 m per unit)
     return -0.5 * s || 0;
   }
   if (s <= 650) {
-    // 400..650 -> -200..-2000 m
     return -200 - 1800 * ((s - 400) / 250);
   }
   if (s <= 950) {
-    // 650..950 -> -2000..-6000 m
     return -2000 - 4000 * ((s - 650) / 300);
   }
-  // 950..1000 -> -6000..-6838 m
   return -6000 - (Math.abs(MIN_DEPTH_M) - 6000) * ((s - 950) / 50);
 }
 
@@ -86,7 +94,7 @@ export const DEPTH_MILESTONES = [
     max: -15,
     rangeLabel: "-60 m ～ -100 m",
     title: "台灣海峽幾乎見底",
-    desc: "只要抽乾不到 100 公尺，平均水深約 60 公尺的台灣海峽大半就已露出海床，與歐亞大陸連成一片；東岸外海此時依然深不見底。"
+    desc: "只要抽乾不到 100 公尺，平均水深約 60 公尺的台灣海峽大半就已露出乾暖沙質海床，與歐亞大陸連成一片；東岸外海此時依然是一片深藍。"
   },
   {
     id: "shelf",
@@ -110,7 +118,7 @@ export const DEPTH_MILESTONES = [
     max: -3200,
     rangeLabel: "-4,000 m ～ -5,000 m",
     title: "深海盆地逐步露出",
-    desc: "花東海盆、沖繩海槽深部與菲律賓海深海平原現形，在 1:1 真實比例下仍能清楚看出西淺東深的巨幅落差。"
+    desc: "花東海盆、沖繩海槽深部與菲律賓海深海平原現形，藍色海水已大幅退縮至東側最深處。"
   },
   {
     id: "trench",
@@ -128,4 +136,71 @@ export function getDepthMilestone(meters) {
     if (m <= item.max && m > item.min) return item;
   }
   return DEPTH_MILESTONES[DEPTH_MILESTONES.length - 1];
+}
+
+/**
+ * Bilinear interpolation of terrain elevation (in meters) at (lon, lat).
+ * Grid is row-major, row 0 = southernmost lat (lat_first), col 0 = westernmost lon (lon_first).
+ */
+export function sampleElevationBilinear(elevGrid, meta, lon, lat) {
+  const { rows, cols, lat_first, lat_last, lon_first, lon_last } = meta;
+  const fx = Math.max(0, Math.min(cols - 1, ((lon - lon_first) / (lon_last - lon_first)) * (cols - 1)));
+  const fy = Math.max(0, Math.min(rows - 1, ((lat - lat_first) / (lat_last - lat_first)) * (rows - 1)));
+
+  const c0 = Math.floor(fx);
+  const r0 = Math.floor(fy);
+  const c1 = Math.min(cols - 1, c0 + 1);
+  const r1 = Math.min(rows - 1, r0 + 1);
+  const tx = fx - c0;
+  const ty = fy - r0;
+
+  const z00 = elevGrid[r0 * cols + c0];
+  const z10 = elevGrid[r0 * cols + c1];
+  const z01 = elevGrid[r1 * cols + c0];
+  const z11 = elevGrid[r1 * cols + c1];
+
+  const z0 = z00 + (z10 - z00) * tx;
+  const z1 = z01 + (z11 - z01) * tx;
+  return z0 + (z1 - z0) * ty;
+}
+
+/**
+ * Sample a terrain cross-section profile along line A -> B in 1:1 projected km space.
+ */
+export function sampleProfileLine(elevGrid, meta, pointA, pointB, steps = 200) {
+  const count = Math.max(2, Math.floor(steps));
+  const xA = lonToX(pointA.lon);
+  const zA = latToZ(pointA.lat);
+  const xB = lonToX(pointB.lon);
+  const zB = latToZ(pointB.lat);
+  const totalKm = Math.hypot(xB - xA, zB - zA);
+
+  const points = [];
+  let minElev = Infinity;
+  let maxElev = -Infinity;
+
+  for (let i = 0; i <= count; i++) {
+    const t = i / count;
+    const lon = pointA.lon + (pointB.lon - pointA.lon) * t;
+    const lat = pointA.lat + (pointB.lat - pointA.lat) * t;
+    const elevM = sampleElevationBilinear(elevGrid, meta, lon, lat);
+    if (elevM < minElev) minElev = elevM;
+    if (elevM > maxElev) maxElev = elevM;
+    points.push({
+      t,
+      distKm: totalKm * t,
+      lon,
+      lat,
+      elevM
+    });
+  }
+
+  return {
+    a: { lon: pointA.lon, lat: pointA.lat },
+    b: { lon: pointB.lon, lat: pointB.lat },
+    totalKm,
+    minElev,
+    maxElev,
+    points
+  };
 }

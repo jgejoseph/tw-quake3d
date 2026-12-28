@@ -6,11 +6,15 @@ import {
   MIN_DEPTH_M,
   lonToX,
   latToZ,
+  xToLon,
+  zToLat,
   elevToY,
   sliderToMeters,
   metersToSlider,
   formatMeters,
-  getDepthMilestone
+  getDepthMilestone,
+  sampleElevationBilinear,
+  sampleProfileLine
 } from "../assets/drain-ocean-math.mjs";
 
 test("1:1 true-scale projection maps 1000m vertical and 1km horizontal to 1 world unit", () => {
@@ -20,11 +24,10 @@ test("1:1 true-scale projection maps 1000m vertical and 1km horizontal to 1 worl
   assert.equal(elevToY(-6838), -6.838);
   assert.equal(lonToX(121.0), 0);
   assert.equal(latToZ(23.5), 0);
-  // 1 degree lat north -> -111.32 world units (km)
   assert.ok(Math.abs(latToZ(24.5) + KM_PER_DEG_LAT) < 1e-9);
-  // 1 degree lon east -> +102.0869 world units (km)
   assert.ok(Math.abs(lonToX(122.0) - KM_PER_DEG_LON) < 1e-9);
-  assert.ok(KM_PER_DEG_LON > 102 && KM_PER_DEG_LON < 102.2);
+  assert.ok(Math.abs(xToLon(lonToX(120.42)) - 120.42) < 1e-9);
+  assert.ok(Math.abs(zToLat(latToZ(24.18)) - 24.18) < 1e-9);
 });
 
 test("non-linear slider allocates 40% travel to 0m..-200m and inverts accurately", () => {
@@ -53,4 +56,33 @@ test("depth milestones and formatting match key oceanographic regimes", () => {
   assert.equal(getDepthMilestone(-1800).id, "slope");
   assert.equal(getDepthMilestone(-4500).id, "basin");
   assert.equal(getDepthMilestone(-6000).id, "trench");
+});
+
+test("bilinear elevation sampling and cross-section profile line work accurately", () => {
+  const meta = {
+    rows: 2,
+    cols: 2,
+    lat_first: 23.0,
+    lat_last: 24.0,
+    lon_first: 120.0,
+    lon_last: 121.0
+  };
+  // row 0 (south, lat 23): [-100, 1000]
+  // row 1 (north, lat 24): [-200, -4000]
+  const grid = new Int16Array([-100, 1000, -200, -4000]);
+
+  assert.equal(sampleElevationBilinear(grid, meta, 120.0, 23.0), -100);
+  assert.equal(sampleElevationBilinear(grid, meta, 121.0, 23.0), 1000);
+  assert.equal(sampleElevationBilinear(grid, meta, 120.0, 24.0), -200);
+  assert.equal(sampleElevationBilinear(grid, meta, 121.0, 24.0), -4000);
+  // Center average: (-100 + 1000 - 200 - 4000) / 4 = -825
+  assert.equal(sampleElevationBilinear(grid, meta, 120.5, 23.5), -825);
+
+  const prof = sampleProfileLine(grid, meta, { lon: 120.0, lat: 23.0 }, { lon: 121.0, lat: 23.0 }, 10);
+  assert.equal(prof.points.length, 11);
+  assert.ok(Math.abs(prof.totalKm - KM_PER_DEG_LON) < 1e-6);
+  assert.equal(prof.minElev, -100);
+  assert.equal(prof.maxElev, 1000);
+  assert.equal(prof.points[0].distKm, 0);
+  assert.ok(Math.abs(prof.points[5].elevM - 450) < 1e-6);
 });
