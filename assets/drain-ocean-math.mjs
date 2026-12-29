@@ -217,3 +217,28 @@ export function sampleProfileLine(elevGrid, meta, pointA, pointB, steps = 200) {
     points
   };
 }
+
+/**
+ * Build non-overlapping, duplicate-free X-axis distance tick labels for a 2D profile.
+ * Uses 1 decimal place for short profiles (< 10 km) so ~2-3 km transects never repeat rounded km labels.
+ */
+export function buildProfileDistanceTicks(totalKm, tickCount = 4) {
+  const total = Math.max(0, Number(totalKm) || 0);
+  const steps = Math.max(1, Math.floor(tickCount));
+  const useDecimal = total < 10;
+  const fmt = (km) => (useDecimal ? `${km.toFixed(1)} km` : `${Math.round(km)} km`);
+
+  const ticks = [];
+  const seen = new Set();
+
+  for (let i = 0; i <= steps; i++) {
+    const km = (total * i) / steps;
+    const valStr = i === 0 ? "0 km" : fmt(km);
+    if (i > 0 && i < steps && seen.has(valStr)) continue;
+    seen.add(valStr);
+    const align = i === 0 ? "left" : i === steps ? "right" : "center";
+    const label = i === 0 ? "A · 0 km" : i === steps ? `B · ${valStr}` : valStr;
+    ticks.push({ distKm: km, label, align });
+  }
+  return ticks;
+}

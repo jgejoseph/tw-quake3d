@@ -15,6 +15,7 @@ import {
   formatSignedMeters,
   MIN_PROFILE_KM,
   isProfileTooShort,
+  buildProfileDistanceTicks,
   getDepthMilestone,
   sampleElevationBilinear,
   sampleProfileLine
@@ -106,4 +107,19 @@ test("isProfileTooShort detects identical or overly close A/B endpoints", () => 
   assert.equal(isProfileTooShort(1.99), true);
   assert.equal(isProfileTooShort(2), false);
   assert.equal(isProfileTooShort(369), false);
+});
+
+test("buildProfileDistanceTicks produces unique labels for ~2 km, ~2.5 km, and normal transects", () => {
+  for (const km of [2.0, 2.04, 2.5, 3.0, 9.9, 10.0, 369]) {
+    const ticks = buildProfileDistanceTicks(km, 4);
+    const labels = ticks.map((t) => t.label);
+    const unique = new Set(labels);
+    assert.equal(unique.size, labels.length, `Duplicate tick labels for ${km} km: ${labels.join(", ")}`);
+    assert.equal(ticks[0].label, "A · 0 km");
+    assert.ok(ticks[ticks.length - 1].label.startsWith("B · "));
+  }
+  const t2 = buildProfileDistanceTicks(2.0, 4).map((t) => t.label);
+  assert.deepEqual(t2, ["A · 0 km", "0.5 km", "1.0 km", "1.5 km", "B · 2.0 km"]);
+  const t25 = buildProfileDistanceTicks(2.5, 4).map((t) => t.label);
+  assert.deepEqual(t25, ["A · 0 km", "0.6 km", "1.3 km", "1.9 km", "B · 2.5 km"]);
 });
