@@ -1,3 +1,4 @@
+import { buildOceanThresholds, encodeOceanThresholds, sampleElevationBilinear } from "./drain-ocean-math.mjs";
 /**
  * @license
  * Copyright 2010-2024 Three.js Authors
@@ -15187,8 +15188,8 @@ const Dr = {
   },
   "ew-profile": {
     label: "東西向 1:1 剖面視角",
-    // Low angle nearly due south -> north to compare flat Taiwan Strait vs Central Range vs East Coast drop
-    pos: [-8, 15, 295],
+    // Nearly due south -> north at 13.5° pitch; keep the 1:1 terrain and target.
+    pos: [-8, 72.6, 295],
     target: [-8, -1.8, -15],
     fov: 23
   }
@@ -15213,6 +15214,24 @@ function Qo(i, t, e, n = 36) {
   }), A = new Wp(h), b = m / _;
   return A.scale.set(n * b * 0.28, n * 0.28, 1), A.renderOrder = 12, A;
 }
+// Both the terrain and the water plane sample the same exterior-connected
+// spill-elevation texture. Linear filtering of the packed RG components is
+// equivalent to filtering the decoded 16-bit elevation.
+const oceanShader = `
+uniform sampler2D uOceanTex;
+uniform vec4 uOceanUv;
+uniform float uSeaLevel;
+float oceanThreshold(vec3 worldPosition) {
+  vec2 uv = worldPosition.xz * uOceanUv.xy + uOceanUv.zw;
+  vec2 rg = texture2D(uOceanTex, uv).rg;
+  return dot(rg, vec2(65280.0, 255.0)) - 32768.0;
+}
+float oceanCoverage(float spill) {
+  // Antialias on the wet side only: disconnected or at-level cells stay dry.
+  float width = clamp(fwidth(spill), 0.35, 12.0);
+  return smoothstep(0.0, width, uSeaLevel - spill);
+}
+`;
 const Tm = (
   /* glsl */
   `
@@ -15237,7 +15256,7 @@ void main() {
   `
 precision highp float;
 
-uniform float uSeaLevel;
+${oceanShader}
 uniform float uShowPlates;
 uniform vec3 uLightDir;
 
@@ -15304,7 +15323,7 @@ void main() {
     col = landColor(vElev) * shade;
     float lc = contourMask(vElev, 500.0, fw, 0.85) * 0.09;
     col = mix(col, vec3(0.11, 0.12, 0.10), lc);
-  } else if (vElev >= uSeaLevel) {
+  } else {
     // Completely matte exposed seafloor with Geological Relief palette
     col = bathyColor(vElev) * shade;
 
@@ -15329,21 +15348,23 @@ void main() {
     float coast = 1.0 - smoothstep(fw * 0.35, fw * 1.15, abs(vElev));
     col = mix(col, vec3(0.851, 0.706, 0.424), coast * 0.75);
 
-    // Dynamic receding waterline foam edge: #8fd3ec (opacity 0.65, width ~1-1.5px)
-    float aboveWater = vElev - uSeaLevel;
-    float foamBand = max(fw * 1.35, 9.0);
-    if (aboveWater < foamBand) {
-      float rim = 1.0 - smoothstep(0.0, foamBand, aboveWater);
-      col = mix(col, vec3(0.561, 0.827, 0.925), rim * 0.65);
-    }
-  } else {
-    // Remaining seawater underneath the ocean surface plane:
-    // Deep ocean body #103b63; within 30m of current waterline translucent #1d5d8c
-    float waterDepth = uSeaLevel - vElev;
-    vec3 shallowWater = vec3(0.114, 0.365, 0.549); // #1d5d8c
-    vec3 deepWater    = vec3(0.063, 0.231, 0.388); // #103b63
-    col = mix(shallowWater, deepWater, clamp(waterDepth / 30.0, 0.0, 1.0));
-    col *= (0.86 + 0.16 * diff);
+  }
+
+  // Elevation alone cannot distinguish inland negative-elevation fields from
+  // the sea. Preserve the dry palette unless a path to the exterior is wet.
+  float spill = max(vElev, oceanThreshold(vPosW));
+  float wet = oceanCoverage(spill);
+  if (wet > 0.0) {
+    float waterDepth = max(0.0, uSeaLevel - vElev);
+    vec3 shallowWater = vec3(0.114, 0.365, 0.549);
+    vec3 deepWater    = vec3(0.063, 0.231, 0.388);
+    vec3 waterColor = mix(shallowWater, deepWater, clamp(waterDepth / 30.0, 0.0, 1.0));
+    waterColor *= (0.86 + 0.16 * diff);
+    // Fade the cyan waterline on the connected wet side; never paint a dry pit.
+    float rimWidth = clamp(fwidth(spill) * 1.35, 0.75, 12.0);
+    float rim = 1.0 - smoothstep(0.0, rimWidth, uSeaLevel - spill);
+    waterColor = mix(waterColor, vec3(0.561, 0.827, 0.925), rim * 0.65);
+    col = mix(col, waterColor, wet);
   }
 
   // Ultra-subtle plate wash (opacity 0.09) so the geological depth map stays 100% the hero
@@ -15377,8 +15398,9 @@ function Ds(i, t, e, n) {
   a.save(), a.beginPath();
   let E = !1;
   for (let w = 0; w < A.length; w++) {
-    const D = A[w], S = p(D.distKm), M = h(Math.min(D.elevM, e));
-    w === 0 && a.moveTo(S, b), a.lineTo(S, M), D.elevM < e && (E = !0);
+    const D = A[w], S = p(D.distKm), wet = D.oceanThreshold < e;
+    const M = h(wet ? Math.min(D.elevM, e) : e);
+    w === 0 && a.moveTo(S, b), a.lineTo(S, M), wet && D.elevM < e && (E = !0);
   }
   if (a.lineTo(p(t.totalKm), b), a.closePath(), E) {
     const w = a.createLinearGradient(0, b, 0, h(v));
@@ -15457,6 +15479,25 @@ async function Am() {
   ut.position.copy(Mt).multiplyScalar(600), Tt.add(ut);
   const vt = new nm(Ct, V.domElement);
   vt.enableDamping = !0, vt.dampingFactor = 0.08, vt.minDistance = 25, vt.maxDistance = 1400, vt.maxPolarAngle = Math.PI * 0.495, vt.target.set(...Dr.overview.target), vt.update();
+  // Priority flood once per load; future water-level changes only update a
+  // shader uniform. Row zero is south (v=0), columns start at the west (u=0).
+  const oceanThresholds = buildOceanThresholds(H, S);
+  const oceanCanvas = document.createElement("canvas");
+  oceanCanvas.width = W; oceanCanvas.height = Z;
+  oceanCanvas.getContext("2d").putImageData(
+    new ImageData(encodeOceanThresholds(oceanThresholds), W, Z), 0, 0
+  );
+  const oceanTex = new Yp(oceanCanvas);
+  oceanTex.flipY = false;
+  oceanTex.minFilter = oceanTex.magFilter = $e;
+  oceanTex.generateMipmaps = false;
+  const oceanScaleX = (W - 1) / W / (Ke(pt) - Ke(lt));
+  const oceanScaleZ = (Z - 1) / Z / (Ze(G) - Ze($));
+  const oceanUniforms = {
+    uSeaLevel: { value: 0 },
+    uOceanTex: { value: oceanTex },
+    uOceanUv: { value: new le(oceanScaleX, oceanScaleZ, 0.5 / W - Ke(lt) * oceanScaleX, 0.5 / Z - Ze($) * oceanScaleZ) }
+  };
   const Lt = Z * W, Ft = new Float32Array(Lt * 3), re = new Float32Array(Lt), Yt = new Float32Array(Lt);
   for (let y = 0; y < Z; y++) {
     const R = $ + y / (Z - 1) * (G - $), z = Ze(R), J = Em(R);
@@ -15481,7 +15522,7 @@ async function Am() {
     vertexShader: Tm,
     fragmentShader: bm,
     uniforms: {
-      uSeaLevel: { value: 0 },
+      ...oceanUniforms,
       uShowPlates: { value: 0 },
       uLightDir: { value: Mt }
     },
@@ -15499,6 +15540,17 @@ async function Am() {
     depthWrite: !1,
     side: Be
   }), ft = new Ie(Et, dt);
+  // The water plane previously covered every depression, even if terrain
+  // coloring was corrected. Apply the same mask and edge fade to its alpha.
+  dt.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, oceanUniforms);
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vOceanWorld;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvOceanWorld = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace("#include <common>", "#include <common>\nvarying vec3 vOceanWorld;\n" + oceanShader)
+      .replace("#include <alphamap_fragment>", "#include <alphamap_fragment>\nfloat wet = oceanCoverage(oceanThreshold(vOceanWorld)); if (wet <= 0.0) discard; diffuseColor.a *= wet;");
+  };
   ft.position.set(Q, 0, Y), ft.renderOrder = 2, Tt.add(ft);
   const qt = new xe().setFromPoints([
     new I($t, 0.05, 0),
@@ -15628,7 +15680,9 @@ async function Am() {
     xt.renderOrder = 10, L.add(xt);
   }
   function Fn(y, R) {
-    se = Mm(H, S, y, R, 220), Nn(y, R), b && (b.hidden = !1), Ds(E, se, it, O);
+    se = Mm(H, S, y, R, 220);
+    for (const point of se.points) point.oceanThreshold = sampleElevationBilinear(oceanThresholds, S, point.lon, point.lat);
+    Nn(y, R), b && (b.hidden = !1), Ds(E, se, it, O);
   }
   function ke() {
     Zt = null, Wt = !1, se = null, Ne(), b && (b.hidden = !0), tn(!1);
@@ -15692,7 +15746,15 @@ async function Am() {
   function Oi(y, R = !1) {
     const z = Dr[y];
     if (z) {
-      k = y, mt.visible = y === "ew-profile";
+      k = y, mt.visible = !1;
+      if (y === "ew-profile") {
+        tn(!1);
+        if (!se) Fn(Ko.a, Ko.b);
+        else if (b) { b.hidden = !1; Ds(E, se, it, O); }
+        // On a phone the expanded controls obscure the terrain; reveal both
+        // the profile card and the 3D cross-section immediately with one tap.
+        if (window.matchMedia("(max-width: 760px)").matches && m?.classList.contains("expanded")) _?.click();
+      }
       for (const J of d) {
         const rt = J.dataset.view === y;
         J.classList.toggle("active", rt), J.setAttribute("aria-pressed", String(rt));
@@ -15768,10 +15830,13 @@ async function Am() {
       hasPendingA: !!Zt,
       profile3DCount: L.children.length,
       profileKm: se ? Math.round(se.totalKm) : 0,
+      profileEndpoints: se ? { a: { ...se.a }, b: { ...se.b } } : null,
+      viewPitch: Math.atan2(Ct.position.y - vt.target.y, Math.hypot(Ct.position.x - vt.target.x, Ct.position.z - vt.target.z)) * 180 / Math.PI,
       minDepth: pn,
       maxElev: mm,
       milestone: Jo(it)
     }),
+    sampleOceanThreshold: (lon, lat) => sampleElevationBilinear(oceanThresholds, S, lon, lat),
     setSeaLevel: (y) => {
       Xe(!1), We(y, !0), V.render(Tt, Ct);
     },

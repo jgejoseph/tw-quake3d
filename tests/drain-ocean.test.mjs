@@ -1,5 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import {
   KM_PER_DEG_LAT,
   KM_PER_DEG_LON,
@@ -18,7 +19,10 @@ import {
   buildProfileDistanceTicks,
   getDepthMilestone,
   sampleElevationBilinear,
-  sampleProfileLine
+  sampleProfileLine,
+  buildOceanThresholds,
+  encodeOceanThresholds,
+  isOceanConnected
 } from "../assets/drain-ocean-math.mjs";
 
 test("1:1 true-scale projection maps 1000m vertical and 1km horizontal to 1 world unit", () => {
@@ -122,4 +126,68 @@ test("buildProfileDistanceTicks produces unique labels for ~2 km, ~2.5 km, and n
   assert.deepEqual(t2, ["A · 0 km", "0.5 km", "1.0 km", "1.5 km", "B · 2.0 km"]);
   const t25 = buildProfileDistanceTicks(2.5, 4).map((t) => t.label);
   assert.deepEqual(t25, ["A · 0 km", "0.6 km", "1.3 km", "1.9 km", "B · 2.5 km"]);
+});
+
+test("priority flood excludes inland basins and disconnects channels below their lowest sill", () => {
+  const meta = { rows: 5, cols: 5 };
+  const grid = Int16Array.from([
+    -30, -30, -30, -30, -30,
+    -30,  10,  -5,  10, -30,
+    -30,  10, -20,  10, -30,
+    -30,  10,  10,  -8, -30,
+    -30, -30, -30, -30, -30,
+  ]);
+  const spill = buildOceanThresholds(grid, meta);
+  assert.equal(spill[12], -5); // deep interior connected through a -5m sill
+  assert.equal(isOceanConnected(spill[12], 0), true);
+  assert.equal(isOceanConnected(spill[12], -5), false);
+  assert.equal(isOceanConnected(spill[12], -10), false);
+  grid[7] = 6;
+  const enclosed = buildOceanThresholds(grid, meta);
+  assert.equal(enclosed[12], 6); // the nearest diagonal wet cell is not a path
+  assert.equal(isOceanConnected(enclosed[12], 0), false);
+  assert.equal(isOceanConnected(enclosed[0], 0), true);
+});
+
+test("every actual-grid water level matches a direct exterior flood at grid vertices", () => {
+  const meta = JSON.parse(readFileSync(new URL("../data/terrain_meta.json", import.meta.url)));
+  const data = readFileSync(new URL("../data/terrain_int16.bin", import.meta.url));
+  const elev = new Int16Array(meta.rows * meta.cols);
+  for (let i = 0; i < elev.length; i++) elev[i] = data.readInt16LE(i * 2);
+  const spill = buildOceanThresholds(elev, meta);
+  for (const level of [0, -1, -100, -2000, -6000, MIN_DEPTH_M]) {
+    const wet = new Uint8Array(elev.length);
+    const queue = [];
+    const visit = (index) => {
+      if (wet[index] || elev[index] >= level) return;
+      wet[index] = 1; queue.push(index);
+    };
+    const { rows, cols } = meta;
+    for (let r = 0; r < rows; r++) { visit(r * cols); visit(r * cols + cols - 1); }
+    for (let c = 0; c < cols; c++) { visit(c); visit((rows - 1) * cols + c); }
+    for (let head = 0; head < queue.length; head++) {
+      const i = queue[head], c = i % cols, r = Math.floor(i / cols);
+      if (c > 0) visit(i - 1);
+      if (c + 1 < cols) visit(i + 1);
+      if (r > 0) visit(i - cols);
+      if (r + 1 < rows) visit(i + cols);
+    }
+    assert.equal(wet.every((value, i) => !!value === isOceanConnected(spill[i], level)), true, `flood differs at level ${level}`);
+  }
+  // Actual negative-elevation lowlands of the west coast, not connected to
+  // the exterior at 0m (grid coordinates are not a navigation data source).
+  for (const i of [61503, 65471, 72330, 72691, 73052, 75217]) {
+    assert.ok(elev[i] < 0);
+    assert.equal(isOceanConnected(spill[i], 0), false);
+  }
+});
+
+test("texture bytes preserve signed spill thresholds across RG channel boundaries", () => {
+  const input = Int16Array.from([-32768, -6838, -257, -256, -1, 0, 1, 255, 256, 3624, 32767]);
+  const packed = encodeOceanThresholds(input);
+  for (let i = 0; i < input.length; i++) {
+    const restored = packed[i * 4] * 256 + packed[i * 4 + 1] - 32768;
+    assert.equal(restored, input[i]);
+    assert.equal(packed[i * 4 + 3], 255);
+  }
 });
