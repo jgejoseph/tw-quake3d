@@ -50,7 +50,8 @@ with sync_playwright() as playwright:
       change(energy,7)
       check(energyRatio.textContent.includes('1,000'),'M7')
       change(colorMode,'year','change')
-      await new Promise(resolve=>setTimeout(resolve,100))
+      const deadline=performance.now()+15000
+      while(!sectionInfo.textContent.includes('年份') && performance.now()<deadline) await new Promise(resolve=>setTimeout(resolve,100))
       check(sectionInfo.textContent.includes('年份'),'color')
       drawLine.click()
       for(const x of [660,780]) document.querySelector('#app canvas').dispatchEvent(new MouseEvent('click',{clientX:x,clientY:430,bubbles:true}))

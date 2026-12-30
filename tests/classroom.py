@@ -11,9 +11,14 @@ with sync_playwright() as pw:
     page.set_default_timeout(180000)
     watch(page, errors)
     page.goto('http://localhost:8080/?view=map')
-    page.wait_for_selector('a[href="./classroom.html"]')
-    assert page.locator('a[href="./classroom.html"]').bounding_box()["y"] < 300
-    page.locator('a[href="./classroom.html"]').click()
+    # v0.6.0 keeps the classroom in the dedicated exploration tab.
+    page.click('#tabExplore')
+    classroom = page.locator('a[href="./classroom.html"]')
+    classroom.wait_for()
+    link_box = classroom.bounding_box()
+    panel_box = page.locator('#panel').bounding_box()
+    assert link_box["y"] + link_box["height"] <= panel_box["y"] + panel_box["height"]
+    classroom.click()
     page.set_default_timeout(30000)
     page.wait_for_selector('main')
     assert page.locator('link[rel=icon]').get_attribute('href')=='./assets/favicon.png'

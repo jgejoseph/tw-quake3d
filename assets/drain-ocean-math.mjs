@@ -242,3 +242,71 @@ export function buildProfileDistanceTicks(totalKm, tickCount = 4) {
   }
   return ticks;
 }
+
+/**
+ * Compute each INT16 terrain cell's lowest escape elevation to the outer grid
+ * boundary (priority flood, four-neighbour connectivity). A cell is connected to
+ * the sea precisely when its threshold is strictly below the current water
+ * level. This preserves enclosed inland basins and allows the connected ocean
+ * to retreat past sills as the water drains, without per-frame flood fills.
+ */
+export function buildOceanThresholds(elevGrid, { rows, cols }) {
+  const count = rows * cols;
+  if (!(elevGrid instanceof Int16Array) || elevGrid.length !== count || rows < 1 || cols < 1) {
+    throw new TypeError("expected an INT16 grid with matching dimensions");
+  }
+  const thresholds = new Int16Array(count);
+  const visited = new Uint8Array(count);
+  // All elevations are signed integer meters; a bucket queue is O(cells + 65536).
+  const offset = 32768;
+  const heads = new Int32Array(65536).fill(-1);
+  const next = new Int32Array(count).fill(-1);
+  function enqueue(index, level) {
+    if (visited[index]) return;
+    visited[index] = 1;
+    thresholds[index] = level;
+    const bucket = level + offset;
+    next[index] = heads[bucket];
+    heads[bucket] = index;
+  }
+  for (let r = 0; r < rows; r++) {
+    enqueue(r * cols, elevGrid[r * cols]);
+    const right = r * cols + cols - 1;
+    enqueue(right, elevGrid[right]);
+  }
+  for (let c = 0; c < cols; c++) {
+    enqueue(c, elevGrid[c]);
+    const top = (rows - 1) * cols + c;
+    enqueue(top, elevGrid[top]);
+  }
+  for (let bucket = 0; bucket < heads.length; bucket++) {
+    const level = bucket - offset;
+    while (heads[bucket] !== -1) {
+      const index = heads[bucket];
+      heads[bucket] = next[index];
+      const c = index % cols;
+      const r = Math.floor(index / cols);
+      if (c > 0) enqueue(index - 1, Math.max(level, elevGrid[index - 1]));
+      if (c + 1 < cols) enqueue(index + 1, Math.max(level, elevGrid[index + 1]));
+      if (r > 0) enqueue(index - cols, Math.max(level, elevGrid[index - cols]));
+      if (r + 1 < rows) enqueue(index + cols, Math.max(level, elevGrid[index + cols]));
+    }
+  }
+  return thresholds;
+}
+
+/** Pack signed meter thresholds losslessly into RGBA8 texture bytes. */
+export function encodeOceanThresholds(thresholds) {
+  const rgba = new Uint8ClampedArray(thresholds.length * 4);
+  for (let i = 0; i < thresholds.length; i++) {
+    const value = thresholds[i] + 32768;
+    rgba[4 * i] = value >> 8;
+    rgba[4 * i + 1] = value & 255;
+    rgba[4 * i + 3] = 255;
+  }
+  return rgba;
+}
+
+export function isOceanConnected(threshold, level) {
+  return threshold < level;
+}

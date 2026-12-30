@@ -4,7 +4,7 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="description" content="在 3D 台灣地震時空圖譜上探索臺灣周邊地震的年份、規模與震源深度，搭配地形、板塊與剖面。">
-<meta name="theme-color" content="#0b0f17">
+<meta name="theme-color" content="#0e1116">
 <meta property="og:type" content="website">
 <meta property="og:title" content="3D 台灣地震時空圖譜">
 <meta property="og:description" content="用 3D 地形和時間軸探索臺灣周邊的地震分布、震源深度與板塊構造。">
@@ -13,11 +13,16 @@
 <meta property="og:image:alt" content="臺灣三維地形與依震源深度著色的地震分布">
 <meta property="og:locale" content="zh_TW">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<link rel="preload" as="script" crossorigin href="./assets/index-CsCnNpXs.js?v=phase3">
+<link rel="preload" as="fetch" crossorigin href="./data/terrain_meta.json" fetchpriority="high">
+<link rel="preload" as="fetch" crossorigin href="./data/terrain_int16.bin" fetchpriority="high">
+<link rel="preload" as="fetch" crossorigin href="./data/county-2025-03-18.geojson" fetchpriority="high">
+<link rel="preload" as="fetch" crossorigin href="./data/earthquakes.bin" fetchpriority="low">
 <title>3D 台灣地震時空圖譜</title>
 <style>
   @font-face{font-family:"Iansui Intro";src:url("assets/fonts/iansui-intro.woff2") format("woff2");font-style:normal;font-weight:400;font-display:swap}
-  :root{--bg:rgba(10,14,22,.88);--fg:#dde3ee;--mute:#8fa0b5;--acc:#ffb347}
-  html,body{margin:0;height:100%;background:#0b0f17;color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
+  :root{--bg:#0e1116;--panel:#1b1e24;--raised:#242830;--fg:#ece6dc;--fg2:#cfc6b8;--mute:#b3aa9c;--acc:#e8b46a;--line:#8a8175;--divider:#34322d}
+  html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;overflow:hidden;-webkit-text-size-adjust:100%}
   #app{position:fixed;inset:0}
   button,select{font:inherit;color:var(--fg);background:#1c2433;border:1px solid #33405a;border-radius:6px;padding:4px 10px;cursor:pointer}
   button:hover,select:hover{border-color:#5b6f94}
@@ -351,22 +356,22 @@
     body:has(#rank.open) #compass{right:14px}
     body:has(#rank.open) #homeBtn{right:96px}
   }
-  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;transition:opacity 1.2s ease;padding:16px}
+  #intro{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0b0f17;transition:opacity .3s ease;padding:16px}
   #intro.hide{opacity:0}
   #intro canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
   #intro .intro-content{position:relative;text-align:center;max-width:100%}
   .intro-copy{display:grid;place-items:center;min-height:1.6em}
   #introTitle,#introTxt,#introSiteName{margin:0;color:#e8eef7;font-family:"Iansui Intro",-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;font-weight:400}
   #introTitle,#introTxt{grid-area:1 / 1}
-  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em;animation:introFadeIn .8s ease both,introFadeOut .8s ease 2.2s forwards}
-  #introTxt{font-size:clamp(23px,4.5vw,42px);letter-spacing:.05em;animation:introFadeIn .8s ease 3s both}
+  #introTitle{font-size:clamp(28px,5.2vw,50px);letter-spacing:.025em;animation:introFadeIn .4s ease both,introFadeOut .35s ease .75s forwards}
+  #introTxt{font-size:clamp(23px,4.5vw,42px);letter-spacing:.05em;animation:introFadeIn .45s ease 1.1s both}
   #introTxt .d{font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Noto Sans TC","Noto Sans CJK TC","Microsoft JhengHei",system-ui,sans-serif;opacity:.15;animation:introDot 1.5s ease-in-out infinite}
   #introTxt .d:nth-child(2){animation-delay:.25s}
   #introTxt .d:nth-child(3){animation-delay:.5s}
-  #introSiteName{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;letter-spacing:.06em;color:#758195;animation:introFadeIn .8s ease 3s both}
+  #introSiteName{position:absolute;bottom:calc(22px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:13px;letter-spacing:.06em;color:#758195;animation:introFadeIn .45s ease 1.1s both}
   #introStatus{color:var(--mute);font-size:14px;font-variant-numeric:tabular-nums;margin:18px 0 6px;min-height:1.5em}
   #enterMap{min-width:108px;min-height:44px;border:0;background:transparent;color:#e8e2d6;letter-spacing:.14em;font-size:16px;visibility:hidden;opacity:0}
-  #enterMap.ready{visibility:visible;animation:introFadeIn .8s ease both}
+  #enterMap.ready{visibility:visible;animation:introFadeIn .3s ease both}
   #enterMap span{padding:0 2px 4px;border-bottom:1px dotted rgba(232,226,214,.42)}
   #enterMap:enabled:hover,#enterMap:enabled:focus-visible{color:#fff9ed}
   #enterMap:enabled:hover span,#enterMap:enabled:focus-visible span{border-bottom-style:solid;border-bottom-color:#fff9ed}
@@ -481,6 +486,94 @@
 #lab p{margin:6px 0}
 #lab small{display:block;color:#adbfd3;font-size:12px}
 @media(max-width:760px){#lab{right:10px;top:auto;bottom:calc(var(--footer) + var(--timebar-height,125px) + 12px);max-height:clamp(155px,44dvh,calc(100dvh - 300px))}}
+/* Home IA: shared warm UI surfaces, keeping data colours and scene rendering unchanged. */
+button,select{background:var(--raised);border-color:var(--line);color:var(--fg);border-radius:8px}
+button:hover,select:hover{border-color:var(--fg2)}
+:is(button,select,input,summary,a,#rankList li):focus-visible{outline-color:var(--acc)}
+#panel,#mapLegend,#timebar,#mapGuide{background:var(--panel);border:1px solid var(--divider);border-radius:12px}
+#mapLegend{border-radius:8px}
+#panel{scrollbar-color:var(--line) transparent}
+#phead{padding:8px 12px;background:var(--panel);border-bottom-color:var(--divider);gap:5px}
+#phead .tt{min-width:0;flex:1}
+#phead h1{font-size:16px;line-height:1.35}
+#phead .sub{font-size:12px;color:var(--mute);line-height:1.3}
+@media(min-width:641px){#phead{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px}#phead .tt{display:contents}#phead h1{grid-column:1/-1}#phead .sub{margin:0;font-size:11px}}
+#phead :is(#verify,#collapse,#exploreBtn){min-height:44px;min-width:44px;padding:4px 6px;font-size:13px;flex:none;white-space:nowrap}
+#verify,#quickExport,#imageFormat{background:var(--raised);border-color:var(--line);color:var(--fg);border-radius:8px;font-weight:400}
+#exploreBtn{display:none}
+#panelTabs{position:sticky;top:var(--panel-header-height,68px);z-index:2;padding:6px 12px 8px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--panel);border-bottom:1px solid var(--divider)}
+#panelTabs button{min-height:44px;font-size:14px;padding:4px 2px;white-space:nowrap}
+#panelTabs button[aria-selected="true"]{color:var(--acc);border-color:var(--acc)}
+#panel.collapsed #panelTabs,#panel.collapsed #body,.panel-pane[hidden]{display:none}
+#body{padding:10px 12px 14px}
+#panel{scroll-padding-top:calc(var(--panel-header-height,68px) + 62px)}
+.setting-group-name,#edu .knowledge-label{font-size:12px;font-weight:600;margin:16px 0 4px;color:var(--fg2);letter-spacing:.08em}
+.setting-group-name:first-of-type,#edu .knowledge-label:first-of-type{margin-top:0}
+.setting-group-name:not(:first-of-type){border-top:1px solid var(--divider);padding-top:10px}
+#panel .setting-caption,#panel .tg,#panel .opacity-setting,#panel .lbl,#panel #rankBtn,#exportTools{font-size:14px}
+#panel .hint,#panel .size-note,#panel .note,#panel .ticks,#panel .gl,#panel .lbl .val,#terrainInfo,#opacityValue{font-size:12px;color:var(--mute)}
+#panel .acc+.acc{margin-top:12px}
+#panel #exportTools{margin-top:0}
+#panel #rankBtn{margin-top:2px;min-height:44px}
+#panel #panelLegend{margin-top:16px}
+#panel #panelViews:not([hidden]){margin-top:16px}
+#grip{display:none}
+:is(#eduList,#eduLinks,#classroomLink) .et{background:var(--raised);color:var(--fg);font-size:14px}
+#classroomLink .et{box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:44px;margin:0 0 8px;padding:8px 16px;text-align:left;line-height:1.4;border-left:1px solid var(--line);text-decoration:none;cursor:pointer}
+#classroomLink small{display:block;margin-top:4px;font-size:12px;color:var(--mute)}
+#classroomLink .et:hover,#classroomLink .et:focus-visible{background:var(--raised);outline-color:var(--acc);text-decoration:underline}
+#edu .foot{margin-top:12px;font-size:12px}
+#edu #sources p{font-size:12px}
+#edu #sources .about p{color:var(--fg2)}
+#edu .resource-list a{color:var(--fg)}
+#mapbar .in,#terrainOpacityBtn,#homeBtn,#terrainOpacityPopover{background:var(--panel);border-color:var(--line);color:var(--fg)}
+#homeBtn.on,#homeBtn:hover,#terrainOpacityBtn[aria-expanded=true]{background:var(--raised);color:var(--acc);border-color:var(--acc)}
+.vb{background:var(--raised);border-color:var(--line);border-radius:8px}
+.vb svg{color:var(--fg2)}
+.vb.on,.legend-modes button[aria-pressed=true],#loop[aria-pressed=true]{background:var(--raised);color:var(--acc);border-color:var(--acc)}
+.vb.on svg{color:var(--acc)}
+.legend-modes,.edu-segments{background:var(--panel);border-color:var(--line)}
+.legend-modes button[aria-pressed=true]{box-shadow:inset 0 0 0 1px var(--acc)}
+#loop{color:var(--fg2)}
+#yearBars button::before{background:var(--line)}
+#yearBars button.cur::before{background:var(--acc)}
+#panel .lbl #magVal{color:var(--acc)}
+#drainMapLink{grid-column:1/-1;display:flex;align-items:center;justify-content:center;min-height:44px;box-sizing:border-box;padding:5px 10px;background:var(--raised);border:1px solid var(--line);border-radius:8px;color:var(--fg);font-size:13px;text-decoration:none;white-space:nowrap}
+#drainMapLink:hover,#drainMapLink:focus-visible{border-color:var(--acc);color:var(--acc)}
+@media(min-width:641px){#mapbar #drainMapLink{min-height:30px;font-size:12.5px}}
+#mapGuide{left:50%;right:auto;top:auto;bottom:calc(var(--footer) + var(--timebar-height,75px) + 16px + env(safe-area-inset-bottom));transform:translateX(-50%);width:max-content;max-width:calc(100% - 16px - env(safe-area-inset-left) - env(safe-area-inset-right));padding:4px 8px 4px 12px;box-sizing:border-box;display:flex;align-items:center;gap:10px;font-size:14px;line-height:1.4}
+#mapGuide[hidden]{display:none}
+#mapGuide .guide-copy{display:flex;align-items:center;gap:10px;min-width:0;flex-wrap:wrap}
+#mapGuide .guide-desktop{font-size:12px;color:var(--mute)}
+#mapGuide button{font-size:13px;flex:none;white-space:nowrap;padding:4px 8px;border-color:var(--line)}
+#quakeHint{background:var(--panel);border-color:var(--line)}
+#evidence{background:var(--panel);color:var(--fg);border-color:var(--divider)}
+#sample,#exportStatus,#sourceTable th{color:var(--fg2)}
+#routes [aria-pressed=true]{background:var(--raised);border-color:var(--acc);color:var(--acc)}
+#lab,#pickBar,:is(#sectionDialog,#exportDialog),:is(#sectionDialog,#exportDialog) header,#lab header{background:var(--panel);border-color:var(--line);color:var(--fg)}
+#lab output,#lab strong{color:var(--acc)}
+#lab small{color:var(--mute)}
+@media(max-width:640px){
+  #panel{top:auto;bottom:calc(var(--footer) + var(--timebar-height,125px) + 16px + env(safe-area-inset-bottom));max-height:min(60dvh,calc(100dvh - var(--footer) - var(--timebar-height,125px) - 28px - env(safe-area-inset-top) - env(safe-area-inset-bottom)));clip-path:none;overscroll-behavior:contain;border-radius:12px}
+  #panel.collapsed{top:calc(8px + env(safe-area-inset-top));bottom:auto;max-height:100dvh}
+  #panel:not(.collapsed) #phead{padding-top:16px}
+  #panel:not(.collapsed) #phead::before{content:"";position:absolute;top:5px;left:50%;transform:translateX(-50%);width:40px;height:4px;border-radius:2px;background:var(--line)}
+  #phead{gap:4px;padding-inline:8px}
+  #phead h1{font-size:16px;white-space:nowrap;letter-spacing:0}
+  #phead .sub{display:none}
+  #exploreBtn{display:inline-block}
+  #panel #body{padding-bottom:14px}
+  #panel [data-panel-clipped]{opacity:1;pointer-events:auto}
+  #panel #grip{display:none}
+  #bigYear{top:calc(70px + env(safe-area-inset-top))}
+  #terrainOpacityBtn{top:calc(187px + env(safe-area-inset-top))}
+  #m7toast{top:calc(112px + env(safe-area-inset-top))}
+  #mapGuide{font-size:13px;gap:5px;padding:3px 6px 3px 8px;white-space:normal}
+  #mapGuide .guide-copy{display:block}
+  #mapGuide .guide-desktop{display:none}
+  body:has(#panel:not(.collapsed)) :is(#mapGuide,#quakeHint){visibility:hidden}
+}
+@media(max-width:375px){#phead h1{font-size:14px}#phead :is(#verify,#collapse,#exploreBtn){padding-inline:4px;font-size:12px}}
 </style>
 <canvas id="transect" hidden></canvas>
 <aside id="lab" hidden>
@@ -567,10 +660,14 @@
 <script>
 (() => {
   const introKey = 'tq3d.introEntered';
-  const rememberEntry = () => { try { sessionStorage.setItem(introKey, '1'); } catch {} };
+  const rememberEntry = () => {
+    try { sessionStorage.setItem(introKey, '1'); } catch {}
+    try { localStorage.setItem(introKey, '1'); } catch {}
+  };
   const directToMap = new URLSearchParams(location.search).get('view') === 'map';
   let entered = false;
   try { entered = sessionStorage.getItem(introKey) === '1'; } catch {}
+  try { entered = entered || localStorage.getItem(introKey) === '1'; } catch {}
   if (directToMap || entered) {
     rememberEntry();
     return;
@@ -590,6 +687,8 @@
   const openedAt = performance.now();
   const interval = 2400, lifetime = 7200;
   let frame = 0, dataReady = false, textReady = false, closing = false, startRipple = null;
+  let introElapsed = false;
+  const autoEnterTimer = setTimeout(() => { introElapsed = true; update(); }, 2500);
 
   function fit() {
     if (!context) return;
@@ -635,6 +734,7 @@
     if (!intro.isConnected) return;
     const restoreFocus = intro.contains(document.activeElement);
     cancelAnimationFrame(frame);
+    clearTimeout(autoEnterTimer);
     removeEventListener('resize', fit);
     motion.removeEventListener('change', syncMotion);
     intro.remove();
@@ -642,7 +742,9 @@
     dispatchEvent(new Event('atlasenter'));
   }
   function update() {
-    if (closing || !dataReady || (!motion.matches && !textReady) || !start.disabled) return;
+    if (closing || !dataReady) return;
+    if (introElapsed) { enter(false); return; }
+    if ((!motion.matches && !textReady) || !start.disabled) return;
     startLabel.textContent = '開始';
     start.classList.add('ready');
     start.disabled = false;
@@ -659,28 +761,31 @@
     textReady = true;
     update();
   });
-  start.addEventListener('click', event => {
-    if (closing || start.disabled) return;
+  function enter(manual) {
+    if (closing || !dataReady) return;
     closing = true;
     rememberEntry();
-    if (event.isTrusted) dispatchEvent(new Event('atlasstart'));
+    if (manual) dispatchEvent(new Event('atlasstart'));
     startRipple = performance.now();
     if (motion.matches) { finish(); return; }
     intro.classList.add('hide');
     intro.addEventListener('transitionend', finish, { once: true });
-    setTimeout(finish, 1300);
+    setTimeout(finish, 400);
+  }
+  start.addEventListener('click', event => {
+    if (!start.disabled) enter(event.isTrusted);
   });
   intro.addEventListener('keydown', event => {
     if (event.key === 'Tab') { event.preventDefault(); start.focus(); }
   });
-  window.__introProgress = value => { status.textContent = value; };
+  window.__introProgress = value => { if (intro.isConnected) status.textContent = value; };
   window.__introDone = error => {
     if (error) {
       status.textContent = '載入失敗，請重新整理';
       return;
     }
     dataReady = true;
-    status.textContent = '';
+    status.textContent = '地形載入完成';
     update();
   };
   motion.addEventListener('change', syncMotion);
@@ -693,20 +798,23 @@
   <header id="phead">
     <div class="tt"><h1>3D 台灣地震時空圖譜</h1><div class="sub">個人製作的教育視覺化・非官方</div></div>
     <button id="verify" aria-controls="lab" title="開啟或收起 A–A′ 剖面、能量與統計" disabled>剖面</button>
+    <button type="button" id="exploreBtn" aria-controls="body" aria-expanded="false">探索</button>
     <button id="collapse" aria-controls="body" aria-label="收合或展開設定">收合</button>
   </header>
+  <div id="panelTabs" role="tablist" aria-label="面板分頁">
+    <button type="button" id="tabSettings" role="tab" aria-controls="settingsPane" aria-selected="true" tabindex="0">地圖設定</button>
+    <button type="button" id="tabExplore" role="tab" aria-controls="edu" aria-selected="false" tabindex="-1">探索與學習</button>
+  </div>
   <div id="body">
-    <a href="./classroom.html" style="display:block;padding:9px 16px;color:var(--acc);font-size:14px">地震偵探教室 · 任務與學習單 ›</a>
-    <details class="acc" open>
-      <summary>顯示</summary>
+    <section id="settingsPane" class="panel-pane" role="tabpanel" aria-labelledby="tabSettings">
+    <div class="acc">
       <h2 class="setting-group-name">標示</h2>
       <div class="opt"><label class="tg"><input id="cities" type="checkbox" checked /><span>縣市名稱</span></label></div>
       <div class="opt"><label class="tg"><input id="county" type="checkbox" checked /><span>縣市邊界</span></label></div>
       <div class="opt"><label class="tg"><input id="plates" type="checkbox" /><span>板塊</span></label><button type="button" class="ei" data-edu="3" aria-label="小知識：為什麼台灣這麼多地震？" title="為什麼台灣這麼多地震？"><b>i</b></button></div>
       <div class="opt"><label class="tg"><input id="faults" aria-label="活動斷層" aria-describedby="faultNote" type="checkbox" /><span>活動斷層<small id="faultNote">示意位置</small></span></label><button type="button" class="ei" data-edu="fault" aria-label="小知識：活動斷層" title="活動斷層"><b>i</b></button></div>
-      <h2 class="setting-group-name">空間</h2>
+      <h2 class="setting-group-name">空間與地形</h2>
       <div class="opt"><label class="tg"><input id="frameBox" type="checkbox" checked /><span>方框格線</span></label></div>
-      <h2 class="setting-group-name">地形</h2>
       <div class="opt"><label class="tg"><input id="ocean" type="checkbox" checked /><span>海底地形</span></label></div>
       <div class="opt"><label class="tg"><input id="realH" aria-label="原始高度" aria-describedby="realHNote" type="checkbox" /><span>原始高度<small id="realHNote">地形不放大</small></span></label><button type="button" class="ei" id="terrainInfoBtn" aria-label="地形高度說明" aria-expanded="false" aria-controls="terrainInfo"><b aria-hidden="true">i</b></button></div>
       <p id="terrainInfo" hidden>為方便觀察，地形高度有放大：陸地 ×15、海底 ×5（可開「原始高度」看 1:1）；震源深度未放大。</p>
@@ -719,12 +827,17 @@
         <div class="lbl sl">掀開地形<span class="val"><span id="liftv">0</span> 公里</span></div>
         <input id="lift" aria-label="掀開地形高度（公里）" type="range" min="0" max="80" step="1" value="0" />
       </div>
-      <div class="quake-filter">
+      <h2 class="setting-group-name">地震篩選</h2>
+      <div class="quake-filter" style="margin-top:4px">
         <div class="lbl sl">最小規模<span class="val" id="magVal">M3.0 以上</span></div>
         <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
         <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
         <div class="note" id="magNote">目前顯示 75,147 筆</div>
-        <div id="exportTools">
+      </div>
+      <h2 class="setting-group-name">排行</h2>
+      <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
+      <h2 class="setting-group-name">圖片</h2>
+      <div id="exportTools">
         <label for="imageFormat">圖片格式</label>
         <select id="imageFormat" style="width:100%">
           <option value="clean">乾淨圖（原尺寸）</option>
@@ -735,19 +848,19 @@
         <button id="copyPNG" class="wide">複製圖片</button>
         <button id="copyLink" class="wide" aria-live="polite">複製連結</button>
         <div id="exportStatus" role="status"></div>
-        </div>
-        <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
       </div>
       <div id="panelViews">
+        <h2 class="setting-group-name">視角</h2>
         <div class="views" role="group" aria-label="視角">
           <button type="button" class="vb" data-view="top" title="從正上方看整個台灣，北方朝上"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2 3 3 6 2 10-1 4-3 6-4 8"/><path d="M4 12h3M17 12h3M12 1v1"/></svg><span>台灣鳥瞰</span></button>
           <button type="button" class="vb" data-view="south" title="由南往北看地底，觀察震源的深度分布"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><circle cx="8" cy="11" r="1"/><circle cx="13" cy="14" r="1"/><circle cx="16" cy="18" r="1"/><circle cx="10" cy="17" r="1"/></svg><span>地底剖面</span><small>由南往北</small></button>
           <button type="button" class="vb" data-view="east" title="由東往西看，觀察琉球隱沒帶往北斜插的震源"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18"/><path d="M5 8l12 12"/></svg><span>琉球隱沒帶</span><small>由東往西</small></button>
+          <a id="drainMapLink" href="./drain-ocean.html" title="切換到抽乾海水的 1:1 真實地形">抽乾海水 ›</a>
         </div>
       </div>
-    </details>
-    <details class="acc" id="panelLegend" open>
-      <summary>圖例</summary>
+    </div>
+    <div class="acc" id="panelLegend">
+      <h2 class="setting-group-name">圖例</h2>
       <div id="panelColorMode">
         <div class="setting-caption"><label for="colorMode">點的顏色</label><button type="button" class="ei" data-edu="2" aria-label="小知識：顏色代表什麼？" title="顏色代表什麼？震源和震央有什麼不同？"><b>i</b></button></div>
         <select id="colorMode" aria-label="點的顏色">
@@ -779,9 +892,9 @@
         <button type="button" class="plate-row plate-action" data-edu="oki"><span class="plate-key segment" style="--plate-key:#b6ff7a" aria-hidden="true"></span><span>沖繩海槽</span></button>
         <button type="button" class="plate-row plate-action" data-edu="col"><span class="plate-key segment" style="--plate-key:#ffd166" aria-hidden="true"></span><span>碰撞帶（示意）</span></button>
       </div>
-    </details>
-    <details class="acc" id="edu" open>
-      <summary>地震小知識</summary>
+    </div>
+    </section>
+    <section class="panel-pane" id="edu" role="tabpanel" aria-labelledby="tabExplore" hidden>
       <h2 class="knowledge-label">本站製作</h2>
       <div id="eduLinks">
         <a class="et" href="./depth-compare.html" target="_blank" rel="noopener">
@@ -794,6 +907,13 @@
         </a>
         <a class="et" href="./drain-ocean.html" target="_blank" rel="noopener">
           <span>把台灣周圍的海水抽乾<small>1:1 真實比例，看見西淺東深與板塊</small></span>
+          <span class="link-arrow" aria-hidden="true">›</span>
+        </a>
+      </div>
+      <h2 class="knowledge-label">課堂</h2>
+      <div id="classroomLink">
+        <a class="et" href="./classroom.html">
+          <span>地震偵探教室<small>3 個 15 分鐘任務，附學習單</small></span>
           <span class="link-arrow" aria-hidden="true">›</span>
         </a>
       </div>
@@ -832,9 +952,9 @@
         <p><b>程式庫</b>：three.js（MIT）。</p>
         <p>本站資料為個人整理自中央氣象署等官方與學術機構的公開資料，經程式轉換與視覺化處理，可能有擷取、轉換或更新延遲上的誤差，並非官方正式發布。內容僅供學習與參考，請勿作為防災決策、工程設計、學術引用或任何正式用途的依據；正式資訊請以中央氣象署（<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/</a>）公告為準。</p>
       </details>
-    </details>
-    <div id="status"></div>
     <footer class="foot">個人教育作品・非官方・不提供即時地震資訊</footer>
+    </section>
+    <div id="status"></div>
     <button id="grip" type="button">︿ 收合</button>
   </div>
 </div>
@@ -870,15 +990,9 @@
 <div id="bigYear"></div>
 <div id="m7toast"><span id="m7toastText"></span></div>
 <dialog id="qcard" class="card" aria-modal="true" aria-label="地震資料"><button type="button" class="x" aria-label="關閉" autofocus>✕</button><div id="qbody"></div></dialog>
-<aside id="mapGuide" class="card" aria-label="3D 操作提示" hidden>
-  <header>3D 操作提示<button type="button" aria-label="關閉 3D 操作提示">✕</button></header>
-  <ul>
-    <li>拖曳旋轉</li>
-    <li>滾輪或雙指開合縮放</li>
-    <li class="guide-mobile">點一下地震點，看時間、地點、規模和深度</li>
-    <li class="guide-desktop">點一下地震點，看詳細資料</li>
-    <li>右鍵拖曳或雙指拖曳平移</li>
-  </ul>
+<aside id="mapGuide" class="card" role="status" aria-label="3D 操作提示" hidden>
+  <div class="guide-copy"><span>拖曳地圖可以旋轉，看看 3D 的樣子</span><small class="guide-desktop">滾輪縮放・點地震點看資料</small></div>
+  <button type="button">知道了</button>
 </aside>
 <div id="quakeHint" class="card" hidden>
   <button type="button" class="hint-open">點我看看</button>
@@ -886,10 +1000,10 @@
 </div>
 <div id="fcard" class="card" role="status" aria-live="polite"></div>
 <div id="timebar" class="card">
-  <button id="play" aria-label="播放">▶</button>
+  <button id="play" aria-label="播放" disabled>▶</button>
   <div class="mid">
     <div class="trow">
-      <span><span id="yearText">載入中…</span><span id="countText"></span></span>
+      <span><span id="yearText">地震資料載入中…</span><span id="countText"></span></span>
       <div id="timeOptions" role="group" aria-label="時間軸選項">
         <label title="1935 起，含規模 3 以下"><input id="allData" type="checkbox" aria-label="全部年份">全部年份</label>
         <label title="播放時規模 6 以上有聲音與震動"><input id="sound" type="checkbox" aria-label="聲音">聲音</label>
@@ -903,5 +1017,118 @@
   <button id="loop" aria-label="循環播放" aria-pressed="false" title="循環播放：播到最後一年自動從頭開始"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 2l3 3-3 3"/><path d="M4 11V9a4 4 0 0 1 4-4h12"/><path d="M7 22l-3-3 3-3"/><path d="M20 13v2a4 4 0 0 1-4 4H4"/></svg></button>
 </div>
 
+<script>
+(() => {
+  const panel = document.getElementById('panel');
+  const settings = document.getElementById('settingsPane');
+  const explore = document.getElementById('edu');
+  const exploreBtn = document.getElementById('exploreBtn');
+  const collapse = document.getElementById('collapse');
+  const tabs = [document.getElementById('tabSettings'), document.getElementById('tabExplore')];
+  const mobile = matchMedia('(max-width:640px)');
+  let selected = 0;
+  function selectTab(index, focus = false) {
+    selected = index;
+    settings.hidden = index !== 0;
+    explore.hidden = index !== 1;
+    tabs.forEach((tab, i) => {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+    });
+    panel.scrollTop = 0;
+    if (focus) tabs[index].focus({preventScroll:true});
+    syncActions();
+  }
+  function syncActions() {
+    const open = !panel.classList.contains('collapsed');
+    if (mobile.matches) {
+      collapse.textContent = open && selected === 0 ? '收合' : '設定';
+      exploreBtn.textContent = open && selected === 1 ? '收合' : '探索';
+      exploreBtn.setAttribute('aria-expanded', String(open && selected === 1));
+      collapse.setAttribute('aria-expanded', String(open && selected === 0));
+    } else {
+      collapse.textContent = open ? '收合' : '設定';
+      collapse.setAttribute('aria-expanded', String(open));
+      exploreBtn.textContent = '探索';
+      exploreBtn.setAttribute('aria-expanded', 'false');
+    }
+  }
+  function mobileToggle(index) {
+    const isOpen = !panel.classList.contains('collapsed');
+    if (isOpen && selected === index) {
+      panel.classList.add('collapsed');
+      panel.scrollTop = 0;
+    } else {
+      selectTab(index);
+      panel.classList.remove('collapsed');
+    }
+    syncActions();
+  }
+  tabs.forEach((tab, i) => {
+    tab.addEventListener('click', () => selectTab(i));
+    tab.addEventListener('keydown', event => {
+      let next;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') next = 1 - i;
+      else if (event.key === 'Home') next = 0;
+      else if (event.key === 'End') next = 1;
+      else return;
+      event.preventDefault();
+      selectTab(next, true);
+    });
+  });
+  // Handle mobile buttons in capture phase: the existing renderer's collapse
+  // listener remains responsible for desktop and map-click behaviour.
+  collapse.addEventListener('click', event => {
+    if (!mobile.matches) return;
+    event.stopImmediatePropagation();
+    mobileToggle(0);
+  }, true);
+  exploreBtn.addEventListener('click', () => mobileToggle(1));
+  document.getElementById('verify').addEventListener('click', () => {
+    // The lab's existing click handler collapses the settings via #collapse.
+    // Close the mobile sheet here regardless of which tab is selected.
+    if (mobile.matches) { panel.classList.add('collapsed'); syncActions(); }
+  }, true);
+  new MutationObserver(syncActions).observe(panel, {attributes:true, attributeFilter:['class']});
+  mobile.addEventListener('change', syncActions);
+  new ResizeObserver(() => panel.style.setProperty('--panel-header-height',
+    document.getElementById('phead').getBoundingClientRect().height + 'px'))
+    .observe(document.getElementById('phead'));
+  if (mobile.matches) panel.classList.add('collapsed');
+  syncActions();
+
+  // Place the guide directly above the timeline, and above the independent
+  // quake hint when both are visible. The renderer already avoids this element
+  // when laying out place labels and earthquake hints.
+  const guide = document.getElementById('mapGuide');
+  const hint = document.getElementById('quakeHint');
+  const timebar = document.getElementById('timebar');
+  let guideFrame = 0;
+  function clampHint() {
+    const timelineTop = timebar.getBoundingClientRect().top;
+    if (!hint.hidden) {
+      const rect = hint.getBoundingClientRect();
+      if (rect.bottom > timelineTop - 8.5) hint.style.top = Math.max(8, Math.floor(timelineTop - rect.height - 9)) + 'px';
+    }
+    return timelineTop;
+  }
+  function placeGuide() {
+    guideFrame = 0;
+    const timelineTop = clampHint();
+    if (guide.hidden) return;
+    const hintTop = !hint.hidden ? hint.getBoundingClientRect().top : timelineTop;
+    const top = Math.max(8, Math.min(timelineTop, hintTop) - guide.offsetHeight - 8);
+    const next = top + 'px';
+    if (guide.style.top !== next) { guide.style.top = next; guide.style.bottom = 'auto'; }
+  }
+  function requestGuide() { if (!guideFrame) guideFrame = requestAnimationFrame(placeGuide); }
+  const guideResize = new ResizeObserver(requestGuide);
+  guideResize.observe(guide); guideResize.observe(timebar); guideResize.observe(hint);
+  new MutationObserver(requestGuide).observe(guide, {attributes:true,attributeFilter:['hidden']});
+  new MutationObserver(() => { clampHint(); requestGuide(); }).observe(hint, {attributes:true,attributeFilter:['hidden','style']});
+  addEventListener('resize', requestGuide);
+  requestGuide();
+})();
+</script>
 </body>
 </html>

@@ -214,6 +214,9 @@ export function mount(data,counties,map){
   for(let year=1930;year<=2020;year+=10) $("decade").add(new Option(year+" 年代",year))
   $("frequency").ontoggle=$("region").onchange=$("decade").onchange=()=>refresh(true)
   new MutationObserver(()=>refresh()).observe($('sample'),{childList:true})
+  // Changing only the color legend does not mutate the sample-count text.
+  // Refresh the existing profile when either desktop or panel color mode changes.
+  new MutationObserver(()=>refresh()).observe($('legendModeName'),{childList:true,subtree:true})
   function tick(){
     if(!overlay.hidden)paint()
     requestAnimationFrame(tick)
