@@ -17,6 +17,8 @@ def check(browser, mode, width, height):
     # Actual disconnected low-elevation terrain in the ETOPO grid.
     assert page.evaluate("__DRAIN_OCEAN__.sampleOceanThreshold(120.17083333333333,23.354166666666664)>=0")
     assert page.evaluate("__DRAIN_OCEAN__.sampleOceanThreshold(122.8,23)<0")
+    default = page.evaluate("__DRAIN_OCEAN__.getState().profileEndpoints")
+    assert default is not None
     if phone:
         page.click("#mobilePanelToggle")
     page.click('[data-view="ew-profile"]')
@@ -26,7 +28,7 @@ def check(browser, mode, width, height):
     assert page.is_visible("#profileCard")
     state = page.evaluate("__DRAIN_OCEAN__.getState()")
     assert state["profile3DCount"] > 0
-    assert state["profileEndpoints"] == {"a": {"lon": 119.35, "lat": 24.15}, "b": {"lon": 122.95, "lat": 23.85}}
+    assert state["profileEndpoints"] == default
     if phone:
         assert not page.locator("#panel").evaluate("(panel) => panel.classList.contains('expanded')")
     page.evaluate("__DRAIN_OCEAN__.setProfile({lon:120.24,lat:23.94},{lon:121.3,lat:23.5})")

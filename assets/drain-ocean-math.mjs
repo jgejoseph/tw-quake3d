@@ -328,3 +328,31 @@ export function scanSlice(meta, index) {
   const city = SCAN_CITIES.reduce((best, cur) => Math.abs(cur[0] - lat) < Math.abs(best[0] - lat) ? cur : best)[1];
   return { step, lat, city, a: {lon: west, lat}, b: {lon: east, lat}, totalKm: (east-west)*KM_PER_DEG_LON };
 }
+
+// Direct manipulation uses a 5 km minimum; keep the existing plotting helper
+// threshold for compatibility with the original profile utility.
+export const DRAG_MIN_PROFILE_KM = 5;
+export const PROFILE_PRESETS = Object.freeze({
+  north: {a:{lon:121.40,lat:25.02}, b:{lon:122.30,lat:24.74}},
+  central: {a:{lon:120.62,lat:24.18}, b:{lon:122.02,lat:23.98}},
+  south: {a:{lon:120.25,lat:22.99}, b:{lon:121.50,lat:22.80}}
+});
+export function clampProfilePoint(meta, point) {
+  return {
+    lon:Math.max(meta.lon_first, Math.min(meta.lon_last, point.lon)),
+    lat:Math.max(meta.lat_first, Math.min(meta.lat_last, point.lat))
+  };
+}
+export function profileDistanceKm(a,b) {
+  return Math.hypot((a.lon-b.lon)*KM_PER_DEG_LON,(a.lat-b.lat)*KM_PER_DEG_LAT);
+}
+export function profilePair(meta,a,b) {
+  if (![a?.lon,a?.lat,b?.lon,b?.lat].every(Number.isFinite)) return null;
+  a=clampProfilePoint(meta,a); b=clampProfilePoint(meta,b);
+  return profileDistanceKm(a,b)>=DRAG_MIN_PROFILE_KM ? {a,b} : null;
+}
+export function translateProfile(meta,a,b,delta) {
+  const lon=Math.max(meta.lon_first-Math.min(a.lon,b.lon),Math.min(meta.lon_last-Math.max(a.lon,b.lon),delta.lon));
+  const lat=Math.max(meta.lat_first-Math.min(a.lat,b.lat),Math.min(meta.lat_last-Math.max(a.lat,b.lat),delta.lat));
+  return profilePair(meta,{lon:a.lon+lon,lat:a.lat+lat},{lon:b.lon+lon,lat:b.lat+lat});
+}

@@ -19,7 +19,8 @@ def run(browser, name, width, height, reduced=False):
     page.click("#btnStartScan")
     if not reduced: page.click("#scanPause")
     else: assert page.locator("#scanPlay").is_disabled()
-    assert page.locator("#btnDrawProfile").is_disabled()
+    assert not page.locator("#profileDragOverlay").is_visible()
+    assert all(x.is_disabled() for x in page.locator("[data-profile-preset]").all())
     get=lambda:page.evaluate("__DRAIN_OCEAN__.getState()")
     max_step=int(page.get_attribute("#scanSeek","max"))
     geometry=get()["scan"]["geometryId"]
@@ -65,13 +66,14 @@ def run(browser, name, width, height, reduced=False):
         }""")
         page.wait_for_function("!__DRAIN_OCEAN__.getState().scan.active",timeout=45000)
         samples=page.evaluate("window.__scanSamples")
-        assert min(samples) <= 22.0 and max(samples) >= 25.0 and len(set(samples))>8, samples
+        assert min(samples) <= 21.9 and max(samples) >= 25.0 and len(set(samples))>8, samples
+        assert sum(abs(x-21.9)<1e-6 for x in samples)>=10, "southern endpoint should remain readable"
         assert all(a>=b for a,b in zip(samples,samples[1:])), samples
         print(name,"continuous",len(samples),"samples",max(samples),min(samples),flush=True)
     else: page.click("#scanStop")
     assert get()["profileEndpoints"]==original and not get()["scan"]["visible"] and get()["view"]=="overview"
     # All exit paths restore the original custom line, including close and clear.
-    for exit_selector in ["#scanStop", "#btnCloseProfile", "#btnClearProfile"]:
+    for exit_selector in ["#scanStop", "#btnCloseProfile", "#btnHideProfile"]:
         if width<500: page.click("#mobilePanelToggle")
         page.click("#btnStartScan")
         page.locator(exit_selector).evaluate("(el)=>el.click()")

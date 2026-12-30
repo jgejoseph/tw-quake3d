@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="description" content="以 1:1 真實比例（垂直不放大）把台灣周圍的海水逐漸抽乾，直觀對照淺平的台灣海峽與東岸急墜數千公尺的大陸坡及海溝，並支援板塊邊界對照與自訂拉線剖面。">
+<meta name="description" content="以 1:1 真實比例（垂直不放大）把台灣周圍的海水逐漸抽乾，直觀對照淺平的台灣海峽與東岸急墜數千公尺的大陸坡及海溝，並支援板塊邊界對照與可拖曳地形剖面。">
 <meta name="theme-color" content="#0b0f17">
 <link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
 <title>把台灣周圍的海水抽乾（1:1 真實比例）· 3D 台灣地震時空圖譜</title>
@@ -250,23 +250,101 @@
   .view-btn small { font-weight: 400; font-size: 11px; color: var(--mute); }
   .view-btn.active small { color: #f4d399; }
 
-  /* Custom Profile Controls */
+  /* Direct map profile interaction */
   .profile-btns {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 6px;
   }
-  .profile-btns .full { grid-column: 1 / -1; }
-  #drawHint {
-    margin: 6px 0 0;
-    padding: 6px 8px;
-    border-radius: 6px;
-    background: rgba(143, 211, 236, 0.12);
-    border: 1px solid rgba(143, 211, 236, 0.35);
-    color: #cdeefa;
-    font-size: 11.5px;
-    line-height: 1.45;
+  .profile-btns button { min-height: 44px; }
+  .profile-btns button[aria-pressed="true"] {
+    background: var(--acc-bg);
+    border-color: var(--acc);
+    color: #fff2d6;
   }
+  .profile-btns .full { grid-column: 1 / -1; }
+  #profileDragOverlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9;
+    pointer-events: none;
+    touch-action: none;
+    overflow: hidden;
+  }
+  #profileDragOverlay[hidden] { display: none; }
+  .profile-handle, .profile-line-hit, .profile-drag-label {
+    position: absolute;
+    pointer-events: auto;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    border: 0;
+    background: none;
+  }
+  .profile-handle {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0;
+    transform: translate(-50%, -50%);
+    z-index: 3;
+    color: #221509;
+    font-weight: 800;
+    font-size: 12px;
+    text-shadow: none;
+    isolation: isolate;
+  }
+  .profile-handle::before {
+    content: "";
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #f0b849;
+    border: 2px solid #fff5ec;
+    box-shadow: 0 2px 5px rgba(0,0,0,.6);
+    position: absolute;
+    z-index: -1;
+  }
+  .profile-handle:hover:not(:disabled) { background: none; }
+  .profile-handle:active, .profile-line-hit:active { cursor: grabbing; }
+  .profile-line-hit {
+    height: 44px;
+    transform-origin: left center;
+    z-index: 1;
+    padding: 0;
+    border-radius: 0;
+  }
+  .profile-line-hit:hover:not(:disabled) { background: none; }
+  .profile-drag-label {
+    display: grid;
+    place-items: center;
+    min-height: 44px;
+    padding: 0 8px;
+    transform: translate(-50%, -50%);
+    z-index: 2;
+    color: #fff5ec;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-shadow: 0 1px 2px #0b0f17, 0 0 5px #0b0f17;
+  }
+  .profile-drag-label:hover:not(:disabled) { background: none; }
+  .profile-drag-label::before {
+    content: "";
+    position: absolute;
+    inset: 11px 0;
+    z-index: -1;
+    border: 1px solid #f0b849;
+    border-radius: 6px;
+    background: rgba(60, 41, 16, .94);
+    box-shadow: 0 2px 7px rgba(0,0,0,.35);
+  }
+  .profile-handle:focus-visible, .profile-drag-label:focus-visible,
+  .profile-line-hit:focus-visible { outline: 2px solid #fff5ec; outline-offset: 0; }
 
   /* Plate Controls */
   .toggle-row {
@@ -404,46 +482,6 @@
   #sources p { margin: 6px 0 0; }
   #sources a { color: #eee6da; }
 
-  /* Floating Draw-Mode Status Banner (stays visible even when mobile panel collapses) */
-  #drawBanner {
-    position: fixed;
-    top: calc(64px + env(safe-area-inset-top));
-    left: 50%;
-    transform: translateX(-50%);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: rgba(15, 22, 34, 0.94);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(143, 211, 236, 0.55);
-    border-radius: 999px;
-    padding: 6px 10px 6px 14px;
-    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
-    color: #dff4fc;
-    font-size: 12.5px;
-    font-weight: 600;
-    z-index: 15;
-    max-width: calc(100vw - 20px);
-  }
-  #drawBanner[hidden] { display: none; }
-  .draw-dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #8fd3ec;
-    flex: none;
-  }
-  #btnExitDraw {
-    padding: 4px 10px;
-    font-size: 11.5px;
-    border-radius: 999px;
-    background: rgba(240, 184, 73, 0.18);
-    border-color: rgba(240, 184, 73, 0.65);
-    color: #ffe3b0;
-    white-space: nowrap;
-  }
-  #btnExitDraw:hover { background: rgba(240, 184, 73, 0.30); }
-
   /* 2D Cross-Section Profile Card (Desktop bottom-right) */
   #profileCard {
     position: fixed;
@@ -501,8 +539,16 @@
   #scanSeek { width:100%; accent-color:#ff625e; margin:4px 0; }
   #scanNote { font-size:11px; color:var(--mute); margin:3px 0; }
   #mobilePanelToggle { display: none; }
+  #profileCard.profile-collapsed .profile-head { margin-bottom: 0; }
+  #profileCard.profile-collapsed #profileMeta,
+  #profileCard.profile-collapsed #profileScaleNote,
+  #profileCard.profile-collapsed #profileCanvas,
+  #profileCard.profile-collapsed #scanControls { display: none; }
+  #btnCloseProfile { min-height: 44px; }
+  #btnHideProfile { font-weight: 500; }
+  #btnStartScan { width: 100%; margin-top: 8px; min-height: 44px; }
 
-  @media (max-width: 760px) {
+  @media (max-width: 768px) {
     .topbar-card { padding: 6px 10px; gap: 7px; width: 100%; }
     .topbar-title { font-size: 13.5px; }
     .scale-badge { font-size: 10px; padding: 2px 6px; }
@@ -514,58 +560,77 @@
       bottom: calc(8px + env(safe-area-inset-bottom));
       width: auto;
       max-width: none;
-      max-height: 64vh;
+      max-height: 68vh;
+      max-height: 68dvh;
+      border-radius: 16px 16px 12px 12px;
+      z-index: 13;
     }
-    .panel-core { padding: 10px 12px 9px; }
+    .panel-core { padding: 0 12px 10px; }
     #depthValue { font-size: 21px; }
     .range-meta { display: none; }
+    #panel:not(.expanded) .slider-ticks { display: none; }
     .slider-ticks { margin-bottom: 7px; }
-    .btn-row button { padding: 6px 8px; font-size: 12px; }
-
+    #seaSlider { height: 24px; margin: 3px 0 7px; }
+    .btn-row button { min-height: 44px; padding: 6px 8px; font-size: 12px; }
     #mobilePanelToggle {
-      display: block;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
       width: 100%;
-      margin-top: 7px;
-      padding: 6px 8px;
-      font-size: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      border-color: rgba(255, 255, 255, 0.16);
+      min-height: 44px;
+      margin: 0;
+      padding: 3px 8px;
+      font-size: 11px;
+      color: var(--mute);
+      background: transparent;
+      border: 0;
+      touch-action: none;
+      cursor: ns-resize;
     }
+    #mobilePanelToggle::before {
+      content: "";
+      width: 34px;
+      height: 4px;
+      border-radius: 999px;
+      background: #9fb0c7;
+    }
+    #mobilePanelToggle:hover:not(:disabled) { background: transparent; }
     #panel:not(.expanded) .panel-scroll { display: none; }
     #panel.expanded .panel-scroll { display: block; padding: 10px 12px 14px; }
 
-    #drawBanner {
-      top: calc(56px + env(safe-area-inset-top));
-      left: calc(8px + env(safe-area-inset-left));
-      right: calc(8px + env(safe-area-inset-right));
-      transform: none;
-      border-radius: 10px;
-      justify-content: space-between;
-      padding: 7px 10px;
-      font-size: 12px;
-    }
     #profileCard {
       left: calc(8px + env(safe-area-inset-left));
       right: calc(8px + env(safe-area-inset-right));
       bottom: auto;
       top: calc(56px + env(safe-area-inset-top));
       width: auto;
-      padding: 8px 10px;
+      max-height: 28vh;
+      max-height: 28dvh;
+      padding: 6px 9px;
+      display: flex;
+      flex-direction: column;
+      overflow: auto;
     }
-    body.draw-mode #profileCard {
-      top: var(--profile-top-with-banner, calc(112px + env(safe-area-inset-top)));
-    }
-    #profileCanvas { height: 145px; }
-    body.scan-mode #profileCanvas { height: 115px; }
-    body.scan-mode #profileCard { padding:6px 9px; }
-    body.scan-mode #scanControls button { min-height:36px; padding:4px 6px; }
-    body.scan-mode #scanNote { margin:0; }
+    .profile-head { flex: none; margin-bottom: 3px; }
+    .profile-title { font-size: 12.5px; }
+    #profileMeta, .profile-scale-note { font-size: 10.5px; }
+    #profileCanvas { height: 145px; min-height: 80px; flex: 1 1 auto; }
+    #profileCard.profile-collapsed { overflow: hidden; padding: 2px 9px; }
+    body.scan-mode #profileCanvas { height: 90px; min-height: 70px; }
+    body.scan-mode #scanControls { margin-top: 3px; }
+    body.scan-mode #scanControls button { min-height: 36px; padding: 4px 6px; }
+    body.scan-mode #scanPosition { font-size: 11.5px; margin-bottom: 0; }
+    body.scan-mode #scanNote { margin: 0; font-size: 10px; }
+    body.scan-mode #scanSeek { margin: 1px 0; }
 
   }
 </style>
 </head>
 <body>
   <div id="viewport" aria-label="台灣周邊 1:1 地形與海水抽乾 3D 互動畫布"></div>
+  <div id="profileDragOverlay" aria-label="可拖曳剖面線"></div>
   <div id="loading">正在載入台灣陸地與海底地形資料（ETOPO 2022）…</div>
 
   <header class="topbar">
@@ -576,14 +641,9 @@
     </div>
   </header>
 
-  <div id="drawBanner" role="status" aria-live="polite" hidden>
-    <span class="draw-dot" aria-hidden="true"></span>
-    <span>拉線剖面模式中：點擊或拖曳 A→B</span>
-    <button id="btnExitDraw" type="button">結束拉線</button>
-  </div>
-
   <aside id="panel" aria-label="海水抽乾控制面板">
     <div class="panel-core">
+      <button id="mobilePanelToggle" type="button" aria-expanded="false" aria-controls="panelScroll">展開視角與說明 ▴</button>
       <div class="depth-row">
         <span class="depth-label">目前海平面高度</span>
         <span id="depthValue" aria-live="polite">0 m</span>
@@ -602,10 +662,9 @@
         <button id="btnPause" type="button" disabled>暫停</button>
         <button id="btnReset" type="button">重置</button>
       </div>
-      <button id="mobilePanelToggle" type="button" aria-expanded="false">展開視角與說明 ▴</button>
     </div>
 
-    <div class="panel-scroll">
+    <div class="panel-scroll" id="panelScroll">
       <section class="section" aria-label="關鍵深度說明">
         <div class="milestone-box">
           <div class="milestone-head">
@@ -634,15 +693,15 @@
         </div>
       </section>
 
-      <section class="section" aria-label="自訂拉線剖面">
-        <h2 class="section-title">自訂拉線剖面（即時連動水位）</h2>
+      <section class="section" aria-label="剖面">
+        <h2 class="section-title">剖面</h2>
         <div class="profile-btns">
-          <button id="btnDrawProfile" type="button" class="full" aria-pressed="false">開啟拉線剖面</button>
-          <button id="btnExampleProfile" type="button">範例：台中—花蓮</button>
-          <button id="btnClearProfile" type="button">清除／收起</button>
+          <button type="button" data-profile-preset="north" aria-pressed="false">北部</button>
+          <button type="button" data-profile-preset="central" aria-pressed="true">中部</button>
+          <button type="button" data-profile-preset="south" aria-pressed="false">南部</button>
+          <button id="btnHideProfile" type="button" class="full">隱藏剖面線</button>
         </div>
-        <button id="btnStartScan" class="full" type="button" style="width:100%;margin-top:8px">自動掃描（北→南）</button>
-        <p id="drawHint" hidden>拉線模式已開啟（已暫停旋轉）：在 3D 地形上點選兩點或按住拖曳，即可拉出 A → B 剖面切線。</p>
+        <button id="btnStartScan" type="button">自動掃描（北→南）</button>
       </section>
 
       <section class="section" aria-label="板塊色塊標示">
@@ -687,7 +746,7 @@
         </details>
         <details>
           <summary>想看清楚海溝的形狀，要怎麼看？</summary>
-          <p>可以選「低空斜看東岸陡坡」、按「自動掃描（北→南）」，或自己拉一條剖面線看剖面圖。2D 剖面圖的縱向比例會依圖表大小調整，並標示實際垂直放大倍率。</p>
+          <p>可以選「低空斜看東岸陡坡」、按「自動掃描（北→南）」，或直接拖曳地圖上剖面線兩端（A／B），也可拖曳整條線切換位置。2D 剖面圖的縱向比例會依圖表大小調整，並標示實際垂直放大倍率。</p>
         </details>
         <details>
           <summary>為什麼有些地方抽乾後還是藍色？</summary>
@@ -712,7 +771,7 @@
         <div id="profileMeta"></div>
         <div id="profileScaleNote" class="profile-scale-note">縱軸已放大以利閱讀（3D 地形為 1:1 真實比例）</div>
       </div>
-      <button id="btnCloseProfile" type="button">收起</button>
+      <button id="btnCloseProfile" type="button" aria-expanded="true" aria-controls="profileCanvas">收起</button>
     </div>
     <canvas id="profileCanvas" aria-label="A 到 B 地形高程與目前海平面深度剖面圖"></canvas>
     <div id="scanControls" hidden>
@@ -727,6 +786,39 @@
     </div>
   </section>
 
+  <script>
+    (() => {
+      const grip = document.getElementById("mobilePanelToggle");
+      const panel = document.getElementById("panel");
+      let start = null, consumed = false, lastSwipe = -Infinity;
+      grip.addEventListener("pointerdown", e => {
+        if (!e.isPrimary || e.button !== 0) return;
+        start = {id:e.pointerId,y:e.clientY};
+        consumed = false;
+        grip.setPointerCapture(e.pointerId);
+      });
+      grip.addEventListener("pointerup", e => {
+        if (!start || e.pointerId !== start.id) return;
+        const delta = e.clientY-start.y;
+        start = null;
+        if (Math.abs(delta) < 35) return;
+        consumed = true;
+        lastSwipe = performance.now();
+        const wantOpen = delta < 0;
+        if (panel.classList.contains("expanded") !== wantOpen) {
+          grip.dispatchEvent(new MouseEvent("click",{bubbles:true}));
+        }
+      });
+      grip.addEventListener("pointercancel", () => {start = null;consumed = false;});
+      grip.addEventListener("click", e => {
+        if (e.isTrusted && consumed && performance.now() - lastSwipe < 700) {
+          consumed = false;
+          e.preventDefault();
+          e.stopImmediatePropagation();
+        }
+      }, true);
+    })();
+  </script>
   <script type="module" src="./assets/drain-ocean.js"></script>
 </body>
 </html>

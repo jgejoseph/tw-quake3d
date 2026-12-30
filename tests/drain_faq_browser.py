@@ -44,7 +44,7 @@ with sync_playwright() as p:
         for word in ('613 公里','6,838 公尺','1.1%','陸地 ×15、海底 ×5','自動掃描','垂直放大倍率','外海相連'):
             assert word in text
         assert page.evaluate('document.documentElement.scrollWidth === innerWidth')
-        page.click('#btnExampleProfile')
+        page.click('[data-profile-preset=central]')
         page.wait_for_selector('#profileCard')
         note = page.locator('#profileScaleNote').text_content()
         multiplier = float(re.search(r'×([\d.]+)',note)[1])
