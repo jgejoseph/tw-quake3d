@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="以 1:1 真實比例（垂直不放大）把台灣周圍的海水逐漸抽乾，直觀對照淺平的台灣海峽與東岸急墜數千公尺的大陸坡及海溝，並支援板塊邊界對照與自訂拉線剖面。">
+<meta name="theme-color" content="#0b0f17">
+<link rel="icon" type="image/png" sizes="64x64" href="./assets/favicon.png">
+<title>把台灣周圍的海水抽乾（1:1 真實比例）· 3D 台灣地震時空圖譜</title>
+<style>
+  :root {
+    --bg: #0b0f17;
+    --panel: rgba(15, 20, 31, 0.90);
+    --border: rgba(148, 163, 184, 0.22);
+    --fg: #dde3ee;
+    --mute: #9fb0c7;
+    --acc: #f0b849;
+    --acc-bg: rgba(240, 184, 73, 0.16);
+    --focus: #f0b849;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Noto Sans CJK TC", "Microsoft JhengHei", system-ui, sans-serif;
+    overflow: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  #viewport {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+  }
+  #loading {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(11, 15, 23, 0.92);
+    color: var(--fg);
+    font-size: 15px;
+    z-index: 50;
+  }
+  #loading[hidden] { display: none; }
+
+  .topbar {
+    position: fixed;
+    top: calc(12px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    right: calc(12px + env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    pointer-events: none;
+    z-index: 12;
+  }
+  .topbar-card {
+    pointer-events: auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+    max-width: 100%;
+  }
+  .back-link {
+    color: var(--acc);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .back-link:hover { text-decoration: underline; }
+  .topbar-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.25;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .scale-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #ffe3b0;
+    background: var(--acc-bg);
+    border: 1px solid rgba(240, 184, 73, 0.4);
+    border-radius: 999px;
+    padding: 2px 8px;
+    white-space: nowrap;
+  }
+
+  #panel {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    left: calc(12px + env(safe-area-inset-left));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: 332px;
+    max-width: calc(100vw - 24px);
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.48);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    z-index: 10;
+  }
+  .panel-core {
+    padding: 13px 15px 11px;
+    border-bottom: 1px solid var(--border);
+    flex: none;
+  }
+  .panel-scroll {
+    padding: 11px 15px 15px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .depth-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 4px;
+  }
+  .depth-label { font-size: 12px; color: var(--mute); }
+  #depthValue {
+    font-size: 25px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: #ffffff;
+  }
+  .range-meta { font-size: 11px; color: var(--mute); margin-bottom: 5px; }
+  #seaSlider {
+    width: 100%;
+    height: 6px;
+    accent-color: var(--acc);
+    cursor: pointer;
+    margin: 4px 0;
+  }
+  .slider-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10.5px;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 9px;
+  }
+  .slider-ticks button {
+    background: none;
+    border: 0;
+    padding: 2px 3px;
+    color: var(--mute);
+    font-size: 10.5px;
+    cursor: pointer;
+    border-radius: 4px;
+  }
+  .slider-ticks button:hover {
+    color: var(--fg);
+    background: rgba(255, 255, 255, 0.08);
+  }
+
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1.25fr 1fr 1fr;
+    gap: 6px;
+  }
+  button {
+    font: inherit;
+    font-size: 12.2px;
+    font-weight: 600;
+    color: var(--fg);
+    background: #1c2638;
+    border: 1px solid #33435e;
+    border-radius: 7px;
+    padding: 7px 9px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, opacity 0.15s;
+  }
+  button:hover:not(:disabled) {
+    background: #25334a;
+    border-color: #5b7299;
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.primary {
+    background: #c98620;
+    border-color: #e6a43b;
+    color: #0b0f17;
+  }
+  button.primary:hover:not(:disabled) { background: #df9a30; }
+  button.active {
+    background: var(--acc-bg);
+    border-color: var(--acc);
+    color: #fff2d6;
+  }
+  button:focus-visible, input:focus-visible, summary:focus-visible, a:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  .section { margin-bottom: 13px; }
+  .section-title {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--mute);
+    letter-spacing: 0.04em;
+    margin: 0 0 6px;
+  }
+
+  .milestone-box {
+    background: rgba(240, 184, 73, 0.08);
+    border: 1px solid rgba(240, 184, 73, 0.26);
+    border-radius: 8px;
+    padding: 9px 11px;
+  }
+  .milestone-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 3px;
+  }
+  #milestoneTitle { font-size: 13px; font-weight: 700; color: #ffe2ad; }
+  #milestoneRange { font-size: 11px; color: var(--mute); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  #milestoneDesc { margin: 0; font-size: 12px; line-height: 1.5; color: var(--fg); }
+
+  .view-grid { display: grid; grid-template-columns: 1fr; gap: 5px; }
+  .view-btn {
+    text-align: left;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+  }
+  .view-btn small { font-weight: 400; font-size: 11px; color: var(--mute); }
+  .view-btn.active small { color: #f4d399; }
+
+  /* Custom Profile Controls */
+  .profile-btns {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  .profile-btns .full { grid-column: 1 / -1; }
+  #drawHint {
+    margin: 6px 0 0;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: rgba(143, 211, 236, 0.12);
+    border: 1px solid rgba(143, 211, 236, 0.35);
+    color: #cdeefa;
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  /* Plate Controls */
+  .toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 10px;
+    cursor: pointer;
+    font-size: 12.8px;
+    font-weight: 600;
+  }
+  .toggle-row input {
+    width: 17px;
+    height: 17px;
+    accent-color: var(--acc);
+    cursor: pointer;
+    flex: none;
+  }
+  #plateLegend {
+    margin-top: 7px;
+    padding: 8px 10px;
+    background: rgba(11, 15, 23, 0.55);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 11.5px;
+    line-height: 1.5;
+  }
+  .plate-item { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .swatch-dot { width: 10px; height: 10px; border-radius: 50%; flex: none; }
+  .swatch-dash { width: 16px; height: 0; border-top: 2.5px dashed #f0b849; flex: none; }
+  .plate-note { margin: 5px 0 0; font-size: 10.8px; color: var(--mute); }
+
+  /* Geological Relief Legend + Remaining Seawater Swatch */
+  .legend-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .water-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 7px;
+    border-radius: 5px;
+    background: rgba(16, 59, 99, 0.35);
+    border: 1px solid rgba(143, 211, 236, 0.45);
+    font-size: 10.8px;
+    color: #d6effa;
+    white-space: nowrap;
+    flex: none;
+  }
+  .water-swatch {
+    width: 11px;
+    height: 11px;
+    border-radius: 2px;
+    background: #103b63;
+    border: 1px solid #8fd3ec;
+    flex: none;
+  }
+  .grad-bar {
+    flex: 1;
+    height: 10px;
+    border-radius: 4px;
+    background: linear-gradient(90deg,
+      #dfd1b4 0%,
+      #ccb68f 16%,
+      #b89468 30%,
+      #9e6d4b 48%,
+      #7d5243 66%,
+      #5a4858 84%,
+      #3c354c 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.16);
+  }
+  .grad-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--mute);
+    margin-top: 4px;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend-sub { font-size: 10.8px; color: var(--mute); margin: 4px 0 0; line-height: 1.45; }
+
+  #sources {
+    border-top: 1px solid var(--border);
+    padding-top: 9px;
+    font-size: 11.2px;
+    color: var(--mute);
+    line-height: 1.5;
+  }
+  #sources summary {
+    cursor: pointer;
+    font-size: 12.2px;
+    font-weight: 600;
+    color: var(--fg);
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 0;
+  }
+  #sources summary::-webkit-details-marker { display: none; }
+  #sources summary::after { content: "▾"; color: var(--mute); transition: transform 0.15s; }
+  #sources[open] summary::after { transform: rotate(180deg); }
+  #sources p { margin: 6px 0 0; }
+  #sources a { color: #eee6da; }
+
+  /* Floating Draw-Mode Status Banner (stays visible even when mobile panel collapses) */
+  #drawBanner {
+    position: fixed;
+    top: calc(64px + env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: rgba(15, 22, 34, 0.94);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(143, 211, 236, 0.55);
+    border-radius: 999px;
+    padding: 6px 10px 6px 14px;
+    box-shadow: 0 6px 22px rgba(0, 0, 0, 0.48);
+    color: #dff4fc;
+    font-size: 12.5px;
+    font-weight: 600;
+    z-index: 15;
+    max-width: calc(100vw - 20px);
+  }
+  #drawBanner[hidden] { display: none; }
+  .draw-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #8fd3ec;
+    flex: none;
+  }
+  #btnExitDraw {
+    padding: 4px 10px;
+    font-size: 11.5px;
+    border-radius: 999px;
+    background: rgba(240, 184, 73, 0.18);
+    border-color: rgba(240, 184, 73, 0.65);
+    color: #ffe3b0;
+    white-space: nowrap;
+  }
+  #btnExitDraw:hover { background: rgba(240, 184, 73, 0.30); }
+
+  /* 2D Cross-Section Profile Card (Desktop bottom-right) */
+  #profileCard {
+    position: fixed;
+    right: calc(14px + env(safe-area-inset-right));
+    bottom: calc(14px + env(safe-area-inset-bottom));
+    width: min(560px, calc(100vw - 372px));
+    background: var(--panel);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.52);
+    padding: 10px 12px 10px;
+    z-index: 11;
+  }
+  #profileCard[hidden] { display: none; }
+  .profile-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+  .profile-title {
+    font-size: 13px;
+    font-weight: 700;
+    color: #fff2d6;
+  }
+  #profileMeta {
+    font-size: 11px;
+    color: var(--mute);
+    font-variant-numeric: tabular-nums;
+  }
+  .profile-scale-note {
+    font-size: 10.5px;
+    color: #b7c6db;
+    margin-top: 2px;
+  }
+  #btnCloseProfile {
+    padding: 3px 8px;
+    font-size: 11.5px;
+  }
+  #profileCanvas {
+    display: block;
+    width: 100%;
+    height: 190px;
+    border-radius: 7px;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+  }
+
+  #mobilePanelToggle { display: none; }
+
+  @media (max-width: 760px) {
+    .topbar-card { padding: 6px 10px; gap: 7px; width: 100%; }
+    .topbar-title { font-size: 13.5px; }
+    .scale-badge { font-size: 10px; padding: 2px 6px; }
+
+    #panel {
+      top: auto;
+      left: calc(8px + env(safe-area-inset-left));
+      right: calc(8px + env(safe-area-inset-right));
+      bottom: calc(8px + env(safe-area-inset-bottom));
+      width: auto;
+      max-width: none;
+      max-height: 64vh;
+    }
+    .panel-core { padding: 10px 12px 9px; }
+    #depthValue { font-size: 21px; }
+    .range-meta { display: none; }
+    .slider-ticks { margin-bottom: 7px; }
+    .btn-row button { padding: 6px 8px; font-size: 12px; }
+
+    #mobilePanelToggle {
+      display: block;
+      width: 100%;
+      margin-top: 7px;
+      padding: 6px 8px;
+      font-size: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+    #panel:not(.expanded) .panel-scroll { display: none; }
+    #panel.expanded .panel-scroll { display: block; padding: 10px 12px 14px; }
+
+    #drawBanner {
+      top: calc(56px + env(safe-area-inset-top));
+      left: calc(8px + env(safe-area-inset-left));
+      right: calc(8px + env(safe-area-inset-right));
+      transform: none;
+      border-radius: 10px;
+      justify-content: space-between;
+      padding: 7px 10px;
+      font-size: 12px;
+    }
+    #profileCard {
+      left: calc(8px + env(safe-area-inset-left));
+      right: calc(8px + env(safe-area-inset-right));
+      bottom: auto;
+      top: calc(56px + env(safe-area-inset-top));
+      width: auto;
+      padding: 8px 10px;
+    }
+    body.draw-mode #profileCard {
+      top: var(--profile-top-with-banner, calc(112px + env(safe-area-inset-top)));
+    }
+    #profileCanvas { height: 145px; }
+  }
+</style>
+</head>
+<body>
+  <div id="viewport" aria-label="台灣周邊 1:1 地形與海水抽乾 3D 互動畫布"></div>
+  <div id="loading">正在載入台灣陸地與海底地形資料（ETOPO 2022）…</div>
+
+  <header class="topbar">
+    <div class="topbar-card">
+      <a class="back-link" href="./index.html">← 返回圖譜</a>
+      <h1 class="topbar-title">把台灣周圍的海水抽乾</h1>
+      <span class="scale-badge">1:1 真實比例</span>
+    </div>
+  </header>
+
+  <div id="drawBanner" role="status" aria-live="polite" hidden>
+    <span class="draw-dot" aria-hidden="true"></span>
+    <span>拉線剖面模式中：點擊或拖曳 A→B</span>
+    <button id="btnExitDraw" type="button">結束拉線</button>
+  </div>
+
+  <aside id="panel" aria-label="海水抽乾控制面板">
+    <div class="panel-core">
+      <div class="depth-row">
+        <span class="depth-label">目前海平面高度</span>
+        <span id="depthValue" aria-live="polite">0 m</span>
+      </div>
+      <div class="range-meta">垂直比例 1×（無放大）· 資料高程 -6,838 m ～ +3,624 m</div>
+      <input id="seaSlider" type="range" min="0" max="1000" step="1" value="0" aria-label="海平面下降深度滑桿（非線性刻度，前段 0 至 -200 公尺細緻調整）" />
+      <div class="slider-ticks" aria-label="快速跳轉深度">
+        <button type="button" data-depth="0">0 m</button>
+        <button type="button" data-depth="-100">-100 m</button>
+        <button type="button" data-depth="-200">-200 m</button>
+        <button type="button" data-depth="-2000">-2 km</button>
+        <button type="button" data-depth="-6000">-6 km</button>
+      </div>
+      <div class="btn-row">
+        <button id="btnPlay" type="button" class="primary">自動抽乾</button>
+        <button id="btnPause" type="button" disabled>暫停</button>
+        <button id="btnReset" type="button">重置</button>
+      </div>
+      <button id="mobilePanelToggle" type="button" aria-expanded="false">展開視角與說明 ▴</button>
+    </div>
+
+    <div class="panel-scroll">
+      <section class="section" aria-label="關鍵深度說明">
+        <div class="milestone-box">
+          <div class="milestone-head">
+            <span id="milestoneTitle">現今海平面</span>
+            <span id="milestoneRange">0 m</span>
+          </div>
+          <p id="milestoneDesc">海平面維持現狀。台灣西側的台灣海峽水深大多不到百公尺，東岸外海卻在短短數十公里內急降數千公尺。</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="預設視角切換">
+        <h2 class="section-title">預設視角（可拖曳旋轉／縮放）</h2>
+        <div class="view-grid">
+          <button type="button" class="view-btn active" data-view="overview" aria-pressed="true">
+            <span>全島俯瞰</span>
+            <small>台灣海峽與東岸全景</small>
+          </button>
+          <button type="button" class="view-btn" data-view="east-slope" aria-pressed="false">
+            <span>低空斜看東岸陡坡</span>
+            <small>貼近花蓮、台東外海急降</small>
+          </button>
+          <button type="button" class="view-btn" data-view="ew-profile" aria-pressed="false">
+            <span>東西向 1:1 剖面視角</span>
+            <small>平視對照西淺東深</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="section" aria-label="自訂拉線剖面">
+        <h2 class="section-title">自訂拉線剖面（即時連動水位）</h2>
+        <div class="profile-btns">
+          <button id="btnDrawProfile" type="button" class="full" aria-pressed="false">開啟拉線剖面</button>
+          <button id="btnExampleProfile" type="button">範例：台中—花蓮</button>
+          <button id="btnClearProfile" type="button">清除／收起</button>
+        </div>
+        <p id="drawHint" hidden>拉線模式已開啟（已暫停旋轉）：在 3D 地形上點選兩點或按住拖曳，即可拉出 A → B 剖面切線。</p>
+      </section>
+
+      <section class="section" aria-label="板塊色塊標示">
+        <h2 class="section-title">板塊對照（輕量邊界）</h2>
+        <label class="toggle-row" for="plateToggle">
+          <span>板塊邊界與淡色標示</span>
+          <input id="plateToggle" type="checkbox" />
+        </label>
+        <div id="plateLegend" hidden>
+          <div class="plate-item"><span class="swatch-dot" style="background:#64a8e8"></span><span>歐亞大陸板塊（西側／北側・淡藍洗色）</span></div>
+          <div class="plate-item"><span class="swatch-dot" style="background:#e8875a"></span><span>菲律賓海板塊（東側／東南側・淡橘洗色）</span></div>
+          <div class="plate-item"><span class="swatch-dash"></span><span>花東縱谷／碰撞帶（琥珀金虛線示意）</span></div>
+          <p class="plate-note">琉球海溝（藍線帶齒）與馬尼拉海溝（橘線帶齒）取自 PB2002 全球尺度資料，台灣附近交界僅供教學示意。</p>
+        </div>
+      </section>
+
+      <section class="section" aria-label="露出海床地質浮雕色階">
+        <h2 class="section-title">露出海床地質色階與剩餘海水</h2>
+        <div class="legend-row">
+          <span class="water-chip"><span class="water-swatch" aria-hidden="true"></span>剩餘海水</span>
+          <div class="grad-bar" aria-hidden="true"></div>
+        </div>
+        <div class="grad-labels">
+          <span>0 m 暖砂</span>
+          <span>-120 m</span>
+          <span>-1 km 赤陶</span>
+          <span>-4.5 km</span>
+          <span>-6.8 km 紫岩</span>
+        </div>
+        <p class="legend-sub">藍色僅代表尚未抽乾的海水（附淡青白水線）；已露出海床為全霧面地質色階，並保留淡金 0 m 現今海岸線。</p>
+      </section>
+
+      <details id="sources">
+        <summary>關於與資料來源</summary>
+        <p><b>地形</b>：NOAA NCEI (2022) ETOPO 2022 15 Arc-Second Global Relief Model（本站取樣間距約 1.85 公里一格），<a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">doi:10.25921/fd45-gt74</a>（CC0；不可用於導航）。</p>
+        <p><b>板塊邊界與分區</b>：PB2002（Bird, 2003, doi:10.1029/2001GC000252），GeoJSON 由 Hugo Ahlenius、Nordpil 與 Peter Bird 提供，<a href="https://github.com/fraxen/tectonicplates" target="_blank" rel="noopener">fraxen/tectonicplates</a>，授權 ODC-BY 1.0。全球尺度，台灣附近僅供示意。</p>
+        <p><b>程式庫</b>：three.js（MIT）。</p>
+        <p>本站資料為個人整理自中央氣象署等官方與學術機構的公開資料，經程式轉換與視覺化處理，可能有擷取、轉換或更新延遲上的誤差，並非官方正式發布。內容僅供學習與參考，請勿作為防災決策、工程設計、學術引用或任何正式用途的依據；正式資訊請以中央氣象署（<a href="https://scweb.cwa.gov.tw/" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/</a>）公告為準。</p>
+      </details>
+    </div>
+  </aside>
+
+  <section id="profileCard" aria-label="2D 地形深度剖面圖" hidden>
+    <div class="profile-head">
+      <div>
+        <div class="profile-title">地形深度剖面（A → B）</div>
+        <div id="profileMeta"></div>
+        <div class="profile-scale-note">縱軸已放大以利閱讀（3D 地形為 1:1 真實比例）</div>
+      </div>
+      <button id="btnCloseProfile" type="button">收起</button>
+    </div>
+    <canvas id="profileCanvas" aria-label="A 到 B 地形高程與目前海平面深度剖面圖"></canvas>
+  </section>
+
+  <script type="module" src="./assets/drain-ocean.js"></script>
+</body>
+</html>
