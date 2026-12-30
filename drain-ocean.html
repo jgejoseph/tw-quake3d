@@ -355,6 +355,31 @@
   }
   .legend-sub { font-size: 10.8px; color: var(--mute); margin: 4px 0 0; line-height: 1.45; }
 
+  /* Educational FAQ: independent native disclosure controls, closed initially. */
+  #drainFaq { border-top: 1px solid var(--border); padding-top: 10px; }
+  #drainFaq details {
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    margin: 6px 0;
+    padding: 0 9px;
+    background: rgba(255, 255, 255, .025);
+  }
+  #drainFaq summary {
+    cursor: pointer;
+    color: var(--fg);
+    font-weight: 600;
+    font-size: 12.2px;
+    line-height: 1.5;
+    padding: 9px 0;
+    overflow-wrap: anywhere;
+  }
+  #drainFaq p {
+    color: var(--mute);
+    font-size: 12px;
+    line-height: 1.65;
+    margin: 0 0 10px;
+  }
+
   #sources {
     border-top: 1px solid var(--border);
     padding-top: 9px;
@@ -468,6 +493,13 @@
     border: 1px solid rgba(148, 163, 184, 0.18);
   }
 
+  #scanControls[hidden] { display:none; }
+  #scanControls { margin-top: 7px; }
+  #scanControls .scan-row { display:flex; gap:6px; align-items:center; justify-content:space-between; }
+  #scanControls button { min-height:36px; flex:1; }
+  #scanPosition { display:block; color:#ff9892; font-weight:650; font-size:13px; margin-bottom:3px; }
+  #scanSeek { width:100%; accent-color:#ff625e; margin:4px 0; }
+  #scanNote { font-size:11px; color:var(--mute); margin:3px 0; }
   #mobilePanelToggle { display: none; }
 
   @media (max-width: 760px) {
@@ -524,6 +556,11 @@
       top: var(--profile-top-with-banner, calc(112px + env(safe-area-inset-top)));
     }
     #profileCanvas { height: 145px; }
+    body.scan-mode #profileCanvas { height: 115px; }
+    body.scan-mode #profileCard { padding:6px 9px; }
+    body.scan-mode #scanControls button { min-height:36px; padding:4px 6px; }
+    body.scan-mode #scanNote { margin:0; }
+
   }
 </style>
 </head>
@@ -604,6 +641,7 @@
           <button id="btnExampleProfile" type="button">範例：台中—花蓮</button>
           <button id="btnClearProfile" type="button">清除／收起</button>
         </div>
+        <button id="btnStartScan" class="full" type="button" style="width:100%;margin-top:8px">自動掃描（北→南）</button>
         <p id="drawHint" hidden>拉線模式已開啟（已暫停旋轉）：在 3D 地形上點選兩點或按住拖曳，即可拉出 A → B 剖面切線。</p>
       </section>
 
@@ -637,6 +675,26 @@
         <p class="legend-sub">藍色僅代表尚未抽乾的海水（附淡青白水線）；已露出海床為全霧面地質色階，並保留淡金 0 m 現今海岸線。</p>
       </section>
 
+      <section id="drainFaq" class="section" aria-labelledby="drainFaqTitle">
+        <h2 id="drainFaqTitle" class="section-title">常見問題</h2>
+        <details>
+          <summary>東部明明有很深的海溝，為什麼側面看起來是扁的？</summary>
+          <p>因為這頁用 1:1 真實比例。本圖地形資料的東西寬約 613 公里、最深處約 6.8 公里（6,838 公尺），深度只占全寬約 1.1%。在數百公里的尺度下，真實地表的起伏本來就顯得相對平坦。</p>
+        </details>
+        <details>
+          <summary>那為什麼首頁 3D 地震圖看起來很立體？</summary>
+          <p>首頁預設為了看清楚地形，把高度放大了：陸地 ×15、海底 ×5。這頁刻意不放大，讓你看到真實比例的樣子。</p>
+        </details>
+        <details>
+          <summary>想看清楚海溝的形狀，要怎麼看？</summary>
+          <p>可以選「低空斜看東岸陡坡」、按「自動掃描（北→南）」，或自己拉一條剖面線看剖面圖。2D 剖面圖的縱向比例會依圖表大小調整，並標示實際垂直放大倍率。</p>
+        </details>
+        <details>
+          <summary>為什麼有些地方抽乾後還是藍色？</summary>
+          <p>那裡比目前的水位還低，而且跟外海相連，海水還沒抽到那個深度。</p>
+        </details>
+      </section>
+
       <details id="sources">
         <summary>關於與資料來源</summary>
         <p><b>地形</b>：NOAA NCEI (2022) ETOPO 2022 15 Arc-Second Global Relief Model（本站取樣間距約 1.85 公里一格），<a href="https://doi.org/10.25921/fd45-gt74" target="_blank" rel="noopener">doi:10.25921/fd45-gt74</a>（CC0；不可用於導航）。</p>
@@ -650,13 +708,23 @@
   <section id="profileCard" aria-label="2D 地形深度剖面圖" hidden>
     <div class="profile-head">
       <div>
-        <div class="profile-title">地形深度剖面（A → B）</div>
+        <div id="profileTitle" class="profile-title">地形深度剖面（A → B）</div>
         <div id="profileMeta"></div>
-        <div class="profile-scale-note">縱軸已放大以利閱讀（3D 地形為 1:1 真實比例）</div>
+        <div id="profileScaleNote" class="profile-scale-note">縱軸已放大以利閱讀（3D 地形為 1:1 真實比例）</div>
       </div>
       <button id="btnCloseProfile" type="button">收起</button>
     </div>
     <canvas id="profileCanvas" aria-label="A 到 B 地形高程與目前海平面深度剖面圖"></canvas>
+    <div id="scanControls" hidden>
+      <output id="scanPosition" for="scanSeek"></output>
+      <input id="scanSeek" type="range" min="0" max="76" step="1" value="0" aria-label="北南掃描目前位置（北向南）">
+      <div class="scan-row">
+        <button id="scanPlay" type="button">播放</button>
+        <button id="scanPause" type="button">暫停</button>
+        <button id="scanStop" type="button">停止</button>
+      </div>
+      <p id="scanNote">約每 5 km 取樣 · 北 25.3° → 南 21.9° · 約 20 秒</p>
+    </div>
   </section>
 
   <script type="module" src="./assets/drain-ocean.js"></script>

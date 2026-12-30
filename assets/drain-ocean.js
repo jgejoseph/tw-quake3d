@@ -1,4 +1,4 @@
-import { buildOceanThresholds, encodeOceanThresholds, sampleElevationBilinear } from "./drain-ocean-math.mjs";
+import { buildOceanThresholds, encodeOceanThresholds, sampleElevationBilinear, SCAN_STEPS, SCAN_DURATION_MS, scanSlice } from "./drain-ocean-math.mjs";
 /**
  * @license
  * Copyright 2010-2024 Three.js Authors
@@ -15389,6 +15389,8 @@ function Ds(i, t, e, n) {
   const a = i.getContext("2d");
   a.setTransform(r, 0, 0, r, 0, 0);
   const l = 54, c = 16, u = 16, f = 26, d = Math.max(10, s - l - c), m = Math.max(10, o - u - f), _ = 4e3, v = -7e3, p = (w) => l + w / Math.max(1e-6, t.totalKm) * d, h = (w) => u + (_ - w) / (_ - v) * m;
+  const note = document.getElementById("profileScaleNote");
+  if (note) note.textContent = `剖面縱向約 ×${(m * t.totalKm / (d * 11)).toFixed(1)}（3D 地形仍為 1:1）`;
   a.fillStyle = "#0c111b", a.fillRect(0, 0, s, o), a.font = '10.5px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif', a.textAlign = "right", a.textBaseline = "middle";
   for (const w of [4e3, 2e3, 0, -2e3, -4e3, -6e3]) {
     const D = h(w);
@@ -15434,8 +15436,10 @@ function Ds(i, t, e, n) {
 }
 async function Am() {
   const i = document.getElementById("viewport"), t = document.getElementById("loading"), e = document.getElementById("depthValue"), n = document.getElementById("seaSlider"), r = document.getElementById("btnPlay"), s = document.getElementById("btnPause"), o = document.getElementById("btnReset"), a = document.getElementById("milestoneRange"), l = document.getElementById("milestoneTitle"), c = document.getElementById("milestoneDesc"), u = document.getElementById("plateToggle"), f = document.getElementById("plateLegend"), d = Array.from(document.querySelectorAll("[data-view]")), m = document.getElementById("panel"), _ = document.getElementById("mobilePanelToggle"), v = document.getElementById("btnDrawProfile"), p = document.getElementById("btnExampleProfile"), h = document.getElementById("btnClearProfile"), A = document.getElementById("drawHint"), b = document.getElementById("profileCard"), E = document.getElementById("profileCanvas"), O = document.getElementById("profileMeta"), C = document.getElementById("btnCloseProfile"), w = document.getElementById("drawBanner"), D = document.getElementById("btnExitDraw");
+  let scanActive = false;
   _ && m && _.addEventListener("click", () => {
     const y = m.classList.toggle("expanded");
+    if (scanActive) stopScan();
     _.setAttribute("aria-expanded", String(y)), _.textContent = y ? "收合面板 ▾" : "展開視角與說明 ▴";
   });
   const [S, M, P, X] = await Promise.all([
@@ -15684,7 +15688,97 @@ async function Am() {
     for (const point of se.points) point.oceanThreshold = sampleElevationBilinear(oceanThresholds, S, point.lon, point.lat);
     Nn(y, R), b && (b.hidden = !1), Ds(E, se, it, O);
   }
+  // Persistent single red strip; only its Z position changes per slice.
+  const scanStart = document.getElementById("btnStartScan"), scanControls = document.getElementById("scanControls"),
+    scanSeek = document.getElementById("scanSeek"), scanPosition = document.getElementById("scanPosition"),
+    scanPlay = document.getElementById("scanPlay"), scanPause = document.getElementById("scanPause"),
+    scanStop = document.getElementById("scanStop"), scanNote = document.getElementById("scanNote"),
+    profileTitle = document.getElementById("profileTitle");
+  const initialSlice = scanSlice(S, 0);
+  const scanGeometry = new er(initialSlice.totalKm, 3, 1, 1);
+  scanGeometry.rotateX(-Math.PI / 2);
+  const scanLine = new Ie(scanGeometry, new $i({color:0xff3c38, transparent:true, opacity:1, depthTest:false, depthWrite:false, side:Be}));
+  scanLine.position.set((Ke(initialSlice.a.lon)+Ke(initialSlice.b.lon))/2, 5, Ze(initialSlice.lat));
+  scanLine.renderOrder = 20; scanLine.visible = false; Tt.add(scanLine);
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let scanPlaying = false, scanIndex = 0, scanElapsed = 0, scanLastTime = null, scanEndAt = null, savedProfile = null, savedCamera = null, scanInfo = null;
+  scanSeek.max = String(SCAN_STEPS);
+  function updateScanButtons() {
+    scanPlay.disabled = scanPlaying || reducedMotion.matches;
+    scanPause.disabled = !scanPlaying;
+    scanNote.textContent = reducedMotion.matches ? "已啟用減少動態效果：請手動拖動滑桿。" : "約每 5 km 取樣 · 北 25.3° → 南 21.9° · 約 20 秒";
+  }
+  function showScanSlice(index) {
+    scanInfo = scanSlice(S, index); scanIndex = scanInfo.step;
+    scanLine.position.z = Ze(scanInfo.lat);
+    se = Mm(H, S, scanInfo.a, scanInfo.b, 220);
+    for (const point of se.points) point.oceanThreshold = sampleElevationBilinear(oceanThresholds, S, point.lon, point.lat);
+    scanSeek.value = String(scanIndex);
+    scanPosition.textContent = `北緯 ${scanInfo.lat.toFixed(2)}° · 約近 ${scanInfo.city}`;
+    scanSeek.setAttribute("aria-valuetext", scanPosition.textContent);
+    Ds(E, se, it, O);
+  }
+  function stopScan() {
+    if (!scanActive) return false;
+    scanPlaying = false; scanActive = false; scanLastTime = null; scanEndAt = null; scanLine.visible = false; vt.enabled = true; V.domElement.style.cursor = "grab";
+    document.body.classList.remove("scan-mode");
+    scanControls.hidden = true; scanStart.disabled = false; v.disabled = false; p.disabled = false;
+    profileTitle.textContent = "地形深度剖面（A → B）";
+    E.setAttribute("aria-label", "A 到 B 地形高程與目前海平面深度剖面圖");
+    if (savedCamera) {
+      nt = null; k = savedCamera.view; Ct.position.copy(savedCamera.pos);
+      vt.target.copy(savedCamera.target); Ct.fov = savedCamera.fov;
+      Ct.updateProjectionMatrix(); vt.update();
+      for (const button of d) {
+        button.classList.toggle("active",button.dataset.view === k);
+        button.setAttribute("aria-pressed",String(button.dataset.view === k));
+      }
+      savedCamera = null;
+    }
+    se = savedProfile; savedProfile = null;
+    if (se) { Nn(se.a,se.b); b.hidden = false; Ds(E,se,it,O); }
+    else { Ne(); b.hidden = true; }
+    return true;
+  }
+  function startScan() {
+    if (scanActive) return;
+    // Finish any pending manual draw without creating or restoring a stale A point.
+    savedCamera = {view:k,pos:Ct.position.clone(),target:vt.target.clone(),fov:Ct.fov};
+    tn(false); savedProfile = se; Ne();
+    if (m.classList.contains("expanded")) _?.click();
+    Oi("overview", true);
+    scanActive = true; scanPlaying = !reducedMotion.matches; vt.enabled = false; V.domElement.style.cursor = "default";
+    // A fixed overhead viewport keeps the entire north–south range in view.
+    const phone = window.matchMedia("(max-width:760px)").matches;
+    nt = null; Ct.position.set(phone ? 0 : 95, phone ? 1100 : 740, phone ? -75 : 80); vt.target.set(phone ? 0 : 95, 0, phone ? -155 : -8);
+    Ct.fov = phone ? 62 : 55; Ct.updateProjectionMatrix(); vt.update();
+    document.body.classList.add("scan-mode"); b.hidden = false;
+    scanControls.hidden = false; scanLine.visible = true;
+    scanStart.disabled = true; v.disabled = true; p.disabled = true;
+    profileTitle.textContent = "北 → 南東西向剖面掃描";
+    E.setAttribute("aria-label", "當前緯度東西向高程與海平面剖面圖");
+    scanElapsed = 0; scanLastTime = null; scanEndAt = null;
+    showScanSlice(0); updateScanButtons();
+  }
+  scanStart.addEventListener("click", startScan);
+  scanSeek.addEventListener("input", () => {
+    if (!scanActive) return;
+    scanPlaying = false; scanLastTime = null; scanEndAt = null; showScanSlice(Number(scanSeek.value));
+    scanElapsed = scanIndex / SCAN_STEPS * SCAN_DURATION_MS; updateScanButtons();
+  });
+  scanPlay.addEventListener("click", () => {
+    if (!scanActive || reducedMotion.matches) return;
+    if (scanIndex === SCAN_STEPS) { scanElapsed = 0; showScanSlice(0); }
+    scanLastTime = null; scanEndAt = null; scanPlaying = true; updateScanButtons();
+  });
+  scanPause.addEventListener("click", () => { scanPlaying = false; scanLastTime = null; updateScanButtons(); });
+  scanStop.addEventListener("click", stopScan);
+  reducedMotion.addEventListener("change", () => {
+    if (reducedMotion.matches) { scanPlaying = false; scanLastTime = null; }
+    updateScanButtons();
+  });
   function ke() {
+    if (stopScan()) return;
     Zt = null, Wt = !1, se = null, Ne(), b && (b.hidden = !0), tn(!1);
   }
   function Qn() {
@@ -15696,6 +15790,7 @@ async function Am() {
     y.height > 0 && document.documentElement.style.setProperty("--profile-top-with-banner", `${Math.ceil(y.bottom + 8)}px`);
   }
   function tn(y) {
+    if (scanActive && y) return;
     const R = !!Zt;
     Gt = !!y, vt.enabled = !Gt, V.domElement.style.cursor = Gt ? "crosshair" : "grab", document.body.classList.toggle("draw-mode", Gt), v && (v.classList.toggle("active", Gt), v.setAttribute("aria-pressed", String(Gt)), v.textContent = Gt ? "拉線模式中（點選或拖曳）" : "開啟拉線剖面"), A && (A.hidden = !Gt), w && (w.hidden = !Gt), Qn(), Gt || (Zt = null, Wt = !1, R && (se ? Nn(se.a, se.b) : Ne(), V.render(Tt, Ct)));
   }
@@ -15744,6 +15839,7 @@ async function Am() {
     q = y, r && (r.disabled = y), s && (s.disabled = !y);
   }
   function Oi(y, R = !1) {
+    stopScan();
     const z = Dr[y];
     if (z) {
       k = y, mt.visible = !1;
@@ -15796,7 +15892,7 @@ async function Am() {
   v && v.addEventListener("click", () => tn(!Gt)), p && p.addEventListener("click", () => {
     tn(!1), Fn(Ko.a, Ko.b);
   }), h && h.addEventListener("click", () => ke()), D && D.addEventListener("click", () => tn(!1)), window.addEventListener("keydown", (y) => {
-    y.key === "Escape" && Gt && tn(!1);
+    if (y.key === "Escape") { if (!stopScan() && Gt) tn(!1); }
   }), C && C.addEventListener("click", () => ke());
   function Kr() {
     const y = i.clientWidth, R = Math.max(1, i.clientHeight);
@@ -15812,11 +15908,31 @@ async function Am() {
       const z = $o(it) + N * R;
       z >= 1e3 ? (We(pn, !0), Xe(!1)) : We(Zo(z), !0);
     }
+    if (scanActive && scanPlaying) {
+      if (scanLastTime !== null) scanElapsed += Math.max(0, y - scanLastTime);
+      scanLastTime = y;
+      const step = Math.min(SCAN_STEPS, Math.floor(scanElapsed / SCAN_DURATION_MS * SCAN_STEPS));
+      if (step !== scanIndex) showScanSlice(step);
+      if (scanElapsed >= SCAN_DURATION_MS) {
+        // Present the southernmost slice for one sampling interval before restore.
+        if (scanEndAt === null) scanEndAt = y;
+        else if (y - scanEndAt >= SCAN_DURATION_MS / SCAN_STEPS) stopScan();
+      }
+    }
     if (nt) {
       const z = Math.min(1, (y - nt.startTime) / nt.duration), J = z < 0.5 ? 4 * z * z * z : 1 - Math.pow(-2 * z + 2, 3) / 2;
       Ct.position.lerpVectors(nt.fromPos, nt.toPos, J), vt.target.lerpVectors(nt.fromTarget, nt.toTarget, J), Ct.fov = nt.fromFov + (nt.toFov - nt.fromFov) * J, Ct.updateProjectionMatrix(), z >= 1 && (nt = null);
     }
     vt.update(), V.render(Tt, Ct);
+  }
+  function scanScreenLine() {
+    if (!scanActive || !scanInfo) return null;
+    Ct.updateMatrixWorld();
+    const point = lon => {
+      const v = new I(Ke(lon), scanLine.position.y, scanLine.position.z).project(Ct);
+      return {x:(v.x+1)*i.clientWidth/2,y:(1-v.y)*i.clientHeight/2};
+    };
+    return [point(scanInfo.a.lon),point(scanInfo.b.lon)];
   }
   requestAnimationFrame(B), window.__DRAIN_OCEAN__ = {
     isReady: () => !0,
@@ -15826,6 +15942,7 @@ async function Am() {
       isPlaying: q,
       showPlates: ct,
       drawMode: Gt,
+      scan: {active:scanActive, playing:scanPlaying, ...scanInfo, geometryId:scanGeometry.id, visible:scanLine.visible, screenLine:scanScreenLine(), z:scanLine.position.z, axes:scanActive ? {distanceKm:scanInfo.totalKm,minM:-7000,maxM:4000} : null},
       hasProfile: !!se,
       hasPendingA: !!Zt,
       profile3DCount: L.children.length,
@@ -15847,7 +15964,7 @@ async function Am() {
       Bi(y), V.render(Tt, Ct);
     },
     setProfile: (y, R) => {
-      Fn(y, R), V.render(Tt, Ct);
+      stopScan(); Fn(y, R), V.render(Tt, Ct);
     },
     clearProfile: () => {
       ke(), V.render(Tt, Ct);

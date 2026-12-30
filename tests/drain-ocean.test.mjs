@@ -191,3 +191,20 @@ test("texture bytes preserve signed spill thresholds across RG channel boundarie
     assert.equal(packed[i * 4 + 3], 255);
   }
 });
+
+test("north-south scan covers exact endpoints, ~5km steps and fixed 408km axis", async () => {
+  const {scanSlice, SCAN_STEPS, SCAN_DURATION_MS} = await import("../assets/drain-ocean-math.mjs");
+  const meta = JSON.parse(readFileSync(new URL("../data/terrain_meta.json", import.meta.url)));
+  assert.equal(SCAN_DURATION_MS, 20000);
+  const first = scanSlice(meta,0), last=scanSlice(meta,SCAN_STEPS);
+  assert.equal(first.lat,25.3); assert.equal(last.lat,21.9);
+  assert.ok(first.totalKm > 400 && first.totalKm < 420);
+  for(let i=1;i<=SCAN_STEPS;i++){
+    const a=scanSlice(meta,i-1),b=scanSlice(meta,i);
+    assert.ok(Math.abs((a.lat-b.lat)*KM_PER_DEG_LAT-5)<0.1);
+    assert.equal(a.totalKm,b.totalKm); assert.equal(b.a.lat,b.b.lat);
+    assert.ok(b.a.lon>=meta.lon_first && b.b.lon<=meta.lon_last);
+  }
+  assert.equal(scanSlice(meta,Infinity).step, SCAN_STEPS);
+  assert.equal(scanSlice(meta,-1).step,0);
+});

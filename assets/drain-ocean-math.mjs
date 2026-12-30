@@ -310,3 +310,21 @@ export function encodeOceanThresholds(thresholds) {
 export function isOceanConnected(threshold, level) {
   return threshold < level;
 }
+
+// Fixed projection (same as the terrain) keeps the distance scale constant.
+export const SCAN_NORTH = 25.3;
+export const SCAN_SOUTH = 21.9;
+export const SCAN_DURATION_MS = 20000;
+export const SCAN_STEPS = Math.round((SCAN_NORTH - SCAN_SOUTH) * KM_PER_DEG_LAT / 5);
+export const SCAN_CITIES = [
+  [25.04, "台北"], [24.80, "新竹"], [24.15, "台中"],
+  [23.48, "嘉義"], [22.99, "台南"],
+  [22.63, "高雄"], [22.00, "恆春"]
+];
+export function scanSlice(meta, index) {
+  const step = Math.max(0, Math.min(SCAN_STEPS, Math.round(Number(index) || 0)));
+  const lat = Math.max(meta.lat_first, Math.min(meta.lat_last, SCAN_NORTH - (SCAN_NORTH - SCAN_SOUTH) * step / SCAN_STEPS));
+  const west = Math.max(meta.lon_first, 119), east = Math.min(meta.lon_last, 123);
+  const city = SCAN_CITIES.reduce((best, cur) => Math.abs(cur[0] - lat) < Math.abs(best[0] - lat) ? cur : best)[1];
+  return { step, lat, city, a: {lon: west, lat}, b: {lon: east, lat}, totalKm: (east-west)*KM_PER_DEG_LON };
+}
