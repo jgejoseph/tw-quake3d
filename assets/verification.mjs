@@ -72,14 +72,33 @@ function plot(axis,rows,data,map,scale,rings,layers,canvas=$('section')){
 export function mount(data,counties,map){
   const rings=countyEdges(counties.features)
   const lab=$('lab'), route=$('profile'), width=$('profileWidth'), scale=$('profileScale'), overlay=$('transect'), hint=$('pickHint')
+  const profileBlock=$('profileBlock'), settings=$('profileSettings'), canvas=$('section')
   const params=new URLSearchParams(location.search)
   let key=params.get('profile'),line=parse(key),layers,loading,start,previous='',rows=[]
   width.value=widths.includes(+params.get('profileWidth'))?widths.indexOf(+params.get('profileWidth')):1
   scale.value=params.get('profileScale')==='2'?2:1
-  function show(){
+  // Fit the canvas without distorting its native plotting aspect ratio. The lab
+  // itself is bounded above the timeline, so every point on the plot remains visible.
+  function fitProfile(){
+    if(!line || lab.hidden || !profileBlock.open)return
+    const box=lab.getBoundingClientRect(), plot=canvas.getBoundingClientRect()
+    const top=plot.top-box.top+lab.scrollTop
+    const available=Math.max(64,lab.clientHeight-top-4)
+    const px=Math.min(canvas.parentElement.clientWidth,Math.floor(available*canvas.width/canvas.height))
+    if(px>0 && canvas.style.maxWidth!==px+'px')canvas.style.maxWidth=px+'px'
+  }
+  function show(resetSettings=false){
     if(innerWidth<=760 && !$('panel').classList.contains('collapsed')) $('collapse').click()
     lab.hidden=false
+    profileBlock.open=true
+    if(!line)settings.open=true
+    else if(resetSettings && innerWidth<=760)settings.open=false
+    lab.scrollTop=0
+    fitProfile()
   }
+  new ResizeObserver(fitProfile).observe(lab)
+  window.addEventListener('resize',fitProfile)
+  profileBlock.addEventListener('toggle',fitProfile)
   $('verify').disabled=false
   $('verify').onclick=()=>lab.hidden?show():lab.hidden=true
   $('hideLab').onclick=()=>lab.hidden=true
@@ -125,6 +144,8 @@ export function mount(data,counties,map){
     for(const btn of $('routes').children) btn.setAttribute('aria-pressed',String(btn.dataset.route===route.value))
     $('sectionStatus').textContent=''
     overlay.hidden=$('sectionTools').hidden=!line
+    $('profileResult').hidden=!line
+    $('sectionEmpty').hidden=!!line
     if(line){
       $('endpoints').textContent='A '+line.slice(0,2).join(', ')+' → A′ '+line.slice(2).join(', ')
       if(!loading){
@@ -141,6 +162,7 @@ export function mount(data,counties,map){
       history.replaceState(history.state,'',url)
     }
     refresh(true)
+    fitProfile()
   }
   const aim=$('aim')
   let cursor
@@ -151,11 +173,12 @@ export function mount(data,counties,map){
     cursor=[innerWidth/2,innerHeight/2]
     hint.focus({preventScroll:true})
   }
-  function finish(){
-    start=null;last='';hint.hidden=aim.hidden=true;show();sync()
-    $('drawLine').focus({preventScroll:true})
+  function finish(completed=false){
+    start=null;last='';hint.hidden=aim.hidden=true;sync();show(completed)
+    if(completed)$('profileHeading').focus({preventScroll:true})
+    else{settings.open=true;$('drawLine').focus({preventScroll:true})}
   }
-  hint.onclick=finish
+  hint.onclick=()=>finish()
   function choose(x,y){
     const point=map.pick(x,y)?.map(n=>+n.toFixed(4))
     if(!valid(point)){hint.textContent='請點台灣附近海平面 · 取消';return}
@@ -163,7 +186,7 @@ export function mount(data,counties,map){
       start=point;overlay.hidden=false;hint.textContent='點終點 A′（至少 1 km） · 取消';paint()
     }else{
       const next=[...start,...point].join(',')
-      if(parse(next)){key=next;line=parse(key);finish()}
+      if(parse(next)){key=next;line=parse(key);finish(true)}
       else hint.textContent='請選距離 A 至少 1 km 的終點 A′ · 取消'
     }
   }
@@ -193,7 +216,8 @@ export function mount(data,counties,map){
   for(const btn of $('routes').children){
     btn.onclick=()=>{
       if(btn.dataset.route==='custom') return draw()
-      key=btn.dataset.route;line=parse(key);sync()
+      key=btn.dataset.route;line=parse(key);sync();show(true)
+      $('profileHeading').focus({preventScroll:true})
     }
   }
   function clearSection(){
@@ -205,8 +229,8 @@ export function mount(data,counties,map){
     for(const canvas of [overlay,$('section'),$('sectionDialog').querySelector('canvas')])
       canvas.getContext('2d').clearRect(0,0,canvas.width,canvas.height)
     $('sectionNotes').replaceChildren()
-    show()
     sync()
+    show()
     $('routes').firstElementChild.focus()
   }
   for(const button of document.querySelectorAll('[data-clear]')) button.onclick=clearSection
@@ -222,7 +246,6 @@ export function mount(data,counties,map){
     requestAnimationFrame(tick)
   }
   tick()
-  if(line)show()
   sync(!!line)
-  if(line && innerWidth<=760) lab.scrollTop=$('section').offsetTop-56
+  if(line)show(true)
 }

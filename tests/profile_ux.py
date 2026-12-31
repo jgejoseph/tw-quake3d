@@ -70,6 +70,9 @@ with sync_playwright() as pw:
         print(page.url,flush=True)
         page.wait_for_function("profile.value==='custom' && layers.textContent.includes('交點')", polling=100)
         assert page.get_attribute('#drawLine','aria-pressed')=='true'
+        def open_settings():
+            if not page.evaluate('profileSettings.open'):
+                page.click('#profileSettings > summary')
         snapshot="""()=>JSON.stringify([year.value,magMin.value,__cam(),imageFormat.value])"""
         before=page.evaluate(snapshot)
         def check_clear():
@@ -77,6 +80,7 @@ with sync_playwright() as pw:
             assert page.evaluate("""!profile.value && sectionTools.hidden && transect.hidden && pickHint.hidden &&
                 !sectionDialog.open && !document.querySelector('#routes [aria-pressed=true]') &&
                 !sectionInfo.textContent && !location.search.includes('profile')""")
+        open_settings()
         page.click('#clearSection')
         check_clear()
         page.click('#drawLine')
@@ -85,10 +89,12 @@ with sync_playwright() as pw:
         page.click('#pickBar [data-clear]')
         check_clear()
         page.click('[data-route=center]')
+        open_settings()
         page.click('#zoomSection')
         page.click('#sectionDialog [data-clear]')
         check_clear()
         page.click('[data-route=north]')
+        open_settings()
         page.click('#zoomSection')
         page.screenshot(path=out/f'{mode}-zoom.png')
         assert page.evaluate('sectionDialog.scrollWidth===sectionDialog.clientWidth')
@@ -111,6 +117,7 @@ with sync_playwright() as pw:
         page.goto(url)
         page.wait_for_function("profile.value==='north' && sectionInfo.textContent", polling=100)
         assert page.get_attribute('[data-route=north]','aria-pressed')=='true'
+        open_settings()
         page.click('#clearSection')
         assert 'extra=keep' in page.url and page.url.endswith('#map') and 'profile' not in page.url
         page.reload()
