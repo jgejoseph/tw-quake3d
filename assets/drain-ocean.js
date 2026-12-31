@@ -15677,7 +15677,7 @@ async function Am() {
   const lineHit=makeHit("profile-line-hit","拖曳整條剖面線","line");
   const handleA=makeHit("profile-handle","拖曳 A 端","a","A");
   const handleB=makeHit("profile-handle","拖曳 B 端","b","B");
-  const dragLabel=makeHit("profile-drag-label","拖曳兩端換剖面；點擊收合或展開剖面圖","label","拖曳兩端換剖面");
+  const dragLabel=makeHit("profile-drag-label","拖曳兩端換剖面 · 點我開合圖表","label","拖曳兩端換剖面 · 點我開合圖表");
   const lineGeometry=new xe().setFromPoints([new I(),new I()]);
   const lineObject=new Ki(lineGeometry,new Ei({color:0xf0b849,depthTest:false,depthWrite:false,transparent:true,opacity:1}));
   lineObject.renderOrder=20; lineObject.frustumCulled=false; Tt.add(lineObject);

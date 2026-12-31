@@ -625,6 +625,76 @@
     body.scan-mode #scanNote { margin: 0; font-size: 10px; }
     body.scan-mode #scanSeek { margin: 1px 0; }
 
+    /* 44px mobile target boxes. Keep the collapsed drawer's 34px slider
+       flow contribution (44 - 17 + 7): its upper touch padding overlaps
+       only the non-interactive depth readout, not the adjacent buttons. */
+    button, input[type="range"], input[type="checkbox"], summary, a[href], label[for] {
+      min-width: 44px;
+      min-height: 44px;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      margin-block: -12px;
+      flex-shrink: 0;
+    }
+    #seaSlider {
+      display: block;
+      height: 44px;
+      padding: 0;
+      margin: -17px 0 7px;
+      touch-action: none;
+      position: relative;
+      z-index: 1;
+      appearance: none;
+      -webkit-appearance: none;
+      background: transparent;
+    }
+    #seaSlider::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; border: 1px solid #9fb0c7; background: #39404a; }
+    #seaSlider::-webkit-slider-thumb { -webkit-appearance: none; width: 15px; height: 15px; margin-top: -5.5px; border-radius: 50%; background: var(--acc); }
+    #seaSlider::-moz-range-track { height: 6px; border-radius: 6px; border: 1px solid #9fb0c7; background: #39404a; }
+    #seaSlider::-moz-range-thumb { width: 15px; height: 15px; border: 0; border-radius: 50%; background: var(--acc); }
+    .slider-ticks button, .view-btn { min-height: 44px; }
+    .toggle-row { min-height: 44px; padding: 0 10px; }
+    .toggle-row input {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 44px;
+      height: 44px;
+      margin: 0 -6px 0 0;
+      background: linear-gradient(#f4f5f7,#f4f5f7) center / 17px 17px no-repeat;
+      display: grid;
+      place-items: center;
+    }
+    .toggle-row input:checked {
+      background: linear-gradient(var(--acc),var(--acc)) center / 17px 17px no-repeat;
+    }
+    .toggle-row input:checked::after {
+      content: "";
+      width: 9px;
+      height: 5px;
+      border-left: 2px solid #18202e;
+      border-bottom: 2px solid #18202e;
+      transform: translateY(-1px) rotate(-45deg);
+    }
+    #drainFaq summary { min-height: 44px; padding-block: 13px; }
+    #sources summary { min-height: 44px; }
+    #sources a { display: inline-block; min-height: 44px; padding-block: 12px; max-width: 100%; overflow-wrap: anywhere; }
+    #btnCloseProfile { min-width: 44px; min-height: 44px; flex-shrink: 0; }
+    #scanSeek { height: 44px; touch-action: none; }
+    #scanControls button, body.scan-mode #scanControls button { min-height: 44px; }
+    body.scan-mode #scanControls { display: grid; grid-template-columns: minmax(70px, 0.8fr) minmax(148px, 1fr); align-items: center; gap: 0 6px; }
+    body.scan-mode #scanControls[hidden] { display: none; }
+    body.scan-mode #scanPosition, body.scan-mode #scanNote { grid-column: 1 / -1; }
+    body.scan-mode #scanControls .scan-row { grid-column: 2; gap: 4px; }
+    body.scan-mode #scanControls .scan-row button { padding-inline: 3px; }
+    body.scan-mode #profileCanvas { height: 105px; min-height: 80px; }
+    body.scan-mode #scanNote { line-height: 1.1; }
+    body.scan-mode #scanSeek { min-width: 44px; }
+
+    .profile-drag-label { white-space: normal; text-align: center; line-height: 1.25; max-width: min(225px, 65vw); padding: 4px 8px; }
+    .profile-drag-label::before { inset: 6px 0; }
+
   }
 </style>
 </head>
