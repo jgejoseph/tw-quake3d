@@ -191,3 +191,39 @@ test("texture bytes preserve signed spill thresholds across RG channel boundarie
     assert.equal(packed[i * 4 + 3], 255);
   }
 });
+
+test("north-south scan covers exact endpoints, ~5km steps and fixed 408km axis", async () => {
+  const {scanSlice, SCAN_STEPS, SCAN_DURATION_MS} = await import("../assets/drain-ocean-math.mjs");
+  const meta = JSON.parse(readFileSync(new URL("../data/terrain_meta.json", import.meta.url)));
+  assert.equal(SCAN_DURATION_MS, 20000);
+  const first = scanSlice(meta,0), last=scanSlice(meta,SCAN_STEPS);
+  assert.equal(first.lat,25.3); assert.equal(last.lat,21.9);
+  assert.ok(first.totalKm > 400 && first.totalKm < 420);
+  for(let i=1;i<=SCAN_STEPS;i++){
+    const a=scanSlice(meta,i-1),b=scanSlice(meta,i);
+    assert.ok(Math.abs((a.lat-b.lat)*KM_PER_DEG_LAT-5)<0.1);
+    assert.equal(a.totalKm,b.totalKm); assert.equal(b.a.lat,b.b.lat);
+    assert.ok(b.a.lon>=meta.lon_first && b.b.lon<=meta.lon_last);
+  }
+  assert.equal(scanSlice(meta,Infinity).step, SCAN_STEPS);
+  assert.equal(scanSlice(meta,-1).step,0);
+});
+
+import { PROFILE_PRESETS, profilePair, profileDistanceKm, translateProfile, DRAG_MIN_PROFILE_KM } from "../assets/drain-ocean-math.mjs";
+const dragMeta=JSON.parse(readFileSync(new URL("../data/terrain_meta.json",import.meta.url),"utf8"));
+test("profile presets lie in source terrain and exceed 5 km",()=>{
+  for(const pair of Object.values(PROFILE_PRESETS)){
+    assert.deepEqual(profilePair(dragMeta,pair.a,pair.b),pair);
+    assert.ok(profileDistanceKm(pair.a,pair.b)>=DRAG_MIN_PROFILE_KM);
+  }
+});
+test("drag clamps endpoint, rejects under 5 km and preserves translation vector",()=>{
+  const p=profilePair(dragMeta,{lon:0,lat:0},{lon:200,lat:80});
+  assert.deepEqual(p.a,{lon:dragMeta.lon_first,lat:dragMeta.lat_first});
+  assert.deepEqual(p.b,{lon:dragMeta.lon_last,lat:dragMeta.lat_last});
+  const {a,b}=PROFILE_PRESETS.central;
+  assert.equal(profilePair(dragMeta,a,{lon:a.lon+.01,lat:a.lat}),null);
+  const translated=translateProfile(dragMeta,a,b,{lon:100,lat:-100});
+  assert.ok(Math.abs(profileDistanceKm(a,b)-profileDistanceKm(translated.a,translated.b))<1e-8);
+  assert.equal(translated.b.lon,dragMeta.lon_last);
+});

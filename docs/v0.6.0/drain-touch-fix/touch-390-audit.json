@@ -1,0 +1,461 @@
+{
+  "initial": [
+    {
+      "id": "profile-line-hit",
+      "text": "拖曳整條剖面線",
+      "width": 134.04,
+      "height": 73.46,
+      "offsetWidth": 127,
+      "offsetHeight": 44
+    },
+    {
+      "id": "profile-handle",
+      "text": "A",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "profile-handle",
+      "text": "B",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "profile-drag-label",
+      "text": "拖曳兩端換剖面 · 點我開合圖表",
+      "width": 175,
+      "height": 44,
+      "offsetWidth": 175,
+      "offsetHeight": 44
+    },
+    {
+      "id": "back-link",
+      "text": "← 回 3D 地震圖",
+      "width": 90.81,
+      "height": 44,
+      "offsetWidth": 91,
+      "offsetHeight": 44
+    },
+    {
+      "id": "mobilePanelToggle",
+      "text": "展開視角與說明 ▴",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "seaSlider",
+      "text": "海平面下降深度滑桿（非線性刻度，前段 0 至 -200 公尺細緻調整）",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnPlay",
+      "text": "自動抽乾",
+      "width": 129.22,
+      "height": 44,
+      "offsetWidth": 129,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnPause",
+      "text": "暫停",
+      "width": 103.39,
+      "height": 44,
+      "offsetWidth": 103,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnReset",
+      "text": "重置",
+      "width": 103.39,
+      "height": 44,
+      "offsetWidth": 103,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnCloseProfile",
+      "text": "收起",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    }
+  ],
+  "expanded": [
+    {
+      "id": "profile-line-hit",
+      "text": "拖曳整條剖面線",
+      "width": 134.04,
+      "height": 73.46,
+      "offsetWidth": 127,
+      "offsetHeight": 44
+    },
+    {
+      "id": "profile-handle",
+      "text": "A",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "profile-handle",
+      "text": "B",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "profile-drag-label",
+      "text": "拖曳兩端換剖面 · 點我開合圖表",
+      "width": 175,
+      "height": 44,
+      "offsetWidth": 175,
+      "offsetHeight": 44
+    },
+    {
+      "id": "back-link",
+      "text": "← 回 3D 地震圖",
+      "width": 90.81,
+      "height": 44,
+      "offsetWidth": 91,
+      "offsetHeight": 44
+    },
+    {
+      "id": "mobilePanelToggle",
+      "text": "收合面板 ▾",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "seaSlider",
+      "text": "海平面下降深度滑桿（非線性刻度，前段 0 至 -200 公尺細緻調整）",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "0",
+      "text": "0 m",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "-100",
+      "text": "-100 m",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "-200",
+      "text": "-200 m",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "-2000",
+      "text": "-2 km",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "-6000",
+      "text": "-6 km",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnPlay",
+      "text": "自動抽乾",
+      "width": 129.22,
+      "height": 44,
+      "offsetWidth": 129,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnPause",
+      "text": "暫停",
+      "width": 103.39,
+      "height": 44,
+      "offsetWidth": 103,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnReset",
+      "text": "重置",
+      "width": 103.39,
+      "height": 44,
+      "offsetWidth": 103,
+      "offsetHeight": 44
+    },
+    {
+      "id": "overview",
+      "text": "全島俯瞰\n            台灣海峽與東岸全景",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "east-slope",
+      "text": "低空斜看東岸陡坡\n            貼近花蓮、台東外海急降",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "ew-profile",
+      "text": "東西向 1:1 剖面視角\n            平視對照西淺東深",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "north",
+      "text": "北部",
+      "width": 112,
+      "height": 44,
+      "offsetWidth": 112,
+      "offsetHeight": 44
+    },
+    {
+      "id": "central",
+      "text": "中部",
+      "width": 112,
+      "height": 44,
+      "offsetWidth": 112,
+      "offsetHeight": 44
+    },
+    {
+      "id": "south",
+      "text": "南部",
+      "width": 112,
+      "height": 44,
+      "offsetWidth": 112,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnHideProfile",
+      "text": "隱藏剖面線",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnStartScan",
+      "text": "自動掃描（北→南）",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "toggle-row",
+      "text": "板塊邊界與淡色標示",
+      "width": 348,
+      "height": 46,
+      "offsetWidth": 348,
+      "offsetHeight": 46
+    },
+    {
+      "id": "plateToggle",
+      "text": "",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "SUMMARY",
+      "text": "東部明明有很深的海溝，為什麼側面看起來是扁的？",
+      "width": 328,
+      "height": 44.3,
+      "offsetWidth": 328,
+      "offsetHeight": 44
+    },
+    {
+      "id": "SUMMARY",
+      "text": "那為什麼首頁 3D 地震圖看起來很立體？",
+      "width": 328,
+      "height": 44.3,
+      "offsetWidth": 328,
+      "offsetHeight": 44
+    },
+    {
+      "id": "SUMMARY",
+      "text": "想看清楚海溝的形狀，要怎麼看？",
+      "width": 328,
+      "height": 44.3,
+      "offsetWidth": 328,
+      "offsetHeight": 44
+    },
+    {
+      "id": "SUMMARY",
+      "text": "為什麼有些地方抽乾後還是藍色？",
+      "width": 328,
+      "height": 44.3,
+      "offsetWidth": 328,
+      "offsetHeight": 44
+    },
+    {
+      "id": "SUMMARY",
+      "text": "關於與資料來源",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "A",
+      "text": "doi:10.25921/fd45-gt74",
+      "width": 120.66,
+      "height": 44,
+      "offsetWidth": 121,
+      "offsetHeight": 44
+    },
+    {
+      "id": "A",
+      "text": "fraxen/tectonicplates",
+      "width": 110.72,
+      "height": 44,
+      "offsetWidth": 111,
+      "offsetHeight": 44
+    },
+    {
+      "id": "A",
+      "text": "https://scweb.cwa.gov.tw/",
+      "width": 137,
+      "height": 44,
+      "offsetWidth": 137,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnCloseProfile",
+      "text": "收起",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    }
+  ],
+  "scan": [
+    {
+      "id": "back-link",
+      "text": "← 回 3D 地震圖",
+      "width": 90.81,
+      "height": 44,
+      "offsetWidth": 91,
+      "offsetHeight": 44
+    },
+    {
+      "id": "mobilePanelToggle",
+      "text": "展開視角與說明 ▴",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "seaSlider",
+      "text": "海平面下降深度滑桿（非線性刻度，前段 0 至 -200 公尺細緻調整）",
+      "width": 348,
+      "height": 44,
+      "offsetWidth": 348,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnPlay",
+      "text": "自動抽乾",
+      "width": 129.22,
+      "height": 44,
+      "offsetWidth": 129,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnPause",
+      "text": "暫停",
+      "width": 103.39,
+      "height": 44,
+      "offsetWidth": 103,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnReset",
+      "text": "重置",
+      "width": 103.39,
+      "height": 44,
+      "offsetWidth": 103,
+      "offsetHeight": 44
+    },
+    {
+      "id": "btnCloseProfile",
+      "text": "收起",
+      "width": 44,
+      "height": 44,
+      "offsetWidth": 44,
+      "offsetHeight": 44
+    },
+    {
+      "id": "scanSeek",
+      "text": "北南掃描目前位置（北向南）",
+      "width": 154.66,
+      "height": 44,
+      "offsetWidth": 155,
+      "offsetHeight": 44
+    },
+    {
+      "id": "scanPlay",
+      "text": "播放",
+      "width": 61.78,
+      "height": 44,
+      "offsetWidth": 62,
+      "offsetHeight": 44
+    },
+    {
+      "id": "scanPause",
+      "text": "暫停",
+      "width": 61.78,
+      "height": 44,
+      "offsetWidth": 62,
+      "offsetHeight": 44
+    },
+    {
+      "id": "scanStop",
+      "text": "停止",
+      "width": 61.78,
+      "height": 44,
+      "offsetWidth": 62,
+      "offsetHeight": 44
+    }
+  ],
+  "south_gap": {
+    "center_px": 27.92812935182542,
+    "conservative_clearance_px": 25.94700422081342,
+    "drawer_height_px": 169
+  }
+}
