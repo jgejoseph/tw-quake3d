@@ -4,7 +4,7 @@ if(slider){
   slider.oninput=()=>{
     const amount=ratio(+slider.value)
     const formatted=amount.toLocaleString('zh-TW',amount>=10?{maximumFractionDigits:0}:{maximumSignificantDigits:3})
-    document.getElementById('energyRatio').textContent='M'+(+slider.value).toFixed(1)+' 約為 M5 的 '+formatted+' 倍'
+    document.getElementById('energyRatio').textContent='M'+Number(slider.value)+' 約是 M5 的 '+formatted+' 倍能量'
   }
   slider.oninput()
 }
