@@ -476,6 +476,21 @@
  .sectionDetail{grid-template-columns:1fr}
 }
 #transect{position:fixed;inset:0;pointer-events:none;z-index:3}
+/* Map transect controls are available only for a completed A–A′. */
+#clearMapSection{position:fixed;z-index:5;top:148px;right:30px;width:44px;height:44px;display:grid;place-items:center;box-sizing:border-box;padding:0;font-size:20px;background:var(--panel);border:1px solid var(--line);color:var(--fg)}
+#clearMapSection:hover{border-color:var(--acc);color:var(--acc)}
+#sectionMapMenu{position:fixed;z-index:15;display:flex;gap:4px;padding:4px;box-sizing:border-box;background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:0 4px 18px #0008}
+#sectionMapMenu button{min-width:44px;min-height:44px;padding:4px 12px;white-space:nowrap}
+#sectionMapMenu[hidden],#clearMapSection[hidden]{display:none}
+@media(min-width:1001px){body:has(#rank.open) #clearMapSection{right:348px}}
+@media(max-width:640px){#clearMapSection{top:calc(239px + env(safe-area-inset-top));right:calc(12px + env(safe-area-inset-right))}}
+/* Same explicit native-track styling as the drain-ocean PR #34 slider. */
+#lab #energy{display:block;width:100%;height:44px;min-height:44px;box-sizing:border-box;padding:0;touch-action:none;appearance:none;-webkit-appearance:none;background:transparent}
+#energy::-webkit-slider-runnable-track{height:6px;border-radius:6px;border:1px solid #9fb0c7;background:#39404a}
+#energy::-webkit-slider-thumb{-webkit-appearance:none;width:15px;height:15px;margin-top:-5.5px;border-radius:50%;background:var(--acc)}
+#energy::-moz-range-track{height:6px;border-radius:6px;border:1px solid #9fb0c7;background:#39404a}
+#energy::-moz-range-thumb{width:15px;height:15px;border:0;border-radius:50%;background:var(--acc)}
+
 #lab{position:fixed;right:14px;top:100px;width:min(354px,calc(100% - 20px));max-height:calc(100% - var(--footer) - 246px);overflow:auto;z-index:14;background:#141e2ef7;border:1px solid #425369;border-radius:14px;padding:0 14px 14px;box-sizing:border-box;font:13px/1.6 sans-serif;color:#dae7fa;overscroll-behavior:contain}
 #lab header{position:sticky;top:0;background:#141e2e;display:flex;align-items:center;justify-content:space-between;padding:9px 0;color:#80e6dd;font-size:16px;z-index:1}
 #lab select,#lab input{width:100%;margin:4px 0}
@@ -581,6 +596,10 @@ button:hover,select:hover{border-color:var(--fg2)}
 @media(max-width:375px){#phead h1{font-size:14px}#phead :is(#verify,#collapse,#exploreBtn){padding-inline:4px;font-size:12px}}
 </style>
 <canvas id="transect" hidden></canvas>
+<div id="sectionMapMenu" role="group" aria-label="剖面線操作" hidden>
+<button type="button" id="openMapSection">看剖面</button>
+<button type="button" data-clear>清除</button>
+</div>
 <aside id="lab" hidden>
 <header>剖面、能量與統計 <button id="hideLab">收起看地圖</button></header>
 <details id="profileBlock" open><summary id="profileHeading">A–A′ 地震剖面</summary>
@@ -980,6 +999,7 @@ button:hover,select:hover{border-color:var(--fg2)}
 <button type="button" id="terrainOpacityBtn" aria-label="地形透明度" aria-expanded="false" aria-controls="terrainOpacityPopover" title="地形透明度">
   <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="m3 9 9-5 9 5-9 5zM3 14l9 5 9-5"/></svg>
 </button>
+<button type="button" id="clearMapSection" data-clear aria-label="清除剖面" title="清除剖面" hidden>✕</button>
 <div id="terrainOpacityPopover" role="group" aria-label="地形透明度" hidden>
   <input id="mapOpacity" aria-label="地形透明度" aria-orientation="vertical" type="range" min="0" max="1" step="0.05" value="0.6" />
   <output id="mapOpacityValue" for="mapOpacity">60%</output>
@@ -1140,6 +1160,92 @@ button:hover,select:hover{border-color:var(--fg2)}
   new MutationObserver(() => { clampHint(); requestGuide(); }).observe(hint, {attributes:true,attributeFilter:['hidden','style']});
   addEventListener('resize', requestGuide);
   requestGuide();
+})();
+</script>
+<script>
+(() => {
+  // Use the actual painted overlay for hit-testing. It contains only the
+  // transect/endpoint labels, and already follows every camera projection.
+  const app = document.getElementById('app');
+  const overlay = document.getElementById('transect');
+  const tools = document.getElementById('sectionTools');
+  const hint = document.getElementById('pickHint');
+  const menu = document.getElementById('sectionMapMenu');
+  const clear = document.getElementById('clearMapSection');
+  const lab = document.getElementById('lab');
+  const profileBlock = document.getElementById('profileBlock');
+  let gesture = null;
+  const completed = () => !tools.hidden && !overlay.hidden && hint.hidden;
+  function closeMenu() { menu.hidden = true; }
+  function sync() {
+    clear.hidden = !completed();
+    if (clear.hidden) closeMenu();
+  }
+  const observer = new MutationObserver(sync);
+  for (const node of [tools, overlay, hint]) observer.observe(node, {attributes:true,attributeFilter:['hidden']});
+  sync();
+  function hit(x,y) {
+    if (!completed()) return false;
+    const rect=overlay.getBoundingClientRect();
+    if (!rect.width || !rect.height) return false;
+    const sx=overlay.width/rect.width, sy=overlay.height/rect.height;
+    const cx=(x-rect.left)*sx, cy=(y-rect.top)*sy, radius=24;
+    const left=Math.max(0, Math.floor(cx-radius*sx)), top=Math.max(0, Math.floor(cy-radius*sy));
+    const right=Math.min(overlay.width, Math.ceil(cx+radius*sx+1));
+    const bottom=Math.min(overlay.height, Math.ceil(cy+radius*sy+1));
+    if (right<=left || bottom<=top) return false;
+    const pixels=overlay.getContext('2d').getImageData(left,top,right-left,bottom-top).data;
+    for(let py=top;py<bottom;py++)for(let px=left;px<right;px++){
+      if(pixels[((py-top)*(right-left)+px-left)*4+3]>80 && Math.hypot((px-cx)/sx,(py-cy)/sy)<=radius)return true;
+    }
+    return false;
+  }
+  function openMenu(x,y) {
+    menu.hidden=false;
+    const width=menu.offsetWidth, height=menu.offsetHeight, margin=8;
+    const bottom=Math.min(innerHeight,document.getElementById('timebar').getBoundingClientRect().top);
+    menu.style.left=Math.max(margin,Math.min(innerWidth-width-margin,x-width/2))+'px';
+    const top=y+12+height<=bottom-margin ? y+12 : y-height-12;
+    menu.style.top=Math.max(margin,Math.min(bottom-height-margin,top))+'px';
+  }
+  document.addEventListener('pointerdown',event=>{
+    if (!menu.contains(event.target)) closeMenu();
+  },true);
+  document.addEventListener('keydown',event=>{if(event.key==='Escape')closeMenu()});
+  addEventListener('resize',closeMenu);
+  app.addEventListener('wheel',closeMenu,{passive:true,capture:true});
+  app.addEventListener('pointerdown',event=>{
+    if (!event.isPrimary || event.button!==0 || gesture) { gesture=null; return; }
+    if (hit(event.clientX,event.clientY)) gesture={id:event.pointerId,x:event.clientX,y:event.clientY,time:performance.now()};
+  },true);
+  app.addEventListener('pointermove',event=>{
+    if (gesture && gesture.id===event.pointerId && Math.hypot(event.clientX-gesture.x,event.clientY-gesture.y)>8) gesture=null;
+  },true);
+  app.addEventListener('pointercancel',()=>{gesture=null},true);
+  app.addEventListener('pointerup',event=>{
+    const tap=gesture;
+    gesture=null;
+    if(!tap || tap.id!==event.pointerId || !completed() || performance.now()-tap.time>300 || Math.hypot(event.clientX-tap.x,event.clientY-tap.y)>8)return;
+    // Only intercept a completed tap; do not claim pointerdown or movement.
+    // Let the renderer and OrbitControls release their own pointer capture
+    // via their cancellation path, without triggering a quake-card selection.
+    event.stopImmediatePropagation();
+    event.target.dispatchEvent(new PointerEvent('pointercancel',{
+      bubbles:true,pointerId:event.pointerId,pointerType:event.pointerType,isPrimary:event.isPrimary,
+      clientX:event.clientX,clientY:event.clientY
+    }));
+    openMenu(event.clientX,event.clientY);
+  },true);
+  document.getElementById('openMapSection').addEventListener('click',()=>{
+    closeMenu();
+    if(!completed())return;
+    if(lab.hidden)document.getElementById('verify').click();
+    profileBlock.open=true;
+    lab.scrollTop=0;
+    document.getElementById('profileHeading').focus({preventScroll:true});
+  });
+  menu.querySelector('[data-clear]').addEventListener('click',closeMenu);
+  clear.addEventListener('click',closeMenu);
 })();
 </script>
 </body>
