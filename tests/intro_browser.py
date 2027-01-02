@@ -87,10 +87,10 @@ try:
                         print(device,"unheld catalog decode finishes only after map enters",flush=True)
                     elif scenario == "partial":
                         gate = threading.Event()
-                        server.held["/data/earthquakes.bin"] = gate
+                        server.held["/data/earthquakes.default.bin"] = gate
                         page.goto(url, wait_until="domcontentloaded")
                         wait(page, "window.__TERRAIN_READY__")
-                        assert {"terrain_int16.bin", "county-2025-03-18.geojson", "earthquakes.bin"} <= set(requests)
+                        assert {"terrain_int16.bin", "county-2025-03-18.geojson", "earthquakes.default.bin"} <= set(requests)
                         assert page.evaluate("play.disabled && !window.__QUAKE_READY__")
                         wait(page, "!document.querySelector('#intro')")
                         assert page.evaluate("atlasEvents.atlasenter.length === 1 && atlasEvents.atlasstart.length === 0")

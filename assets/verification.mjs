@@ -110,7 +110,7 @@ export function mount(data,counties,map){
     const state=window.__state?.()
     if(!state || (!line && !$('frequency').open)) return
     const {y0,y1,m}=state.uniforms
-    const filter=[y0,y1,m,state.colorMode].join(',')
+    const filter=[data.n,y0,y1,m,state.colorMode].join(',')
     if(!force && previous===filter) return
     if(previous!==filter){
       previous=filter;rows=[]
