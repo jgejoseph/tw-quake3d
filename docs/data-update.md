@@ -7,12 +7,13 @@
 | 層級 | 位置 | 格式與大小（2027-01-02） | 是否進 repo | 誰在用 |
 |---|---|---|---|---|
 | 原始下載檔 | `data/raw/`（`cwa/cwa_YYYY.csv`、`cwa_opendata/E-A0073-001_*.json`、`CWA-EQ-Catalog-*.xml` 等） | 氣象署原始 CSV（Big5）、JSON、XML、ZIP，約 67 MB | 否。只存在本機工作副本，`handoff/full-source-v0510` 的 `.gitignore` 排除 `data/raw/` | 只供產生 CSV |
-| 整理後的目錄（來源檔） | `data/earthquakes.csv` | UTF-8 CSV，5 欄，41,128,872 bytes（gzip 傳輸約 11.7 MB） | 是 | 偵探教室 `assets/class.mjs` 直接讀；主圖在 bin 讀取失敗時改讀它 |
-| 精簡版（載入用） | `data/earthquakes.bin` | 二進位 TWQB v1，量化整數、依欄位排列，每筆 20 bytes，18,666,132 bytes（gzip 約 8.1 MB） | 是 | 主圖 `index.html` 優先載入（`<link rel="preload" ... earthquakes.bin>`） |
+| 整理後的目錄（來源檔） | `data/earthquakes.csv` | UTF-8 CSV，5 欄，以本次實測大小為準 | 是 | 偵探教室 `assets/class.mjs` 直接讀；主圖在 bin 讀取失敗時改讀它 |
+| 完整版 | `data/earthquakes.bin` | TWQB v1，每筆 20 bytes | 是 | 驗證及相容既有讀取端 |
+| 主圖分檔 | `data/earthquakes.default.bin`、`data/earthquakes.rest.bin` | 同上 | 是 | 預設為 1990 年起且 M≥3，另一檔為其餘全部事件 |
 
 - 沒有按年份拆檔，也沒有其他壓縮版本。
 - `earthquakes.bin` 必須由 `earthquakes.csv` 產生，**不可以手動修改 bin**。
-- 2027-01-02 用 `handoff/full-source-v0510` 的 `scripts/csv2bin.mjs` 從 main 的 CSV 重新轉檔，產出的 bin 和 repo 內的 bin 逐位元組相同。
+- 三份 bin 與 `assets/catalog-meta.mjs` 一起產生並提交。中繼資料記錄末筆日期、筆數、SHA-256 與同秒跨檔的原始順序。
 
 ## 1. 固定資料來源
 
@@ -59,10 +60,10 @@ E-A0073-001 JSON 路徑：`cwaopendata.Dataset.Catalog.EarthquakeInfo[]`。把 `
   4. 以整列（時間、經緯度、規模、深度）判斷重複。1935–2025 年初有不同地震同一秒發生，**不可以只看時間去重**。
 - 參考腳本：`handoff/full-source-v0510` 的 `scripts/build_csv.py` 有相同的欄位對應與合併規則，但它的路徑寫死 `/workspace/tw-quake3d/`，而且需要本機的 `data/raw/`。
 
-## 3. 步驟二：由 CSV 重新產生精簡版 `data/earthquakes.bin`
+## 3. 步驟二：從同一份 CSV 產生完整檔與兩份分檔
 
 ```bash
-git show origin/handoff/full-source-v0510:scripts/csv2bin.mjs > scripts/csv2bin.mjs   # main 目前沒有這支腳本
+
 node scripts/csv2bin.mjs
 ```
 
@@ -70,26 +71,26 @@ node scripts/csv2bin.mjs
   - 檔頭 32 bytes：`TWQB`、版本 1、筆數 n、lon 倍率 1000、lat 倍率 1000、mag 倍率 100、dep 倍率 100、保留 0。
   - 之後依欄位排列：ymd Int32[n]（YYYYMMDD）、hms Int32[n]（HHMMSS）、lon Int32[n]、lat Int32[n]、mag Uint16[n]、dep Uint16[n]。數值＝整數 ÷ 倍率。
 - 腳本會逐筆確認還原值與 CSV 完全相同，不同就中止。
-- 取用腳本時只把檔案放到新分支，不要合併 `handoff/full-source-v0510`。
+- 使用本分支內的腳本，無參數執行。自訂輸入、輸出路徑只供單檔比對。
 - 不可以手動修改 bin，也不可以用其他格式取代。
 
 ## 4. 驗證
 
-- 筆數：CSV 資料列數 = bin 檔頭筆數 = 轉檔腳本輸出的筆數。
+- `node --test tests/catalog.test.mjs` 驗證 TWQB 版本、筆數、時間排序及每筆還原值（含首尾各 100 筆）。預設與其餘兩組互斥、筆數相加等於 CSV 筆數，合併結果與完整 bin 逐位元組相同，不重複加入同一列。
 - 回報：更新前後的總筆數、預設顯示筆數（1990 年以後、規模 3 以上）、新增筆數、被修正或不再列出的筆數、最後一筆的時間。
 - 排序與重複：時間排序正確；2025-03-01 06:36:10 之後沒有重複列；之前的列和更新前逐位元組相同。
 - 數值：規模、深度、經緯度都是合理數值，沒有空白。
 - 大小與載入：
-  - 記錄更新前後 `earthquakes.csv`、`earthquakes.bin` 的位元組數與 gzip 後大小（`gzip -c 檔案 | wc -c`）。新增數百筆時，bin 每筆多 20 bytes，增加幅度應該很小。
-  - 在本機啟動網站，確認主圖實際載入 `earthquakes.bin`（網路請求沒有改讀 CSV），畫面顯示的筆數等於新的預設筆數，console 沒有錯誤。
-- 測試：`node --test tests/*.test.mjs`。瀏覽器測試 `tests/intro_browser.py` 第 46–47 行、`tests/home_ia.py` 第 15 行寫死了筆數，資料更新後要改成新筆數，並在 PR 說明列出。
+  - 用 `wc -c` 及 `gzip -nc 檔名 | wc -c` 記錄 CSV、完整 bin、預設 bin、其餘 bin 大小。
+  - 本機 8080 埠執行 `python tests/catalog_browser.py`。主圖預設只抓 default，全部年份或分享連結超過預設範圍才補抓 rest。確認下載失敗會改讀 CSV，來回切換不重抓。
+- 執行 `node --test tests/*.test.mjs`。更新 tests/intro_browser.py、tests/home_ia.py、tests/catalog_browser.py 的預設與總筆數。
 - 如果分支中有 `scripts/data-sha256.json`，更新資料屬於資料變更，要在 PR 說明列出新的 SHA-256，並註明需要擁有者同意。
 
 ## 5. 要一起更新的文字
 
 - `index.html` 第 611、631、654 行附近的「中央氣象署地震目錄 · 取得 2026-11-10、11」：保留原本取得日期，加上這次的取得日期。
 - `assets/section-output.mjs` 第 10 行（剖面匯出圖）的同一句。
-- `index.html` 資料來源表（第 941 行）與來源說明（第 955 行）的結束日期與取得日期。
+- 首頁頁尾、資料來源表和來源說明的截止日均來自上述中繼資料。確認與 CSV 最後一列相同，另更新取得日期。
 - `README.md` 的資料來源、資料範圍與限制，以及總筆數。
 - `depth-compare.html` 第 50 行的資料期間；如果新資料出現更深的地震，內容要重新核對。
 - 年份滑桿（`index.html` 第 1026 行）目前是 `max="2026"`，跨到新年度時才需要改。
