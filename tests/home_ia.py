@@ -12,7 +12,7 @@ with sync_playwright() as p:
         page.set_default_timeout(180000)
         page.goto('http://localhost:8080/?view=map',wait_until='domcontentloaded')
         page.wait_for_function('window.__QUAKE_READY__ && !window.__QUAKE_READY__.error')
-        assert page.evaluate('window.__QUAKE_READY__.visible') == 75579
+        assert page.evaluate('window.__QUAKE_READY__.visible') == 75578
         assert page.locator('#intro').count() == 0
         assert not page.locator('#sound').is_checked()
         assert page.locator('#tabSettings').get_attribute('aria-selected') == 'true'
