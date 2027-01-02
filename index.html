@@ -608,7 +608,7 @@ button:hover,select:hover{border-color:var(--fg2)}
 <output id="sectionStatus" role="status"></output>
 <label>全寬 <b id="km"></b> 公里<input id="profileWidth" type="range" min="0" max="2" value="1"></label>
 <select id="profileScale" aria-label="剖面垂直比例"><option value="1">真實比例 1:1</option><option value="2">垂直放大 2 倍</option></select>
-<small>中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
+<small>中央氣象署地震目錄 · 取得 2026-11-10、11、2027-01-02<br>非即時、非預警、非預測。早期小震紀錄不完整。</small>
 <p>地表實線 · Slab2 虛線（模型推論）<br>▼ 斷層交點（示意） · 淡線為縣市邊界</p>
 <small id="layers"></small>
 <small>點為觀測，大小依規模。南北隱沒方向不同。無模型資料處留白。NOAA 地形、USGS 板塊、地礦中心斷層及國土測繪中心縣市界取得日未記載。</small>
@@ -628,7 +628,7 @@ button:hover,select:hover{border-color:var(--fg2)}
 <select id="decade" aria-label="統計年代"><option value="">主圖全部年份</option></select>
 <canvas id="gr" width="660" height="430" aria-label="規模與累積地震數對數圖"></canvas>
 <output id="grInfo"></output>
-<small>倍率不適用 · 中央氣象署地震目錄 · 取得 2026-11-10、11<br>非即時、非預警、非預測。</small>
+<small>倍率不適用 · 中央氣象署地震目錄 · 取得 2026-11-10、11、2027-01-02<br>非即時、非預警、非預測。</small>
 <p>每點是規模 ≥ M 的累積筆數，縱軸為十進對數刻度，零筆不畫。範圍取主圖與上方條件交集，與剖面寬度無關。東西依經度粗分。</p>
 <p style="color:#ffcd85">早期小規模地震紀錄不完整，圖左側會低估，請勿直接比較年代或據此下結論。</p>
 </details>
@@ -651,7 +651,7 @@ button:hover,select:hover{border-color:var(--fg2)}
   <div id="earlyWarning" hidden>早期測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。<button id="dismissEarly" aria-label="關閉早期資料警告">✕</button></div>
   <div id="sample"></div>
   <div id="relief"></div>
-  <div>中央氣象署地震目錄 · 取得 2026-11-10、11</div>
+  <div>中央氣象署地震目錄 · 取得 2026-11-10、11、2027-01-02</div>
   <div>非即時、非預警、非預測用</div>
   <button id="quickExport" aria-controls="exportDialog" aria-haspopup="dialog">匯出圖片</button>
 </footer>
@@ -844,7 +844,7 @@ button:hover,select:hover{border-color:var(--fg2)}
         <div class="lbl sl">最小規模<span class="val" id="magVal">M3.0 以上</span></div>
         <input id="magMin" type="range" min="3" max="7" step="0.5" value="3" aria-label="最小規模" />
         <div class="ticks" id="magTicks"><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
-        <div class="note" id="magNote">目前顯示 75,147 筆</div>
+        <div class="note" id="magNote">目前顯示 75,579 筆</div>
       </div>
       <h2 class="setting-group-name">排行</h2>
       <button id="rankBtn" class="wide" aria-controls="rank" aria-expanded="false">規模最大前 10 名</button>
@@ -938,7 +938,7 @@ button:hover,select:hover{border-color:var(--fg2)}
           <thead><tr><th>資料項目</th><th>期間</th><th>來源單位</th><th>取得日期</th><th>處理說明</th></tr></thead>
           <tbody>
             <tr><td>地震點（觀測）</td><td>1935-02-10 至 2025-03-01 06:36</td><td>中央氣象署地震測報中心</td><td>2026-11-10</td><td>彙整、篩選與轉檔</td></tr>
-            <tr><td>地震點（觀測）</td><td>上述時間後至 2026-09-30</td><td>中央氣象署</td><td>2026-11-11</td><td>合併 M≥3 目錄</td></tr>
+            <tr><td>地震點（觀測）</td><td>上述時間後至 2026-11-30</td><td>中央氣象署</td><td>2026-11-11、2027-01-02</td><td>合併 M≥3 目錄</td></tr>
             <tr><td>縣市界</td><td>2025-03-18 版</td><td>國土測繪中心</td><td>未記載</td><td>簡化線條</td></tr>
             <tr><td>活動斷層位置（示意）</td><td>2021 版</td><td>地質調查及礦業管理中心</td><td>未記載</td><td>依圖描繪</td></tr>
             <tr><td>地形</td><td>2022 版</td><td>NOAA NCEI</td><td>未記載</td><td>約 1.85 公里一格</td></tr>
@@ -952,7 +952,7 @@ button:hover,select:hover{border-color:var(--fg2)}
           <p>靈感來自 101事務所的<a href="https://www.youtube.com/watch?v=AB3mBFUOFk4" target="_blank" rel="noopener">影片</a>，本站為獨立開發，與其無合作或背書。</p>
         </div>
         <p><b>地震目錄（1935-02-10 至 2025-03-01 06:36）</b>：交通部中央氣象署地震測報中心「地震活動彙整」網頁（<a href="https://scweb.cwa.gov.tw/zh-tw/history" target="_blank" rel="noopener">https://scweb.cwa.gov.tw/zh-tw/history</a>，取得日期 2026-11-10），依中央氣象署<a href="https://scweb.cwa.gov.tw/zh-tw/page/intro/79" target="_blank" rel="noopener">政府網站資料開放宣告</a>利用（查核日期 2026-11-11）。</p>
-        <p><b>地震目錄（2025-03-01 06:36 之後至 2026-09-30，僅規模 3 以上）</b>：提供機關／交通部中央氣象署 地震目錄-本年度地震目錄（E-A0073-001）、地震目錄-歷史地震目錄（E-A0073-002）（<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">氣象資料開放平臺</a>，取得日期 2026-11-11）。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。授權依據：<a href="https://opendata.cwa.gov.tw/about/rules" target="_blank" rel="noopener">氣象資料開放平臺使用規範</a>、<a href="https://data.gov.tw/license" target="_blank" rel="noopener">政府資料開放授權條款</a>（查核日期 2026-11-11）。</p>
+        <p><b>地震目錄（2025-03-01 06:36 之後至 2026-11-30，僅規模 3 以上）</b>：提供機關／交通部中央氣象署 地震目錄-本年度地震目錄（E-A0073-001）、地震目錄-歷史地震目錄（E-A0073-002）（<a href="https://opendata.cwa.gov.tw/" target="_blank" rel="noopener">氣象資料開放平臺</a>，取得日期 2026-11-11、2027-01-02）。此開放資料依政府資料開放授權條款 (Open Government Data License) 進行公眾釋出，使用者於遵守本條款各項規定之前提下，得利用之。授權依據：<a href="https://opendata.cwa.gov.tw/about/rules" target="_blank" rel="noopener">氣象資料開放平臺使用規範</a>、<a href="https://data.gov.tw/license" target="_blank" rel="noopener">政府資料開放授權條款</a>（查核日期 2026-11-11）。</p>
         <p>以上地震資料經本站重新整理、篩選、合併並轉換格式，可能與氣象署公布內容有差異，正式資料以中央氣象署公布者為準；本站內容未經中央氣象署審閱，不代表其建議、認可或贊同。</p>
         <p>早年測站少，多半只記到規模 4 以上，不同年代的數量不能直接比較。預設只顯示 1990 年以後、規模 3 以上的地震。早年深度常記成整數，畫面會出現一層層橫條，這是原始資料本來的樣子。</p>
         <p><b>縣市界</b>：內政部國土測繪中心 2025 <a href="https://data.gov.tw/dataset/7442" target="_blank" rel="noopener">直轄市、縣市界線(TWD97經緯度)</a>（2025-03-18 版），經 <a href="https://github.com/plotdb/pdmaptw" target="_blank" rel="noopener">plotdb/pdmaptw</a>（MIT）整理並簡化線條。</p>

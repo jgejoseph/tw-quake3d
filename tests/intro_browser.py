@@ -43,8 +43,8 @@ def wait(page, expression):
 
 def ready(page):
     wait(page, "window.__QUAKE_READY__ && !window.__QUAKE_READY__.error")
-    assert page.evaluate("window.__QUAKE_READY__.visible") == 75147
-    assert page.evaluate("window.__QUAKE_READY__.quakes") == 933305
+    assert page.evaluate("window.__QUAKE_READY__.visible") == 75579
+    assert page.evaluate("window.__QUAKE_READY__.quakes") == 933737
     assert page.evaluate("!play.disabled")
     assert "載入中" not in page.locator("#yearText").text_content()
 
